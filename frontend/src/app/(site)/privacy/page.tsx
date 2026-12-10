@@ -5,21 +5,32 @@ import { LegalLayout, LegalSection, PageIntro } from "@/components/site";
 import { ReachUs } from "@/components/site-contact";
 import { brand } from "@/config/brand";
 
-export const metadata = { title: "Privacy policy" };
+export const metadata = {
+  title: "Privacy policy",
+  description: `How ${brand.name}, operated by ${brand.operator}, collects, uses, shares and deletes information.`,
+};
+
+const mail = (
+  <a href={`mailto:${brand.privacyEmail}`} className="text-primary underline">
+    {brand.privacyEmail}
+  </a>
+);
 
 /** Public privacy policy (Meta app settings and app review link here). Keep in step with what the app stores:
  * docs/ONBOARDING_AND_CHANNEL_SETUP.md §10. */
-const UPDATED = "29 October 2026";
+const UPDATED = "10 December 2026";
 
 const SECTIONS = [
   { id: "who-this-policy-covers", title: "Who this policy covers" },
   { id: "what-we-collect", title: "What we collect" },
+  { id: "information-from-meta", title: "Information from Facebook and WhatsApp" },
   { id: "what-we-do-not-collect", title: "What we do not collect" },
   { id: "how-we-use-information", title: "How we use information" },
   { id: "who-we-share-it-with", title: "Who we share it with" },
   { id: "how-we-protect-it", title: "How we protect it" },
   { id: "how-long-we-keep-it", title: "How long we keep it" },
   { id: "your-choices", title: "Your choices" },
+  { id: "deleting-your-data", title: "Deleting your data" },
   { id: "children", title: "Children" },
   { id: "changes", title: "Changes" },
   { id: "contact-us", title: "Contact us" },
@@ -40,7 +51,7 @@ export default function PrivacyPage() {
     <>
       <PageIntro eyebrow="Legal" title="Privacy policy">
         <p>
-          {brand.name} ({brand.website}) helps small businesses in Nepal answer Facebook Messenger and WhatsApp chats, take orders, issue
+          {brand.name} ({brand.website}) is operated by {brand.operator}, {brand.country} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). It helps small businesses in Nepal answer Facebook Messenger and WhatsApp chats, take orders, issue
           invoices and record payments and deliveries in one place. This policy explains what information we handle, why, and the choices
           you have.
         </p>
@@ -88,6 +99,16 @@ export default function PrivacyPage() {
               </>,
             ]}
           />
+        </LegalSection>
+
+        <LegalSection id="information-from-meta" title="Information from Facebook and WhatsApp">
+          <p>
+            When a business connects a Facebook Page or WhatsApp Business number, we receive from Meta only what is needed to run that
+            business&apos;s inbox: the Page or number&apos;s ID, name and picture, an access token, the ID of the person who connected it, and
+            the messages people send to it with their public profile name (and phone number on WhatsApp). We use this information only to
+            provide {brand.name} to that business. We do not sell it, use it for advertising, or share it with anyone except as described in
+            this policy.
+          </p>
         </LegalSection>
 
         <LegalSection id="what-we-do-not-collect" title="What we do not collect">
@@ -161,6 +182,29 @@ export default function PrivacyPage() {
           />
         </LegalSection>
 
+        <LegalSection id="deleting-your-data" title="Deleting your data">
+          <p>You can ask us to delete your information at any time:</p>
+          <List
+            items={[
+              <>
+                Email {mail} with the subject &ldquo;Delete my data&rdquo;, saying which business or Facebook Page it concerns. We confirm and
+                complete the request within 30 days.
+              </>,
+              <>
+                Or remove {brand.name} from Facebook under Settings &amp; privacy → Settings → Business integrations; Facebook sends us a
+                deletion request automatically.
+              </>,
+            ]}
+          />
+          <p>
+            Step-by-step instructions are on our{" "}
+            <Link href="/data-deletion" className="text-primary underline">
+              data deletion page
+            </Link>
+            .
+          </p>
+        </LegalSection>
+
         <LegalSection id="children" title="Children">
           <p>{brand.name} is a tool for businesses and is not meant for children under 16.</p>
         </LegalSection>
@@ -171,7 +215,19 @@ export default function PrivacyPage() {
 
         <LegalSection id="contact-us" title="Contact us">
           <p>
-            Please <ReachUs />.
+            {brand.operator}
+            <br />
+            {brand.country}
+            <br />
+            Email: {mail}
+            <br />
+            Website:{" "}
+            <a href={brand.website} className="text-primary underline">
+              {brand.website}
+            </a>
+          </p>
+          <p>
+            You can also <ReachUs />.
           </p>
         </LegalSection>
       </LegalLayout>

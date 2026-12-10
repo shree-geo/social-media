@@ -53,6 +53,17 @@ export default function DataDeletionPage() {
           </p>
         </div>
 
+        <div>
+          <h2 className="text-xl font-semibold">By email</h2>
+          <p className="mt-3">
+            Anyone can email{" "}
+            <a href={`mailto:${brand.privacyEmail}`} className="text-primary underline">
+              {brand.privacyEmail}
+            </a>{" "}
+            with the subject &ldquo;Delete my data&rdquo;. We confirm and complete the request within 30 days.
+          </p>
+        </div>
+
         <p className="text-ink-muted">
           Questions? Please <ReachUs />. Read more in our{" "}
           <Link href="/privacy" className="text-primary underline">
