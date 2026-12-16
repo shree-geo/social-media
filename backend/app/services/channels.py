@@ -23,7 +23,7 @@ from app.core.crypto import EncryptedBlob, decrypt, encrypt
 from app.core.database import platform_sessionmaker, runtime_sessionmaker, set_tenant_context
 from app.core.exceptions import AppError, NotFound
 from app.core.logging import get_logger
-from app.integrations import registry
+from app.integrations import catalog, registry
 from app.integrations.base import ChannelAccountRef
 from app.integrations.messenger.adapter import PAGE_SUBSCRIBED_FIELDS
 from app.integrations.meta import graph
@@ -185,9 +185,6 @@ class PlanCapacity:
     used: int
 
 
-_LIMIT_KEYS = {"messenger": "max_messenger_pages", "whatsapp": "max_whatsapp_numbers"}
-
-
 async def capacity(
     session: AsyncSession, tenant_id: uuid.UUID, plan_id: uuid.UUID | None, provider: str
 ) -> PlanCapacity:
@@ -202,7 +199,7 @@ async def capacity(
             )
         )
     ).scalar_one()
-    return PlanCapacity(await entitlements.limit(session, plan_id, _LIMIT_KEYS[provider]), used)
+    return PlanCapacity(await entitlements.limit(session, plan_id, catalog.get(provider).plan_limit_key), used)
 
 
 async def messenger_capacity(session: AsyncSession, tenant_id: uuid.UUID, plan_id: uuid.UUID | None) -> PlanCapacity:

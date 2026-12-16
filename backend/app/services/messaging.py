@@ -1,6 +1,6 @@
 """Outbound messages (ARCHITECTURE.md §12).
 
-API: check permission + subscription + 24h window → store ``queued`` → enqueue after commit.
+API: check permission + subscription + reply window (per channel, catalog.py) → store ``queued`` → enqueue after commit.
 Worker: ``sending`` → adapter → ``sent`` (+ provider id) | retry transient | ``failed`` permanent.
 """
 
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import platform_sessionmaker, runtime_sessionmaker, set_tenant_context
 from app.core.exceptions import AppError, NotFound
 from app.core.logging import get_logger
-from app.integrations import registry
+from app.integrations import catalog, registry
 from app.integrations.base import ChannelAccountRef, OutboundText, PermanentSendError, TransientSendError
 from app.models import ChannelAccount, Conversation, CustomerIdentity, Message
 from app.services import channels, realtime
@@ -21,21 +21,26 @@ from app.workers.queue import enqueue
 
 log = get_logger(__name__)
 
-CUSTOMER_SERVICE_WINDOW = timedelta(hours=24)
 MAX_SEND_ATTEMPTS = 5
 MAX_TEXT_LENGTH = 4096
 
 
 class WindowClosed(AppError):
-    status, code, title = 409, "window_closed", "You can reply within 24 hours of the customer's last message"
+    status, code, title = 409, "window_closed", "The reply window for this chat has closed"
 
 
 class ChannelUnavailable(AppError):
     status, code, title = 409, "channel_unavailable", "This channel is not connected"
 
 
-def window_open(last_inbound_at: datetime | None, now: datetime | None = None) -> bool:
-    return last_inbound_at is not None and (now or datetime.now(UTC)) - last_inbound_at < CUSTOMER_SERVICE_WINDOW
+def window_closes_at(provider: str, last_inbound_at: datetime | None) -> datetime | None:
+    """End of the channel's reply window; None when the customer never wrote."""
+    return last_inbound_at + catalog.reply_window(provider) if last_inbound_at else None
+
+
+def window_open(provider: str, last_inbound_at: datetime | None, now: datetime | None = None) -> bool:
+    closes = window_closes_at(provider, last_inbound_at)
+    return closes is not None and (now or datetime.now(UTC)) < closes
 
 
 async def queue_text(
@@ -47,7 +52,7 @@ async def queue_text(
     account = await session.get(ChannelAccount, conversation.channel_account_id)
     if account is None or account.status != "connected":
         raise ChannelUnavailable()
-    if not window_open(conversation.last_inbound_at):
+    if not window_open(conversation.provider, conversation.last_inbound_at):
         raise WindowClosed()
 
     now = datetime.now(UTC)
@@ -101,8 +106,8 @@ async def send(tenant_id: uuid.UUID, message_id: uuid.UUID) -> str:
         try:
             if conversation is None or account is None or identity is None or adapter is None:
                 raise PermanentSendError("Channel is not available", code="channel_unavailable")
-            if not window_open(conversation.last_inbound_at):
-                raise PermanentSendError("24-hour window closed", code="window_closed")
+            if not window_open(conversation.provider, conversation.last_inbound_at):
+                raise PermanentSendError("Reply window closed", code="window_closed")
             token = await _access_token(session, account)
         except PermanentSendError as exc:
             _fail(message, exc.code, str(exc))

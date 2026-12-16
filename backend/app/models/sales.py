@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, Numeric, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.integrations.catalog import CHAT_CHANNELS
 from app.models.base import Base, CreatedAt, TenantOwned, Timestamps, UUIDPrimaryKey, check_in
 from app.models.catalogue import Quantity
 
@@ -26,7 +27,7 @@ ORDER_STATUSES = (
     "REJECTED",
     "RETURNED",
 )
-SOURCE_CHANNELS = ("whatsapp", "messenger", "phone", "walk_in", "other")
+SOURCE_CHANNELS = (*CHAT_CHANNELS, "phone", "walk_in", "other")
 LEAD_SOURCES = ("tiktok", "facebook_post", "instagram", "referral", "walk_in", "other")
 PAYMENT_STATUSES = ("UNPAID", "PARTIAL", "PAID", "REFUNDED")
 INVOICE_STATUSES = ("DRAFT", "ISSUED", "CANCELLED")

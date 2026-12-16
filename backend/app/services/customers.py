@@ -214,6 +214,45 @@ async def scan_duplicates(session: AsyncSession, *, tenant_id: uuid.UUID, custom
         )
         for other in others.scalars():
             await _suggest(session, tenant_id, customer_id, other, Decimal("0.9"), "same_email")
+    await _suggest_same_name(session, tenant_id, customer)
+
+
+# Messenger/Instagram give no phone, so a full name is often the only hint that a new
+# chat is someone we already know from WhatsApp. A weak signal: suggested, never linked.
+SAME_NAME_SCORE = Decimal("0.6")
+SAME_NAME_MAX_MATCHES = 3  # a very common name matches too many people to be useful
+
+
+def _name_key(name: str) -> str | None:
+    words = name.split()
+    return " ".join(words).lower() if len(words) >= 2 else None  # first name alone is too weak
+
+
+async def _suggest_same_name(session: AsyncSession, tenant_id: uuid.UUID, customer: Customer) -> None:
+    key = _name_key(customer.display_name)
+    if key is None:
+        return
+    others = (
+        (
+            await session.execute(
+                select(Customer.id)
+                .where(
+                    Customer.tenant_id == tenant_id,
+                    Customer.status == "active",
+                    Customer.deleted_at.is_(None),
+                    Customer.id != customer.id,
+                    func.lower(func.regexp_replace(func.trim(Customer.display_name), r"\s+", " ", "g")) == key,
+                )
+                .limit(SAME_NAME_MAX_MATCHES + 1)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if len(others) > SAME_NAME_MAX_MATCHES:
+        return
+    for other in others:
+        await _suggest(session, tenant_id, customer.id, other, SAME_NAME_SCORE, "same_name")
 
 
 async def suggest_from_message_text(

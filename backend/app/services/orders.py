@@ -16,6 +16,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError, Conflict, NotFound
+from app.integrations.catalog import CHAT_CHANNELS
 from app.models import (
     Conversation,
     Customer,
@@ -59,9 +60,6 @@ class InvalidOrder(AppError):
 
 class LeadRequired(AppError):
     status, code, title = 409, "lead_required", "Chat orders start as a lead"
-
-
-CHAT_CHANNELS = ("whatsapp", "messenger")
 
 
 class InvalidTransition(AppError):
@@ -183,7 +181,7 @@ async def create_order(
         rules = await session.get(TenantSettings, tenant_id)
         if rules is not None and rules.orders_need_lead:
             raise LeadRequired(
-                "Orders from WhatsApp and Messenger go through a lead: create a lead from the chat, "
+                "Orders from chats go through a lead: create a lead from the chat, "
                 "then convert it to an order once the customer confirms."
             )
     if conversation_id is not None:

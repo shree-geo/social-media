@@ -1,17 +1,25 @@
-"""Unified inbox: /api/v1/conversations (spec §14, ARCHITECTURE.md §12)."""
+"""Unified inbox: /api/v1/conversations (spec §14, ARCHITECTURE.md §12).
+
+A conversation is one customer on one channel account. The inbox can also show one row
+per customer (``group=customer``), and a thread can show the customer's messages from
+every channel (``/timeline``); replies still go out on one chosen conversation.
+"""
 
 import uuid
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy.sql.elements import ColumnElement
 
 from app.api import pagination
 from app.api.deps import TenantContext, require
 from app.core.exceptions import AppError, Conflict, NotFound
+from app.integrations import catalog
 from app.models import ChannelAccount, Conversation, Customer, Lead, Message, MessageAttachment, TenantMembership
 from app.models.conversations import CONVERSATION_LABELS
 from app.models.leads import OPEN_STAGES
@@ -28,6 +36,21 @@ Writer = Annotated[TenantContext, Depends(require("conversation.write", write=Tr
 class CustomerSummary(BaseModel):
     id: uuid.UUID
     display_name: str
+    phone_e164: str | None = None
+
+
+class ChannelThread(BaseModel):
+    """One of the customer's conversations: where a reply can go, and whether it can go now."""
+
+    id: uuid.UUID
+    provider: str
+    channel_name: str | None
+    channel_connected: bool
+    window_open: bool
+    window_closes_at: datetime | None
+    unread_count: int
+    last_message_at: datetime | None
+    last_inbound_at: datetime | None
 
 
 class OpenLead(BaseModel):
@@ -52,7 +75,8 @@ class ConversationOut(BaseModel):
     window_open: bool
     window_closes_at: datetime | None  # end of the 24h reply window (None: customer never wrote)
     classification: str | None  # staff label: lead | support | spam
-    open_lead: OpenLead | None
+    open_lead: OpenLead | None  # this chat's open lead, else the customer's (one lead across channels)
+    channels: list[ChannelThread]  # all of this customer's conversations, this one included, newest first
 
 
 class ConversationPage(BaseModel):
@@ -80,6 +104,8 @@ class MessageOut(BaseModel):
     error_message: str | None
     timestamp: datetime
     attachments: list[AttachmentOut]
+    conversation_id: uuid.UUID | None = None  # set on /timeline, where messages come from several chats
+    provider: str | None = None
 
 
 class MessagePage(BaseModel):
@@ -100,23 +126,25 @@ class InvalidAssignee(AppError):
 
 
 def _out(
-    conversation: Conversation, customer: Customer, account: ChannelAccount, open_lead: Lead | None = None
+    conversation: Conversation,
+    customer: Customer,
+    account: ChannelAccount,
+    open_lead: Lead | None = None,
+    threads: list[ChannelThread] | None = None,
 ) -> ConversationOut:
     return ConversationOut(
         id=conversation.id,
         provider=conversation.provider,
         channel_account_id=conversation.channel_account_id,
         channel_name=account.display_name or account.display_phone,
-        customer=CustomerSummary(id=customer.id, display_name=customer.display_name),
+        customer=CustomerSummary(id=customer.id, display_name=customer.display_name, phone_e164=customer.phone_e164),
         status=conversation.status,
         last_message_preview=conversation.last_message_preview,
         last_message_at=conversation.last_message_at,
         unread_count=conversation.unread_count,
         assigned_to_user_id=conversation.assigned_to_user_id,
-        window_open=messaging.window_open(conversation.last_inbound_at),
-        window_closes_at=conversation.last_inbound_at + messaging.CUSTOMER_SERVICE_WINDOW
-        if conversation.last_inbound_at
-        else None,
+        window_open=messaging.window_open(conversation.provider, conversation.last_inbound_at),
+        window_closes_at=messaging.window_closes_at(conversation.provider, conversation.last_inbound_at),
         classification=conversation.classification,
         open_lead=OpenLead(
             id=open_lead.id,
@@ -127,16 +155,71 @@ def _out(
         )
         if open_lead
         else None,
+        channels=threads or [],
     )
 
 
-async def _open_leads(ctx: TenantContext, conversation_ids: list[uuid.UUID]) -> dict[uuid.UUID, Lead]:
-    if not conversation_ids:
+async def _open_leads(ctx: TenantContext, conversations: list[Conversation]) -> dict[uuid.UUID, Lead]:
+    """Open lead per conversation: the chat's own, else the customer's newest open lead."""
+    if not conversations:
+        return {}
+    customer_ids = {c.customer_id for c in conversations}
+    rows = (
+        (
+            await ctx.session.execute(
+                select(Lead)
+                .where(Lead.customer_id.in_(customer_ids), Lead.stage.in_(OPEN_STAGES))
+                .order_by(Lead.created_at.desc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    by_conversation = {lead.conversation_id: lead for lead in rows if lead.conversation_id}
+    by_customer: dict[uuid.UUID, Lead] = {}
+    for lead in rows:
+        by_customer.setdefault(lead.customer_id, lead)
+    result: dict[uuid.UUID, Lead] = {}
+    for c in conversations:
+        found = by_conversation.get(c.id) or by_customer.get(c.customer_id)
+        if found is not None:
+            result[c.id] = found
+    return result
+
+
+async def _threads(ctx: TenantContext, customer_ids: set[uuid.UUID]) -> dict[uuid.UUID, list[ChannelThread]]:
+    """Every conversation of these customers, newest first, with its reply window."""
+    if not customer_ids:
         return {}
     rows = await ctx.session.execute(
-        select(Lead).where(Lead.conversation_id.in_(conversation_ids), Lead.stage.in_(OPEN_STAGES))
+        select(Conversation, ChannelAccount)
+        .join(ChannelAccount, ChannelAccount.id == Conversation.channel_account_id)
+        .where(Conversation.tenant_id == ctx.tenant_id, Conversation.customer_id.in_(customer_ids))
+        .order_by(Conversation.last_message_at.desc().nulls_last(), Conversation.id.desc())
     )
-    return {lead.conversation_id: lead for lead in rows.scalars() if lead.conversation_id}
+    result: dict[uuid.UUID, list[ChannelThread]] = {}
+    for conversation, account in rows.all():
+        result.setdefault(conversation.customer_id, []).append(
+            ChannelThread(
+                id=conversation.id,
+                provider=conversation.provider,
+                channel_name=account.display_name or account.display_phone,
+                channel_connected=account.status == "connected",
+                window_open=messaging.window_open(conversation.provider, conversation.last_inbound_at),
+                window_closes_at=messaging.window_closes_at(conversation.provider, conversation.last_inbound_at),
+                unread_count=conversation.unread_count,
+                last_message_at=conversation.last_message_at,
+                last_inbound_at=conversation.last_inbound_at,
+            )
+        )
+    return result
+
+
+async def _outs(ctx: TenantContext, rows: list[tuple[Conversation, Customer, ChannelAccount]]) -> list[ConversationOut]:
+    conversations = [c for c, _, _ in rows]
+    open_leads = await _open_leads(ctx, conversations)
+    threads = await _threads(ctx, {c.customer_id for c in conversations})
+    return [_out(c, cu, a, open_leads.get(c.id), threads.get(c.customer_id)) for c, cu, a in rows]
 
 
 async def _get(ctx: TenantContext, conversation_id: uuid.UUID) -> Conversation:
@@ -146,43 +229,72 @@ async def _get(ctx: TenantContext, conversation_id: uuid.UUID) -> Conversation:
     return conversation
 
 
+class UnknownProvider(AppError):
+    status, code, title = 422, "unknown_provider", "Unknown channel"
+
+
 @router.get("")
 async def list_conversations(
     ctx: Reader,
     view: Literal["all", "unread", "mine", "unassigned"] = "all",
-    provider: Literal["whatsapp", "messenger"] | None = None,
+    provider: str | None = None,
     customer_id: uuid.UUID | None = None,
     label: Literal["none", "lead", "support", "spam", "open_lead"] | None = None,
+    group: Literal["chat", "customer"] = "chat",  # customer: one row per customer, their latest matching chat
     cursor: str | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 30,
 ) -> ConversationPage:
+    if provider is not None and provider not in catalog.CHANNELS:
+        raise UnknownProvider(f"provider must be one of {list(catalog.CHAT_CHANNELS)}")
+    conditions: list[ColumnElement[bool]] = [
+        Conversation.tenant_id == ctx.tenant_id,
+        Conversation.last_message_at.is_not(None),
+    ]
+    if view == "unread":
+        conditions.append(Conversation.unread_count > 0)
+    elif view == "mine":
+        conditions.append(Conversation.assigned_to_user_id == ctx.user_id)
+    elif view == "unassigned":
+        conditions.append(Conversation.assigned_to_user_id.is_(None))
+    if provider:
+        conditions.append(Conversation.provider == provider)
+    if customer_id:
+        conditions.append(Conversation.customer_id == customer_id)
+    if label == "none":
+        conditions.append(Conversation.classification.is_(None))
+    elif label == "open_lead":
+        # The customer's open lead counts for every one of their chats.
+        conditions.append(
+            select(Lead.id).where(Lead.customer_id == Conversation.customer_id, Lead.stage.in_(OPEN_STAGES)).exists()
+        )
+    elif label:
+        conditions.append(Conversation.classification == label)
+    if label != "spam" and not customer_id:
+        # Chats marked spam stay out of the way unless asked for.
+        conditions.append(or_(Conversation.classification.is_(None), Conversation.classification != "spam"))
+
     query = (
         select(Conversation, Customer, ChannelAccount)
         .join(Customer, Customer.id == Conversation.customer_id)
         .join(ChannelAccount, ChannelAccount.id == Conversation.channel_account_id)
-        .where(Conversation.tenant_id == ctx.tenant_id, Conversation.last_message_at.is_not(None))
     )
-    if view == "unread":
-        query = query.where(Conversation.unread_count > 0)
-    elif view == "mine":
-        query = query.where(Conversation.assigned_to_user_id == ctx.user_id)
-    elif view == "unassigned":
-        query = query.where(Conversation.assigned_to_user_id.is_(None))
-    if provider:
-        query = query.where(Conversation.provider == provider)
-    if customer_id:
-        query = query.where(Conversation.customer_id == customer_id)
-    if label == "none":
-        query = query.where(Conversation.classification.is_(None))
-    elif label == "open_lead":
-        query = query.where(
-            select(Lead.id).where(Lead.conversation_id == Conversation.id, Lead.stage.in_(OPEN_STAGES)).exists()
+    if group == "customer":
+        ranked = (
+            select(
+                Conversation.id.label("id"),
+                func.row_number()
+                .over(
+                    partition_by=Conversation.customer_id,
+                    order_by=(Conversation.last_message_at.desc(), Conversation.id.desc()),
+                )
+                .label("rank"),
+            )
+            .where(*conditions)
+            .subquery()
         )
-    elif label:
-        query = query.where(Conversation.classification == label)
-    if label != "spam" and not customer_id:
-        # Chats marked spam stay out of the way unless asked for.
-        query = query.where(or_(Conversation.classification.is_(None), Conversation.classification != "spam"))
+        query = query.where(Conversation.id.in_(select(ranked.c.id).where(ranked.c.rank == 1)))
+    else:
+        query = query.where(*conditions)
     if cursor:
         stamp, last_id = pagination.decode(cursor)
         query = query.where(
@@ -196,8 +308,7 @@ async def list_conversations(
             query.order_by(Conversation.last_message_at.desc(), Conversation.id.desc()).limit(limit + 1)
         )
     ).all()
-    open_leads = await _open_leads(ctx, [c.id for c, _, _ in rows[:limit]])
-    items = [_out(c, cu, a, open_leads.get(c.id)) for c, cu, a in rows[:limit]]
+    items = await _outs(ctx, [(c, cu, a) for c, cu, a in rows[:limit]])
     next_cursor = (
         pagination.encode(rows[limit - 1][0].last_message_at, rows[limit - 1][0].id) if len(rows) > limit else None
     )
@@ -210,8 +321,7 @@ async def get_conversation(conversation_id: uuid.UUID, ctx: Reader) -> Conversat
     customer = await ctx.session.get(Customer, conversation.customer_id)
     account = await ctx.session.get(ChannelAccount, conversation.channel_account_id)
     assert customer is not None and account is not None
-    open_leads = await _open_leads(ctx, [conversation.id])
-    return _out(conversation, customer, account, open_leads.get(conversation.id))
+    return (await _outs(ctx, [(conversation, customer, account)]))[0]
 
 
 @router.get("/{conversation_id}/messages")
@@ -222,7 +332,35 @@ async def list_messages(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> MessagePage:
     await _get(ctx, conversation_id)
-    query = select(Message).where(Message.tenant_id == ctx.tenant_id, Message.conversation_id == conversation_id)
+    return await _message_page(ctx, {conversation_id: None}, cursor, limit)
+
+
+@router.get("/{conversation_id}/timeline")
+async def timeline(
+    conversation_id: uuid.UUID,
+    ctx: Reader,
+    cursor: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+) -> MessagePage:
+    """The customer's messages from all their chats (every channel), newest first."""
+    conversation = await _get(ctx, conversation_id)
+    providers = dict(
+        (
+            await ctx.session.execute(
+                select(Conversation.id, Conversation.provider).where(
+                    Conversation.tenant_id == ctx.tenant_id, Conversation.customer_id == conversation.customer_id
+                )
+            )
+        ).all()
+    )
+    return await _message_page(ctx, providers, cursor, limit)
+
+
+async def _message_page(
+    ctx: TenantContext, conversations: Mapping[uuid.UUID, str | None], cursor: str | None, limit: int
+) -> MessagePage:
+    """``conversations`` maps id → provider; a provider marks each message with its chat (timeline)."""
+    query = select(Message).where(Message.tenant_id == ctx.tenant_id, Message.conversation_id.in_(list(conversations)))
     if cursor:
         stamp, last_id = pagination.decode(cursor)
         query = query.where(
@@ -268,6 +406,8 @@ async def list_messages(
                 error_message=m.error_message,
                 timestamp=m.provider_timestamp,
                 attachments=attachments.get(m.id, []),
+                conversation_id=m.conversation_id if conversations[m.conversation_id] else None,
+                provider=conversations[m.conversation_id],
             )
             for m in page
         ],
@@ -276,12 +416,27 @@ async def list_messages(
 
 
 @router.post("/{conversation_id}/read", status_code=204)
-async def mark_read(conversation_id: uuid.UUID, ctx: Reader, background: BackgroundTasks) -> None:
+async def mark_read(
+    conversation_id: uuid.UUID, ctx: Reader, background: BackgroundTasks, all_channels: bool = False
+) -> None:
+    """Mark the chat read; with ``all_channels`` also the customer's chats on other channels (timeline view)."""
     conversation = await _get(ctx, conversation_id)
-    if conversation.unread_count:
-        conversation.unread_count = 0
+    scope = Conversation.customer_id == conversation.customer_id if all_channels else Conversation.id == conversation.id
+    cleared = (
+        (
+            await ctx.session.execute(
+                update(Conversation)
+                .where(Conversation.tenant_id == ctx.tenant_id, scope, Conversation.unread_count > 0)
+                .values(unread_count=0)
+                .returning(Conversation.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    for cleared_id in cleared:
         # After commit, so other tabs refetch the committed state.
-        background.add_task(realtime.publish, ctx.tenant_id, "conversation.updated", conversation_id=conversation.id)
+        background.add_task(realtime.publish, ctx.tenant_id, "conversation.updated", conversation_id=cleared_id)
 
 
 @router.post("/{conversation_id}/assign")
@@ -329,8 +484,9 @@ async def classify(
 ) -> ConversationOut:
     """Triage label: a buying lead, a support question, or spam / not relevant.
 
-    Marking a chat as a lead also opens a lead for it (stage New, no products yet) when it has none
-    and the user may create leads, so "this is a sale" is one tap; products are added on the lead.
+    Marking a chat as a lead also opens a lead for it (stage New, no products yet) when the customer
+    has no open lead on any channel and the user may create leads, so "this is a sale" is one tap;
+    products are added on the lead.
     """
     conversation = await _get(ctx, conversation_id)
     before = conversation.classification
@@ -338,6 +494,7 @@ async def classify(
         body.label == "lead"
         and "lead.write" in ctx.permissions
         and await leads.open_lead_for_conversation(ctx.session, conversation.id) is None
+        and await leads.open_lead_for_customer(ctx.session, conversation.customer_id) is None
     ):
         try:
             lead = await leads.create_lead(

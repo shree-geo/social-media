@@ -4,12 +4,25 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { shortDay } from "./dates";
 
+/** One of the customer's chats: where a reply can go, and whether it can go now. */
+export type ChannelThread = {
+  id: string;
+  provider: string;
+  channel_name: string | null;
+  channel_connected: boolean;
+  window_open: boolean;
+  window_closes_at: string | null;
+  unread_count: number;
+  last_message_at: string | null;
+  last_inbound_at: string | null;
+};
+
 export type ConversationItem = {
   id: string;
-  provider: "whatsapp" | "messenger";
+  provider: string;
   channel_account_id: string;
   channel_name: string | null;
-  customer: { id: string; display_name: string };
+  customer: { id: string; display_name: string; phone_e164: string | null };
   status: string;
   last_message_preview: string | null;
   last_message_at: string | null;
@@ -19,6 +32,8 @@ export type ConversationItem = {
   window_closes_at: string | null;
   classification: "lead" | "support" | "spam" | null;
   open_lead: import("./leads").OpenLeadRef | null;
+  /** All of this customer's chats (every channel), this one included, newest first. */
+  channels: ChannelThread[];
 };
 
 export type ConversationPage = { items: ConversationItem[]; next_cursor: string | null };
@@ -35,6 +50,9 @@ export type MessageItem = {
   error_message: string | null;
   timestamp: string;
   attachments: { id: string; mime_type: string | null; filename: string | null; caption: string | null }[];
+  /** Set on the cross-channel timeline: which chat the message belongs to. */
+  conversation_id?: string | null;
+  provider?: string | null;
 };
 
 export type MessagePage = { items: MessageItem[]; next_cursor: string | null };
@@ -66,8 +84,6 @@ export type CustomerListItem = {
   channels: string[];
   last_interaction_at: string | null;
 };
-
-export const PROVIDER_LABEL: Record<string, string> = { whatsapp: "WhatsApp", messenger: "Messenger" };
 
 /** Short relative time for lists: "now", "5m", "3h", "Yesterday", "11 Kartik". */
 export function formatTime(iso: string | null): string {
@@ -122,9 +138,12 @@ export function useInboxEvents(): boolean {
     const refresh = (event: MessageEvent<string>) => {
       const data = JSON.parse(event.data) as { conversation_id?: string };
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      // A thread shows the customer's chats on every channel (timeline, reply windows),
+      // so an event on any chat may change the open one: refetch whichever is on screen.
+      queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      queryClient.invalidateQueries({ queryKey: ["conversation"] });
       if (data.conversation_id) {
         queryClient.invalidateQueries({ queryKey: ["messages", data.conversation_id] });
-        queryClient.invalidateQueries({ queryKey: ["conversation", data.conversation_id] });
       }
     };
     source.onopen = () => setConnected(true);

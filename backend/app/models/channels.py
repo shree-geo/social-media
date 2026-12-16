@@ -7,9 +7,10 @@ from typing import Any
 from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, Integer, text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.integrations.catalog import CHAT_CHANNELS
 from app.models.base import Base, CreatedAt, TenantOwned, Timestamps, UUIDPrimaryKey, check_in
 
-PROVIDERS = ("whatsapp", "messenger")
+PROVIDERS = CHAT_CHANNELS
 CONNECTION_STATUSES = ("pending", "connected", "error", "disconnected")
 ACCOUNT_STATUSES = ("connected", "disconnected", "error")
 HEALTH_STATUSES = ("healthy", "pending", "action_needed", "disconnected")

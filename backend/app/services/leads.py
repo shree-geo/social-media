@@ -151,6 +151,18 @@ async def open_lead_for_conversation(session: AsyncSession, conversation_id: uui
     ).scalar_one_or_none()
 
 
+async def open_lead_for_customer(session: AsyncSession, customer_id: uuid.UUID) -> Lead | None:
+    """The customer's newest open lead, whichever chat (or none) it came from."""
+    return (
+        await session.execute(
+            select(Lead)
+            .where(Lead.customer_id == customer_id, Lead.stage.in_(OPEN_STAGES))
+            .order_by(Lead.created_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+
+
 async def _locked(session: AsyncSession, lead_id: uuid.UUID, version: int | None = None) -> Lead:
     lead = (await session.execute(select(Lead).where(Lead.id == lead_id).with_for_update())).scalar_one_or_none()
     if lead is None:
@@ -217,6 +229,16 @@ async def create_lead(
         if existing is not None:
             raise Conflict(
                 f"This chat already has an open lead ({existing.lead_number}).",
+                code="lead_exists",
+                lead_id=str(existing.id),
+            )
+        # One customer, one open lead across channels: a chat on another channel joins it.
+        # Lock the customer so two chats on different channels can't both open one at once.
+        await session.execute(select(Customer.id).where(Customer.id == conversation.customer_id).with_for_update())
+        existing = await open_lead_for_customer(session, conversation.customer_id)
+        if existing is not None:
+            raise Conflict(
+                f"This customer already has an open lead ({existing.lead_number}) from another chat.",
                 code="lead_exists",
                 lead_id=str(existing.id),
             )
@@ -373,10 +395,12 @@ async def change_stage(
     elif to_stage in OPEN_STAGES:
         if current == "LOST":
             if lead.conversation_id is not None:
-                other = await open_lead_for_conversation(session, lead.conversation_id)
+                other = await open_lead_for_conversation(session, lead.conversation_id) or await open_lead_for_customer(
+                    session, lead.customer_id
+                )
                 if other is not None:
                     raise Conflict(
-                        f"This chat already has another open lead ({other.lead_number}).",
+                        f"This customer already has another open lead ({other.lead_number}).",
                         code="lead_exists",
                         lead_id=str(other.id),
                     )

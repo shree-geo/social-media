@@ -1,4 +1,5 @@
 import type { StageTone } from "@/components/ui";
+import { CHANNEL_LABEL } from "./channel-meta";
 
 export type Variant = {
   id: string;
@@ -159,8 +160,7 @@ export const STATUS_ACTION: Record<string, string> = {
 export const NEEDS_REASON = new Set(["CANCELLED", "REJECTED", "RETURNED"]);
 
 export const SOURCE_LABEL: Record<string, string> = {
-  whatsapp: "WhatsApp",
-  messenger: "Messenger",
+  ...CHANNEL_LABEL,
   phone: "Phone call",
   walk_in: "Walk-in",
   other: "Other",

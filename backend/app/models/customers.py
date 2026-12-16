@@ -9,9 +9,10 @@ from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, Index,
 from sqlalchemy.dialects.postgresql import CITEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.integrations.catalog import CHAT_CHANNELS
 from app.models.base import Base, CreatedAt, TenantOwned, Timestamps, UUIDPrimaryKey, check_in
 
-IDENTITY_PROVIDERS = ("whatsapp", "messenger", "phone", "email")
+IDENTITY_PROVIDERS = (*CHAT_CHANNELS, "phone", "email")
 
 
 def _customer_fk(column: str) -> ForeignKeyConstraint:

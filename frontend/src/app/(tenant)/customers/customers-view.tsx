@@ -22,6 +22,7 @@ const REASON: Record<string, string> = {
   same_phone: "They have the same phone number.",
   same_email: "They have the same email address.",
   phone_in_message: "One of them typed the other's phone number in a chat.",
+  same_name: "They have the same full name, on different chats. Check before merging: names can be shared.",
 };
 
 function DuplicateCard({ d, onMerge, onDismiss, busy }: {

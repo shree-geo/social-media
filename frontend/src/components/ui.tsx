@@ -4,6 +4,7 @@
  */
 
 import { AlertCircle, CheckCircle2, Info, Loader2, type LucideIcon } from "lucide-react";
+import { CHANNEL_DOT, CHANNEL_LABEL } from "@/lib/channel-meta";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 function cx(...parts: (string | false | null | undefined)[]): string {
@@ -276,11 +277,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 /* People and channels ---------------------------------------------------------------- */
 
-export type Channel = "whatsapp" | "messenger";
-
-export const CHANNEL_LABEL: Record<string, string> = { whatsapp: "WhatsApp", messenger: "Messenger" };
-
-const CHANNEL_DOT: Record<string, string> = { whatsapp: "bg-whatsapp", messenger: "bg-messenger" };
+export { CHANNEL_LABEL, type Channel } from "@/lib/channel-meta";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

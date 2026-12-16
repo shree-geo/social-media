@@ -12,6 +12,7 @@ import {
   MapPin,
   Package,
   Paperclip,
+  Phone,
   SendHorizontal,
   ShoppingBag,
   Target,
@@ -28,12 +29,14 @@ import { ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
 import { Avatar, Button, ChannelTag, EmptyState, Pill, Spinner, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { CHANNEL_DOT, CHANNEL_LABEL } from "@/lib/channel-meta";
 import { bsDate } from "@/lib/dates";
 import {
   clockTime,
   dayLabel,
   formatPhone,
   windowRemaining,
+  type ChannelThread,
   type ConversationItem,
   type Customer360,
   type MessageItem,
@@ -64,10 +67,13 @@ function DeliveryStatus({ status }: { status: string }) {
 function Bubble({
   message,
   groupedWithPrevious,
+  channel,
   onMakeLead,
 }: {
   message: MessageItem;
   groupedWithPrevious: boolean;
+  /** Which channel it came on; only given when the thread shows several channels. */
+  channel?: { label: string; provider: string };
   onMakeLead?: (text: string) => void;
 }) {
   const mine = message.direction === "outbound";
@@ -101,6 +107,12 @@ function Bubble({
               mine ? "text-on-primary/75" : "text-ink-subtle",
             )}
           >
+            {channel && (
+              <span className="inline-flex items-center gap-1">
+                <span className={cx("size-1.5 rounded-full", mine ? "bg-on-primary/75" : (CHANNEL_DOT[channel.provider] ?? "bg-ink-subtle"))} aria-hidden />
+                {channel.label}
+              </span>
+            )}
             {message.sender_type === "external_app" && <span>From phone app</span>}
             <time dateTime={message.timestamp}>{clockTime(message.timestamp)}</time>
             {mine && <DeliveryStatus status={message.status} />}
@@ -129,6 +141,7 @@ function Bubble({
 
 const ASK_ADDRESS = "Could you send your delivery address, or share your location pin here?";
 const THANKS = "Dhanyabad! Your order is confirmed. We'll message you when it's on the way.";
+const ASK_PHONE = "Could you share your phone number? It helps us confirm your order and arrange delivery.";
 
 function productText(p: Product, v: Variant): string {
   const name = p.variants.length > 1 ? `${p.name} (${v.name})` : p.name;
@@ -137,11 +150,63 @@ function productText(p: Product, v: Variant): string {
   return [`${name}${price}${stock}`, p.description, p.website_url].filter(Boolean).join("\n");
 }
 
-function lastWrote(closesAt: string | null): string {
-  if (!closesAt) return "more than a day ago";
-  const hours = Math.round((Date.now() - (new Date(closesAt).getTime() - 24 * 3_600_000)) / 3_600_000);
+function lastWrote(lastInboundAt: string | null): string {
+  if (!lastInboundAt) return "never";
+  const hours = Math.round((Date.now() - new Date(lastInboundAt).getTime()) / 3_600_000);
   if (hours < 48) return `${hours} hours ago`;
   return `${Math.round(hours / 24)} days ago`;
+}
+
+function windowHours(t: ChannelThread): number {
+  if (!t.window_closes_at || !t.last_inbound_at) return 24;
+  return Math.round((new Date(t.window_closes_at).getTime() - new Date(t.last_inbound_at).getTime()) / 3_600_000);
+}
+
+/** "WhatsApp", or "WhatsApp · Shop number" when the customer has two chats on the same channel. */
+function threadLabel(t: ChannelThread, all: ChannelThread[]): string {
+  const name = CHANNEL_LABEL[t.provider] ?? t.provider;
+  const shared = all.filter((o) => o.provider === t.provider).length > 1;
+  return shared && t.channel_name ? `${name} · ${t.channel_name}` : name;
+}
+
+/** The chat a reply goes to by default: this one if it can be answered, else the newest that can. */
+function defaultTarget(conversation: ConversationItem): ChannelThread | undefined {
+  const threads = conversation.channels;
+  const current = threads.find((t) => t.id === conversation.id);
+  if (current?.window_open && current.channel_connected) return current;
+  return threads.find((t) => t.window_open && t.channel_connected) ?? current;
+}
+
+/** "Reply on": pick which of the customer's channels the reply goes out on. */
+function ReplyVia({ threads, target, onPick }: { threads: ChannelThread[]; target: ChannelThread; onPick: (id: string) => void }) {
+  return (
+    <div className="mb-2 flex items-center gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Reply on">
+      <span className="shrink-0 text-xs font-medium text-ink-muted">Reply on</span>
+      {threads.map((t) => {
+        const usable = t.window_open && t.channel_connected;
+        const on = t.id === target.id;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onPick(t.id)}
+            title={!t.channel_connected ? "This channel is disconnected" : usable ? undefined : "Reply window closed on this channel"}
+            className={cx(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-colors",
+              on ? "border-primary bg-primary-soft text-primary" : "border-line text-ink-muted hover:border-line-strong",
+              !usable && "opacity-60",
+            )}
+          >
+            <span className={cx("size-2 rounded-full", CHANNEL_DOT[t.provider] ?? "bg-ink-subtle")} aria-hidden />
+            {threadLabel(t, threads)}
+            {!usable && <Lock className="size-3" aria-hidden />}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function Composer({ conversation, orderHref }: { conversation: ConversationItem; orderHref: string | null }) {
@@ -150,7 +215,10 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
   const [error, setError] = useState<string | null>(null);
   // One key per message the agent is trying to send, reused if they retry after a network error.
   const keyRef = useRef<string>(crypto.randomUUID());
-  const remaining = windowRemaining(conversation.window_closes_at);
+  const threads = conversation.channels;
+  const [picked, setPicked] = useState<string | null>(null);
+  const target = threads.find((t) => t.id === picked) ?? defaultTarget(conversation);
+  const remaining = target ? windowRemaining(target.window_closes_at) : null;
   const [picking, setPicking] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const insert = (snippet: string) => {
@@ -163,7 +231,7 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
       api<MessageItem>(
         "tenant",
         "POST",
-        `/api/v1/conversations/${conversation.id}/messages`,
+        `/api/v1/conversations/${target?.id ?? conversation.id}/messages`,
         { text: body },
         { "Idempotency-Key": keyRef.current },
       ),
@@ -171,21 +239,46 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
       setText("");
       setError(null);
       keyRef.current = crypto.randomUUID();
-      queryClient.invalidateQueries({ queryKey: ["messages", conversation.id] });
+      queryClient.invalidateQueries({ queryKey: ["messages", target?.id ?? conversation.id] });
+      queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      queryClient.invalidateQueries({ queryKey: ["conversation"] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     },
     onError: (err) => setError(err instanceof ApiError ? err.message : "Couldn't send. Check your connection and try again."),
   });
 
-  if (!conversation.window_open || !remaining) {
+  const picker =
+    target && threads.length > 1 ? (
+      <ReplyVia
+        threads={threads}
+        target={target}
+        onPick={(tid) => {
+          setPicked(tid);
+          setError(null);
+          keyRef.current = crypto.randomUUID(); // a different chat is a different message
+        }}
+      />
+    ) : null;
+
+  if (!target || !target.channel_connected || !target.window_open || !remaining) {
+    const channel = target ? (CHANNEL_LABEL[target.provider] ?? target.provider) : "This channel";
     return (
-      <div className="flex items-start gap-3 border-t border-line bg-attention-soft px-4 py-3 text-sm text-attention-ink">
-        <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <p>
-          <strong className="font-semibold">Reply window closed.</strong> {conversation.customer.display_name.split(" ")[0]} last wrote{" "}
-          {lastWrote(conversation.window_closes_at)}. WhatsApp and Messenger allow replies for 24 hours after a customer&apos;s message, so you
-          can reply again as soon as they write.
-        </p>
+      <div className="border-t border-line bg-attention-soft px-4 pt-2 pb-3 text-sm text-attention-ink">
+        {picker}
+        <div className="flex items-start gap-3">
+          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {target && !target.channel_connected ? (
+            <p>
+              <strong className="font-semibold">{channel} is disconnected.</strong> Reconnect it on the Channels page to reply here.
+            </p>
+          ) : (
+            <p>
+              <strong className="font-semibold">Reply window closed.</strong> {conversation.customer.display_name.split(" ")[0]} last wrote on{" "}
+              {channel} {lastWrote(target?.last_inbound_at ?? null)}. {channel} allows replies for {target ? windowHours(target) : 24} hours after a
+              customer&apos;s message, so you can reply again as soon as they write.
+            </p>
+          )}
+        </div>
       </div>
     );
   }
@@ -202,6 +295,7 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
         submit();
       }}
     >
+      {picker}
       {error && (
         <p role="alert" className="mb-2 flex items-center gap-1.5 text-sm text-danger">
           <AlertCircle className="size-4" aria-hidden />
@@ -215,6 +309,11 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
         <QuickChip icon={MapPin} onClick={() => insert(ASK_ADDRESS)}>
           Ask for address
         </QuickChip>
+        {!conversation.customer.phone_e164 && (
+          <QuickChip icon={Phone} onClick={() => insert(ASK_PHONE)}>
+            Ask for phone
+          </QuickChip>
+        )}
         {orderHref && (
           <Link
             href={orderHref}
@@ -258,7 +357,7 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
         </button>
       </div>
       <p className="mt-1.5 px-1 text-xs text-ink-subtle">
-        You can reply for {remaining} more.
+        You can reply on {CHANNEL_LABEL[target.provider] ?? target.provider} for {remaining} more.
         <span className="hidden sm:inline"> Enter sends, Shift+Enter adds a line.</span>
       </p>
       {picking && (
@@ -494,26 +593,33 @@ export function Thread() {
     queryKey: ["conversation", id],
     queryFn: () => api<ConversationItem>("tenant", "GET", `/api/v1/conversations/${id}`),
   });
+  const threads = conversation.data?.channels ?? [];
+  // A customer who writes on several channels gets one thread: their messages from all of them.
+  const multi = threads.length > 1;
   const messages = useInfiniteQuery({
-    queryKey: ["messages", id],
+    queryKey: [multi ? "timeline" : "messages", id],
     queryFn: ({ pageParam }) =>
       api<MessagePage>(
         "tenant",
         "GET",
-        `/api/v1/conversations/${id}/messages?limit=50${pageParam ? `&cursor=${pageParam}` : ""}`,
+        `/api/v1/conversations/${id}/${multi ? "timeline" : "messages"}?limit=50${pageParam ? `&cursor=${pageParam}` : ""}`,
       ),
     initialPageParam: "",
     getNextPageParam: (last) => last.next_cursor ?? undefined,
+    enabled: !!conversation.data,
   });
 
-  const unread = conversation.data?.unread_count ?? 0;
+  const unread = multi ? threads.reduce((sum, t) => sum + t.unread_count, 0) : (conversation.data?.unread_count ?? 0);
   useEffect(() => {
     if (unread > 0) {
-      api("tenant", "POST", `/api/v1/conversations/${id}/read`)
-        .then(() => queryClient.invalidateQueries({ queryKey: ["conversations"] }))
+      api("tenant", "POST", `/api/v1/conversations/${id}/read${multi ? "?all_channels=true" : ""}`)
+        .then(() => {
+          void queryClient.invalidateQueries({ queryKey: ["conversations"] });
+          void queryClient.invalidateQueries({ queryKey: ["conversation", id] });
+        })
         .catch(() => undefined);
     }
-  }, [id, unread, queryClient]);
+  }, [id, unread, multi, queryClient]);
 
   const bottom = useRef<HTMLDivElement>(null);
   const newestId = messages.data?.pages[0]?.items[0]?.id;
@@ -535,6 +641,10 @@ export function Thread() {
   const c = conversation.data;
   // API returns newest first; show oldest at the top.
   const ordered = (messages.data?.pages.flatMap((p) => p.items) ?? []).slice().reverse();
+  const channelOf = (m: MessageItem) => {
+    const t = multi ? threads.find((x) => x.id === m.conversation_id) : undefined;
+    return t ? { label: threadLabel(t, threads), provider: t.provider } : undefined;
+  };
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
@@ -547,7 +657,13 @@ export function Thread() {
             <Avatar name={c.customer.display_name} channel={c.provider} />
             <span className="min-w-0">
               <span className="block truncate text-base font-semibold text-ink">{c.customer.display_name}</span>
-              <ChannelTag channel={c.provider} />
+              <span className="flex flex-wrap gap-x-3">
+                {multi ? (
+                  [...new Set(threads.map((t) => t.provider))].map((p) => <ChannelTag key={p} channel={p} />)
+                ) : (
+                  <ChannelTag channel={c.provider} />
+                )}
+              </span>
             </span>
           </Link>
           {canLead && (!c.open_lead || canReadLeads) && <SortControl conversation={c} />}
@@ -583,6 +699,7 @@ export function Thread() {
               const grouped =
                 !newDay &&
                 previous?.direction === m.direction &&
+                previous?.conversation_id === m.conversation_id &&
                 new Date(m.timestamp).getTime() - new Date(previous.timestamp).getTime() < 5 * 60_000;
               return (
                 <Fragment key={m.id}>
@@ -594,6 +711,7 @@ export function Thread() {
                   <Bubble
                     message={m}
                     groupedWithPrevious={grouped}
+                    channel={channelOf(m)}
                     onMakeLead={canLead && !c.open_lead ? (text) => setLeadSheet({ note: text }) : undefined}
                   />
                 </Fragment>
@@ -605,6 +723,7 @@ export function Thread() {
 
         {canReply && (
           <Composer
+            key={c.id}
             conversation={c}
             orderHref={
               !canOrder ? null : c.open_lead ? `/orders/new?lead=${c.open_lead.id}` : directOrders ? `/orders/new?conversation=${c.id}` : null

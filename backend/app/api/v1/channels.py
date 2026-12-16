@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from app.api.deps import TenantContext, require
 from app.core.config import get_settings
 from app.core.exceptions import problem_response
+from app.integrations import catalog
 from app.models import ChannelAccount, Message
 from app.schemas.auth import StrictModel
 from app.services import channels
@@ -51,6 +52,16 @@ class ChannelOut(BaseModel):
     coexistence: bool = False
 
 
+class ProviderOut(BaseModel):
+    key: str
+    label: str
+    available: bool  # its connect flow is configured on this server
+    limit: int | None  # package limit; None = unlimited
+    used: int
+    reply_window_hours: int
+    provides_phone: bool
+
+
 class ChannelsOut(BaseModel):
     items: list[ChannelOut]
     messenger_available: bool  # our Meta app is configured on this server
@@ -59,17 +70,28 @@ class ChannelsOut(BaseModel):
     whatsapp_available: bool
     whatsapp_limit: int | None
     whatsapp_used: int
+    providers: list[ProviderOut]  # every supported channel, from the catalog
+
+
+def _login_config_id(provider: str) -> str | None:
+    settings = get_settings()
+    return {
+        "messenger": settings.meta_login_config_id_messenger,
+        "whatsapp": settings.meta_login_config_id_whatsapp,
+    }.get(provider)
 
 
 class StartSetup(StrictModel):
-    provider: Literal["messenger", "whatsapp"]
-    mode: Literal["page", "new_number", "coexistence"] = "page"
+    provider: str = Field(max_length=40)
+    mode: str = Field(default="page", max_length=40)
 
     @model_validator(mode="after")
     def _mode_fits_provider(self) -> "StartSetup":
-        allowed = {"messenger": {"page"}, "whatsapp": {"new_number", "coexistence"}}[self.provider]
-        if self.mode not in allowed:
-            raise ValueError(f"mode must be one of {sorted(allowed)} for {self.provider}")
+        info = catalog.CHANNELS.get(self.provider)
+        if info is None:
+            raise ValueError(f"provider must be one of {list(catalog.CHAT_CHANNELS)}")
+        if self.mode not in info.setup_modes:
+            raise ValueError(f"mode must be one of {sorted(info.setup_modes)} for {self.provider}")
         return self
 
 
@@ -156,9 +178,11 @@ async def list_channels(ctx: Viewer) -> ChannelsOut:
             )
         ).all()
     )
-    capacity = await channels.capacity(ctx.session, ctx.tenant_id, ctx.subscription.plan_id, "messenger")
-    wa_capacity = await channels.capacity(ctx.session, ctx.tenant_id, ctx.subscription.plan_id, "whatsapp")
-    settings = get_settings()
+    capacities = {
+        key: await channels.capacity(ctx.session, ctx.tenant_id, ctx.subscription.plan_id, key)
+        for key in catalog.CHAT_CHANNELS
+    }
+    available = {key: get_settings().meta_configured and bool(_login_config_id(key)) for key in catalog.CHAT_CHANNELS}
     return ChannelsOut(
         items=[
             ChannelOut(
@@ -177,23 +201,31 @@ async def list_channels(ctx: Viewer) -> ChannelsOut:
             )
             for a in accounts
         ],
-        messenger_available=settings.meta_configured and bool(settings.meta_login_config_id_messenger),
-        messenger_limit=capacity.maximum,
-        messenger_used=capacity.used,
-        whatsapp_available=settings.meta_configured and bool(settings.meta_login_config_id_whatsapp),
-        whatsapp_limit=wa_capacity.maximum,
-        whatsapp_used=wa_capacity.used,
+        messenger_available=available["messenger"],
+        messenger_limit=capacities["messenger"].maximum,
+        messenger_used=capacities["messenger"].used,
+        whatsapp_available=available["whatsapp"],
+        whatsapp_limit=capacities["whatsapp"].maximum,
+        whatsapp_used=capacities["whatsapp"].used,
+        providers=[
+            ProviderOut(
+                key=info.key,
+                label=info.label,
+                available=available[info.key],
+                limit=capacities[info.key].maximum,
+                used=capacities[info.key].used,
+                reply_window_hours=int(info.reply_window.total_seconds() // 3600),
+                provides_phone=info.provides_phone,
+            )
+            for info in catalog.CHANNELS.values()
+        ],
     )
 
 
 @router.post("/setup-sessions", status_code=201)
 async def start_setup(body: StartSetup, ctx: Manager) -> SetupStarted:
     settings = get_settings()
-    config_id = (
-        settings.meta_login_config_id_messenger
-        if body.provider == "messenger"
-        else settings.meta_login_config_id_whatsapp
-    )
+    config_id = _login_config_id(body.provider)
     if not config_id:
         raise channels.ChannelsNotConfigured()
     setup, state = await channels.start_setup(
