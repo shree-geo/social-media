@@ -29,7 +29,7 @@ import { ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
 import { Avatar, Button, ChannelTag, EmptyState, Pill, Spinner, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
-import { CHANNEL_DOT, CHANNEL_LABEL } from "@/lib/channel-meta";
+import { CHANNEL_DOT, CHANNEL_LABEL, maxTextBytes } from "@/lib/channel-meta";
 import { bsDate } from "@/lib/dates";
 import {
   clockTime,
@@ -283,8 +283,11 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
     );
   }
 
+  const byteLimit = maxTextBytes(target.provider);
+  const bytes = byteLimit ? new TextEncoder().encode(text.trim()).length : 0;
+  const tooLong = byteLimit !== null && bytes > byteLimit;
   const submit = () => {
-    if (text.trim() && !send.isPending) send.mutate(text.trim());
+    if (text.trim() && !tooLong && !send.isPending) send.mutate(text.trim());
   };
 
   return (
@@ -349,13 +352,19 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
         />
         <button
           type="submit"
-          disabled={send.isPending || !text.trim()}
+          disabled={send.isPending || !text.trim() || tooLong}
           className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
           aria-label="Send"
         >
           <SendHorizontal className="size-5" aria-hidden />
         </button>
       </div>
+      {tooLong && (
+        <p role="alert" className="mt-1.5 px-1 text-xs font-medium text-danger">
+          Too long for {CHANNEL_LABEL[target.provider]}: {bytes.toLocaleString()} of {byteLimit?.toLocaleString()} bytes (Nepali letters
+          count as 3). Shorten it or send it in two parts.
+        </p>
+      )}
       <p className="mt-1.5 px-1 text-xs text-ink-subtle">
         You can reply on {CHANNEL_LABEL[target.provider] ?? target.provider} for {remaining} more.
         <span className="hidden sm:inline"> Enter sends, Shift+Enter adds a line.</span>

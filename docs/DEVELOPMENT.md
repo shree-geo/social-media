@@ -162,6 +162,36 @@ In the Meta app dashboard:
 
 Then **Channels → Connect WhatsApp**. Use a spare SIM that is not on WhatsApp for the new-number option. If registration fails because of an old two-step verification PIN, remove it in WhatsApp Manager and press *Try again* (the wizard resumes; it doesn't need Meta's window again).
 
+## Connecting an Instagram account
+
+Instagram Direct uses the same Meta app, `.env` values and webhook security as Messenger (Messenger
+Platform for Instagram: the Instagram professional account is reached through the Facebook Page it is
+linked to, with that Page's token), plus:
+
+```env
+META_LOGIN_CONFIG_ID_INSTAGRAM=...   # Facebook Login for Business configuration with the permissions below
+```
+
+In the Meta app dashboard:
+
+1. Add the **Instagram** product (Messenger API for Instagram / "API setup with Facebook login").
+2. **Facebook Login for Business → Configurations**: create one with `pages_show_list`, `pages_manage_metadata`,
+   `pages_read_engagement`, `instagram_basic`, `instagram_manage_messages`; copy its ID into
+   `META_LOGIN_CONFIG_ID_INSTAGRAM`.
+3. **Webhooks → Instagram** (object `instagram`): callback `https://<tunnel>/api/v1/webhooks/instagram`, same
+   verify token; subscribe to `messages`, `messaging_postbacks`, `messaging_seen`, `message_reactions`. If no
+   webhooks arrive, check `GET /{app-id}/subscriptions` with the app token: the dashboard does not always save it.
+4. The wizard also subscribes the linked Page (`POST /{page-id}/subscribed_apps`, the Messenger field list so a
+   Page used for both channels keeps working).
+5. On the Instagram account: Professional account linked to the Page, and **Settings → Messages and story
+   replies → Message controls → Connected tools → Allow access to messages** turned on.
+6. In development mode only people with a role on the app can message the account; going live needs App Review
+   for `instagram_basic` and `instagram_manage_messages` (Advanced Access).
+
+Then **Channels → Connect Instagram**. Replies are limited to 1,000 bytes (the composer warns; Nepali letters
+take 3 bytes each). Shared posts, reels and story mentions arrive as links (shown as "unsupported" until media
+download is built).
+
 ## Testing with Meta's WhatsApp test number
 
 Meta's free test number (WhatsApp → API Setup) can't go through the Connect WhatsApp wizard, so an operator connects it to a business from the command line:

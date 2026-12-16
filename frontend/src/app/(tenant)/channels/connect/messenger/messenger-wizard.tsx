@@ -20,19 +20,83 @@ import type { ConversationPage } from "@/lib/inbox";
 
 type Step = "intro" | "choose" | "connecting" | "test";
 
-const STEPS: { key: Step; label: string }[] = [
-  { key: "intro", label: "Log in" },
-  { key: "choose", label: "Choose Page" },
-  { key: "connecting", label: "Connect" },
-  { key: "test", label: "Test" },
-];
+/** Channels connected through a Facebook login and a Page: Messenger, and Instagram via its linked Page. */
+export type PageChannel = "messenger" | "instagram";
 
-const PAGE_STATUS: Record<PageOption["status"], string | null> = {
-  connectable: null,
-  connected_here: "Already connected. Connect again to refresh access.",
-  connected_elsewhere: "Connected to another business on our platform. Contact us if this is your Page.",
-  needs_full_control: "You need full control of this Page. Check Page settings → Page access.",
+type Copy = {
+  thing: string; // "Page" / "account"
+  limitThing: string; // in "Your package allows 2 …"
+  intro: { title: string; body: string; steps: string[]; before: string[] };
+  chooseTitle: string;
+  status: Record<PageOption["status"], string | null>;
+  checks: string[];
+  testHint: (names: string) => string;
 };
+
+const COPY: Record<PageChannel, Copy> = {
+  messenger: {
+    thing: "Page",
+    limitThing: "Facebook Page",
+    intro: {
+      title: "Connect your Facebook Page",
+      body: "Messages people send to your Page will arrive in your inbox, and you can reply from here.",
+      steps: ["Log in to Facebook in a pop-up window.", "Choose your business Page.", "Allow us to read and reply to your Page's messages."],
+      before: [
+        "Use the Facebook account that has full control of your Page.",
+        "Allow pop-ups for this site.",
+        "A computer is easiest, but a phone works too.",
+      ],
+    },
+    chooseTitle: "Choose your Page",
+    status: {
+      connectable: null,
+      connected_here: "Already connected. Connect again to refresh access.",
+      connected_elsewhere: "Connected to another business on our platform. Contact us if this is your Page.",
+      needs_full_control: "You need full control of this Page. Check Page settings → Page access.",
+      no_instagram: null,
+    },
+    checks: ["Saving secure access to your Page", "Subscribing to new messages", "Checking everything works"],
+    testHint: () => "From your personal Facebook or Messenger, send \u201cHello\u201d to your Page.",
+  },
+  instagram: {
+    thing: "account",
+    limitThing: "Instagram account",
+    intro: {
+      title: "Connect your Instagram account",
+      body: "Direct messages sent to your Instagram business account will arrive in your inbox, and you can reply from here.",
+      steps: [
+        "Log in to Facebook in a pop-up window. Instagram business accounts connect through the Facebook Page they're linked to.",
+        "Choose the Instagram account linked to your Page.",
+        "Allow us to read and reply to its direct messages.",
+      ],
+      before: [
+        "Your Instagram account must be a Professional account (Business or Creator) linked to your Facebook Page.",
+        "In the Instagram app, open Settings → Messages and story replies → Message controls, and turn on Allow access to messages under Connected tools.",
+        "Use the Facebook account that has full control of that Page, and allow pop-ups for this site.",
+      ],
+    },
+    chooseTitle: "Choose your Instagram account",
+    status: {
+      connectable: null,
+      connected_here: "Already connected. Connect again to refresh access.",
+      connected_elsewhere: "Connected to another business on our platform. Contact us if this is your account.",
+      needs_full_control: "You need full control of the linked Facebook Page. Check Page settings → Page access.",
+      no_instagram:
+        "No Instagram account is linked to this Page. Link your Instagram professional account to the Page in Meta Business Suite, then log in again.",
+    },
+    checks: ["Saving secure access to your account", "Subscribing to new direct messages", "Checking everything works"],
+    testHint: (names) => `From a personal Instagram account, send a direct message saying \u201cHello\u201d to ${names}.`,
+  },
+};
+
+function stepsFor(copy: Copy): { key: Step; label: string }[] {
+  return [
+    { key: "intro", label: "Log in" },
+    { key: "choose", label: `Choose ${copy.thing}` },
+    { key: "connecting", label: "Connect" },
+    { key: "test", label: "Test" },
+  ];
+}
 
 function errorMessage(err: unknown): string {
   if (err instanceof ApiError) return SETUP_ERRORS[err.code] ?? err.message;
@@ -40,7 +104,8 @@ function errorMessage(err: unknown): string {
   return "Something went wrong talking to Facebook. Try again.";
 }
 
-function Stepper({ current }: { current: Step }) {
+function Stepper({ current, copy }: { current: Step; copy: Copy }) {
+  const STEPS = stepsFor(copy);
   const index = STEPS.findIndex((s) => s.key === current);
   return (
     <ol className="mb-8 flex items-center gap-2" aria-label="Progress">
@@ -64,12 +129,14 @@ function Stepper({ current }: { current: Step }) {
 }
 
 function Intro({
+  copy,
   ready,
   unavailable,
   busy,
   error,
   onContinue,
 }: {
+  copy: Copy;
   ready: boolean;
   unavailable: boolean;
   busy: boolean;
@@ -78,14 +145,10 @@ function Intro({
 }) {
   return (
     <section>
-      <h1 className="font-display text-2xl font-semibold text-ink">Connect your Facebook Page</h1>
-      <p className="mt-2 text-ink-muted">Messages people send to your Page will arrive in your inbox, and you can reply from here.</p>
+      <h1 className="font-display text-2xl font-semibold text-ink">{copy.intro.title}</h1>
+      <p className="mt-2 text-ink-muted">{copy.intro.body}</p>
       <ol className="mt-6 space-y-3">
-        {[
-          "Log in to Facebook in a pop-up window.",
-          "Choose your business Page.",
-          "Allow us to read and reply to your Page's messages.",
-        ].map((text, i) => (
+        {copy.intro.steps.map((text, i) => (
           <li key={text} className="flex gap-3">
             <span className="tabular grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary">{i + 1}</span>
             <span className="text-ink">{text}</span>
@@ -95,9 +158,9 @@ function Intro({
       <div className="mt-6 rounded-panel bg-sunken p-4 text-sm text-ink-muted">
         <p className="font-medium text-ink">Before you start</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Use the Facebook account that has full control of your Page.</li>
-          <li>Allow pop-ups for this site.</li>
-          <li>A computer is easiest, but a phone works too.</li>
+          {copy.intro.before.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
         </ul>
       </div>
       <p className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
@@ -117,12 +180,14 @@ function Intro({
 }
 
 function ChoosePages({
+  copy,
   authorized,
   error,
   busy,
   onConnect,
   onRetry,
 }: {
+  copy: Copy;
   authorized: Authorized;
   error: string | null;
   busy: boolean;
@@ -146,18 +211,18 @@ function ChoosePages({
 
   return (
     <section>
-      <h1 className="font-display text-2xl font-semibold text-ink">Choose your Page</h1>
+      <h1 className="font-display text-2xl font-semibold text-ink">{copy.chooseTitle}</h1>
       <p className="mt-2 mb-6 text-ink-muted">
         {authorized.limit === null
-          ? "Pick the Pages whose messages should arrive here."
-          : `Your package allows ${authorized.limit} Facebook Page${authorized.limit === 1 ? "" : "s"}${authorized.used ? ` (${authorized.used} connected)` : ""}.`}
+          ? `Pick the ${copy.thing}s whose messages should arrive here.`
+          : `Your package allows ${authorized.limit} ${copy.limitThing}${authorized.limit === 1 ? "" : "s"}${authorized.used ? ` (${authorized.used} connected)` : ""}.`}
       </p>
       {error && <Alert tone="error">{error}</Alert>}
       <ul className="overflow-hidden rounded-panel border border-line bg-surface">
         {authorized.pages.map((page) => {
           const enabled = page.status === "connectable" || page.status === "connected_here";
           const checked = selected.includes(page.id);
-          const note = PAGE_STATUS[page.status];
+          const note = copy.status[page.status];
           return (
             <li key={page.id} className="border-b border-line last:border-b-0">
               <label className={cx("flex items-start gap-3 px-4 py-3", enabled ? "cursor-pointer hover:bg-sunken/60" : "opacity-60")}>
@@ -178,6 +243,9 @@ function ChoosePages({
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium text-ink">{page.name}</span>
+                  {page.page_name && page.status !== "no_instagram" && (
+                    <span className="block text-sm text-ink-muted">Linked to the Page {page.page_name}</span>
+                  )}
                   {note && (
                     <span className={cx("mt-0.5 flex items-start gap-1.5 text-sm", enabled ? "text-ink-muted" : "text-attention-ink")}>
                       {!enabled && <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />}
@@ -191,11 +259,11 @@ function ChoosePages({
         })}
       </ul>
       {newCount > remaining && (
-        <p className="mt-3 text-sm text-danger">You&apos;ve chosen more Pages than your package allows.</p>
+        <p className="mt-3 text-sm text-danger">You&apos;ve chosen more {copy.thing}s than your package allows.</p>
       )}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button onClick={() => onConnect(selected)} disabled={selected.length === 0 || newCount > remaining} loading={busy}>
-          {selected.length > 1 ? `Connect ${selected.length} Pages` : "Connect this Page"}
+          {selected.length > 1 ? `Connect ${selected.length} ${copy.thing}s` : `Connect this ${copy.thing}`}
         </Button>
         <button onClick={onRetry} className="text-sm text-ink-muted hover:text-ink">
           Use a different Facebook account
@@ -205,8 +273,8 @@ function ChoosePages({
   );
 }
 
-function Connecting({ results }: { results: PageResult[] | null }) {
-  const checks = ["Saving secure access to your Page", "Subscribing to new messages", "Checking everything works"];
+function Connecting({ copy, results }: { copy: Copy; results: PageResult[] | null }) {
+  const checks = copy.checks;
   return (
     <section>
       <h1 className="font-display text-2xl font-semibold text-ink">{results ? "Connection results" : "Connecting…"}</h1>
@@ -240,10 +308,10 @@ function Connecting({ results }: { results: PageResult[] | null }) {
   );
 }
 
-function TestMessage({ pages, since }: { pages: PageResult[]; since: number }) {
+function TestMessage({ channel, pages, since }: { channel: PageChannel; pages: PageResult[]; since: number }) {
   const arrived = useQuery({
-    queryKey: ["messenger-test", since],
-    queryFn: () => api<ConversationPage>("tenant", "GET", "/api/v1/conversations?provider=messenger&limit=5"),
+    queryKey: [`${channel}-test`, since],
+    queryFn: () => api<ConversationPage>("tenant", "GET", `/api/v1/conversations?provider=${channel}&group=chat&limit=5`),
     refetchInterval: (query) =>
       query.state.data?.items.some((c) => c.last_message_at && new Date(c.last_message_at).getTime() >= since) ? false : 3000,
   });
@@ -252,7 +320,7 @@ function TestMessage({ pages, since }: { pages: PageResult[]; since: number }) {
   return (
     <section>
       <h1 className="font-display text-2xl font-semibold text-ink">{names} {pages.length > 1 ? "are" : "is"} connected</h1>
-      <p className="mt-2 text-ink-muted">Let&apos;s check messages arrive. From your personal Facebook or Messenger, send &ldquo;Hello&rdquo; to your Page.</p>
+      <p className="mt-2 text-ink-muted">Let&apos;s check messages arrive. {COPY[channel].testHint(names)}</p>
       <div className="mt-6 rounded-panel border border-line bg-surface p-5">
         {first ? (
           <p className="flex items-start gap-3">
@@ -281,7 +349,8 @@ function TestMessage({ pages, since }: { pages: PageResult[]; since: number }) {
   );
 }
 
-export function MessengerWizard() {
+export function MessengerWizard({ channel = "messenger" }: { channel?: PageChannel }) {
+  const copy = COPY[channel];
   const [step, setStep] = useState<Step>("intro");
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -293,9 +362,14 @@ export function MessengerWizard() {
   // Start a setup session and load Facebook's SDK *before* the click: the login pop-up
   // must open directly from the click, or browsers block it. A new attempt starts a new session.
   const preparation = useQuery({
-    queryKey: ["messenger-setup", attempt],
+    queryKey: [`${channel}-setup`, attempt],
     queryFn: async () => {
-      const started = await api<SetupStarted>("tenant", "POST", "/api/v1/channels/setup-sessions", { provider: "messenger" });
+      const started = await api<SetupStarted>(
+        "tenant",
+        "POST",
+        "/api/v1/channels/setup-sessions",
+        channel === "instagram" ? { provider: "instagram", mode: "account" } : { provider: "messenger" },
+      );
       await loadFacebookSdk(started.app_id, started.graph_api_version);
       return started;
     },
@@ -371,14 +445,14 @@ export function MessengerWizard() {
         <ArrowLeft className="size-4" aria-hidden />
         Channels
       </Link>
-      <Stepper current={step} />
-      {step === "intro" && <Intro ready={sdkReady} unavailable={preparation.isError} busy={busy} error={error ?? prepareError} onContinue={login} />}
+      <Stepper current={step} copy={copy} />
+      {step === "intro" && <Intro copy={copy} ready={sdkReady} unavailable={preparation.isError} busy={busy} error={error ?? prepareError} onContinue={login} />}
       {step === "choose" && authorized && (
-        <ChoosePages authorized={authorized} error={error} busy={busy} onConnect={connect} onRetry={restart} />
+        <ChoosePages copy={copy} authorized={authorized} error={error} busy={busy} onConnect={connect} onRetry={restart} />
       )}
       {step === "connecting" && (
         <>
-          <Connecting results={results} />
+          <Connecting copy={copy} results={results} />
           {results && !results.some((r) => r.ok) && (
             <Button className="mt-6" onClick={restart}>
               Try again
@@ -386,7 +460,7 @@ export function MessengerWizard() {
           )}
         </>
       )}
-      {step === "test" && results && <TestMessage pages={results.filter((r) => r.ok)} since={connectedAt} />}
+      {step === "test" && results && <TestMessage channel={channel} pages={results.filter((r) => r.ok)} since={connectedAt} />}
     </main>
   );
 }

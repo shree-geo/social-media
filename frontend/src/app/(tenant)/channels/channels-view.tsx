@@ -37,7 +37,7 @@ function DisconnectDialog({ channel, onClose }: { channel: ChannelCard; onClose:
           Disconnect {name}?
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
-          New messages from this Page will stop arriving here. Your existing chats, customers and orders stay. You can
+          New messages from this {channel.provider === "whatsapp" ? "number" : channel.provider === "instagram" ? "Instagram account" : "Page"} will stop arriving here. Your existing chats, customers and orders stay. You can
           connect it again any time.
         </p>
         {error && (
@@ -128,6 +128,7 @@ export function ChannelsView() {
   });
   const data = channels.data;
   const atLimit = data?.messenger_limit != null && data.messenger_used >= data.messenger_limit;
+  const instagram = data?.providers.find((p) => p.key === "instagram");
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
@@ -140,7 +141,7 @@ export function ChannelsView() {
           {data.items.length === 0 ? (
             <div className="mb-6 rounded-panel border border-line bg-surface">
               <EmptyState icon={Plug} title="No channels connected yet">
-                Connect your Facebook Page or WhatsApp number so customer messages arrive here.
+                Connect your Facebook Page, Instagram account or WhatsApp number so customer messages arrive here.
               </EmptyState>
             </div>
           ) : (
@@ -187,6 +188,27 @@ export function ChannelsView() {
                 </Link>
               )}
             </div>
+            {instagram && (
+              <div className="rounded-panel border border-line bg-surface p-5">
+                <ChannelTag channel="instagram" />
+                <p className="mt-1 font-semibold text-ink">Instagram</p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  About 5 minutes. Your Instagram must be a Professional account linked to your Facebook Page.
+                </p>
+                {!instagram.available ? (
+                  <p className="mt-4 text-sm text-ink-subtle">Available once our Meta app is approved for Instagram.</p>
+                ) : instagram.limit != null && instagram.used >= instagram.limit ? (
+                  <p className="mt-4 text-sm text-attention-ink">Your package allows {instagram.limit} Instagram account(s). Ask us about upgrading.</p>
+                ) : (
+                  <Link
+                    href="/channels/connect/instagram"
+                    className="mt-4 inline-flex min-h-11 items-center rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+                  >
+                    Connect Instagram
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </>
       )}

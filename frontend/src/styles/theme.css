@@ -60,6 +60,7 @@
   /* Channels */
   --sc-whatsapp: #1a9e55;
   --sc-messenger: #0866ff;
+  --sc-instagram: #c13584;
 
   /* Focus ring */
   --sc-focus: #4f63d8;
@@ -114,6 +115,7 @@
     --sc-stage-bad-soft: #3a1717;
     --sc-whatsapp: #3ccf7a;
     --sc-messenger: #5b9bff;
+    --sc-instagram: #e568b0;
     --sc-focus: #a7b3f5;
     --sc-nav-bg: #1c2454;
     --sc-nav-ink: #f2f4ff;
@@ -191,6 +193,7 @@
   --color-stage-bad-soft: var(--sc-stage-bad-soft);
   --color-whatsapp: var(--sc-whatsapp);
   --color-messenger: var(--sc-messenger);
+  --color-instagram: var(--sc-instagram);
   --color-focus: var(--sc-focus);
   --color-nav: var(--sc-nav-bg);
   --color-nav-ink: var(--sc-nav-ink);

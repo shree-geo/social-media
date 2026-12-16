@@ -61,11 +61,14 @@ META_GRAPH_API_VERSION=               # pin the current version at build time; u
 META_WEBHOOK_VERIFY_TOKEN=
 META_LOGIN_CONFIG_ID_MESSENGER=
 META_LOGIN_CONFIG_ID_WHATSAPP=        # Embedded Signup configuration
+META_LOGIN_CONFIG_ID_INSTAGRAM=       # Instagram messaging permissions (step C, see DEVELOPMENT.md)
 META_DATA_DELETION_CALLBACK_URL=
 META_DEAUTHORIZE_CALLBACK_URL=
 ```
 
-One Meta app serves both Messenger and WhatsApp (replaces the separate `WHATSAPP_APP_ID`/`WHATSAPP_APP_SECRET` in the spec).
+One Meta app serves Messenger, WhatsApp and Instagram (replaces the separate `WHATSAPP_APP_ID`/`WHATSAPP_APP_SECRET` in the spec).
+Instagram reuses Wizard A (section 6) with `provider: "instagram"`: the same Facebook login, then a list of the
+Instagram accounts linked to the user's Pages (Pages without one are shown with how to link it).
 
 ---
 

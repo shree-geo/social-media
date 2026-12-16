@@ -78,6 +78,7 @@ def _login_config_id(provider: str) -> str | None:
     return {
         "messenger": settings.meta_login_config_id_messenger,
         "whatsapp": settings.meta_login_config_id_whatsapp,
+        "instagram": settings.meta_login_config_id_instagram,
     }.get(provider)
 
 
@@ -130,10 +131,14 @@ class Authorize(StrictModel):
 
 
 class PageOption(BaseModel):
+    """A Facebook Page (Messenger) or an Instagram account linked to one (Instagram)."""
+
     id: str
     name: str
     picture: str | None
-    status: Literal["connectable", "connected_here", "connected_elsewhere", "needs_full_control"]
+    status: Literal["connectable", "connected_here", "connected_elsewhere", "needs_full_control", "no_instagram"]
+    page_id: str | None = None  # Instagram: the linked Page
+    page_name: str | None = None
 
 
 class Authorized(BaseModel):
@@ -245,7 +250,7 @@ async def start_setup(body: StartSetup, ctx: Manager) -> SetupStarted:
 async def authorize(setup_id: uuid.UUID, body: Authorize, ctx: Manager, request: Request) -> Authorized | JSONResponse:
     outcome = await _keep_progress(
         request,
-        channels.authorize_messenger(
+        channels.authorize_pages(
             ctx.session,
             tenant_id=ctx.tenant_id,
             setup_id=setup_id,
@@ -266,7 +271,7 @@ async def complete(
 ) -> list[PageResultOut] | JSONResponse:
     results = await _keep_progress(
         request,
-        channels.complete_messenger(
+        channels.complete_pages(
             ctx.session,
             tenant_id=ctx.tenant_id,
             user_id=ctx.user_id,

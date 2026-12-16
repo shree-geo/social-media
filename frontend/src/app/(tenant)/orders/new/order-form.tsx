@@ -201,7 +201,7 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
       )}
       {needsLead && (
         <Alert tone="warning" title="Create a lead first">
-          This business takes WhatsApp and Messenger orders through leads.{" "}
+          This business takes chat orders (WhatsApp, Messenger, Instagram) through leads.{" "}
           <Link href={`/inbox/${conversationId}`} className="font-medium underline">
             Go back to the chat
           </Link>{" "}

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     meta_webhook_verify_token: str = ""
     meta_login_config_id_messenger: str = ""
     meta_login_config_id_whatsapp: str = ""
+    meta_login_config_id_instagram: str = ""
 
     @property
     def meta_configured(self) -> bool:

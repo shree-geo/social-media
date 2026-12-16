@@ -35,7 +35,7 @@ const LABELS = [
 ] as const;
 
 const EMPTY: Record<string, { title: string; body: string }> = {
-  all: { title: "No messages yet", body: "When customers message your WhatsApp or Facebook Page, their chats appear here." },
+  all: { title: "No messages yet", body: "When customers message your WhatsApp, Facebook Page or Instagram, their chats appear here." },
   unread: { title: "You're all caught up", body: "Nobody is waiting for a reply right now." },
   mine: { title: "Nothing assigned to you", body: "Chats assigned to you will appear here." },
 };

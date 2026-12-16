@@ -2,7 +2,7 @@
 
 export type ChannelCard = {
   id: string;
-  provider: "whatsapp" | "messenger";
+  provider: string;
   name: string | null;
   display_phone: string | null;
   picture: string | null;
@@ -23,6 +23,8 @@ export type ChannelsResponse = {
   whatsapp_available: boolean;
   whatsapp_limit: number | null;
   whatsapp_used: number;
+  /** Every supported channel (backend catalog): whether it can be connected, and package use. */
+  providers: { key: string; label: string; available: boolean; limit: number | null; used: number; reply_window_hours: number; provides_phone: boolean }[];
 };
 
 export type WhatsAppConnected = {
@@ -46,7 +48,10 @@ export type PageOption = {
   id: string;
   name: string;
   picture: string | null;
-  status: "connectable" | "connected_here" | "connected_elsewhere" | "needs_full_control";
+  status: "connectable" | "connected_here" | "connected_elsewhere" | "needs_full_control" | "no_instagram";
+  /** Instagram: the Facebook Page the account is linked to. */
+  page_id?: string | null;
+  page_name?: string | null;
 };
 
 export type Authorized = { pages: PageOption[]; limit: number | null; used: number };
@@ -72,6 +77,7 @@ export const SETUP_ERRORS: Record<string, string> = {
   invalid_state: "This connection attempt expired. Start again.",
   setup_expired: "This connection attempt timed out. Start again.",
   page_not_connectable: "One of the Pages you chose can't be connected from this account.",
+  instagram_unlinked: "That Instagram account is no longer linked to your Facebook Page. Link it again in Meta Business Suite, then retry.",
   channels_not_configured: "This connection isn't switched on yet. We'll let you know when it is.",
   // WhatsApp (ONBOARDING_AND_CHANNEL_SETUP.md §7)
   code_missing: "Facebook didn't finish the sign-up. Start again.",

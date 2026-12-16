@@ -23,6 +23,8 @@ class ChannelInfo:
     plan_limit_key: str
     # Connect wizard modes accepted by POST /channels/setup-sessions.
     setup_modes: tuple[str, ...]
+    # Longest text the provider accepts in one message, in UTF-8 bytes (None: our own 4096-character cap).
+    max_text_bytes: int | None = None
 
 
 _CHANNELS: tuple[ChannelInfo, ...] = (
@@ -41,6 +43,17 @@ _CHANNELS: tuple[ChannelInfo, ...] = (
         provides_phone=False,
         plan_limit_key="max_messenger_pages",
         setup_modes=("page",),
+    ),
+    # Instagram professional account linked to a Facebook Page: same Meta app, Facebook login
+    # and Page token as Messenger; webhooks arrive as object "instagram" keyed by the IG account id.
+    ChannelInfo(
+        key="instagram",
+        label="Instagram",
+        reply_window=timedelta(hours=24),
+        provides_phone=False,
+        plan_limit_key="max_instagram_accounts",
+        setup_modes=("account",),
+        max_text_bytes=1000,
     ),
 )
 

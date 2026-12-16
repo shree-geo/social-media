@@ -7,7 +7,7 @@ Worker: ``sending`` → adapter → ``sent`` (+ provider id) | retry transient |
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import platform_sessionmaker, runtime_sessionmaker, set_tenant_context
@@ -27,6 +27,10 @@ MAX_TEXT_LENGTH = 4096
 
 class WindowClosed(AppError):
     status, code, title = 409, "window_closed", "The reply window for this chat has closed"
+
+
+class TextTooLong(AppError):
+    status, code, title = 422, "text_too_long", "This message is too long for this channel"
 
 
 class ChannelUnavailable(AppError):
@@ -54,6 +58,12 @@ async def queue_text(
         raise ChannelUnavailable()
     if not window_open(conversation.provider, conversation.last_inbound_at):
         raise WindowClosed()
+    info = catalog.CHANNELS.get(conversation.provider)
+    if info and info.max_text_bytes and len(body.encode()) > info.max_text_bytes:
+        raise TextTooLong(
+            f"{info.label} accepts up to {info.max_text_bytes} bytes in one message "
+            f"(about {info.max_text_bytes} letters in English, fewer in Nepali). Shorten it or send it in parts."
+        )
 
     now = datetime.now(UTC)
     message = Message(
@@ -164,6 +174,24 @@ async def _finish(
             await session.execute(select(Message).where(Message.id == message_id).with_for_update())
         ).scalar_one()
         if provider_message_id is not None:
+            # The provider may echo our own message back (Instagram, Messenger, WhatsApp coexistence)
+            # before we get here; ingestion then stored it as sent from the phone app. It is this
+            # message, so drop that copy rather than collide with it on the provider id.
+            echo_id = (
+                await session.execute(
+                    select(Message.id).where(
+                        Message.channel_account_id == message.channel_account_id,
+                        Message.provider_message_id == provider_message_id,
+                        Message.id != message.id,
+                        Message.sender_type == "external_app",
+                    )
+                )
+            ).scalar_one_or_none()
+            if echo_id is not None:
+                await session.execute(
+                    update(Message).where(Message.reply_to_message_id == echo_id).values(reply_to_message_id=message.id)
+                )
+                await session.execute(delete(Message).where(Message.id == echo_id))
             message.provider_message_id = provider_message_id
             if message.status in ("queued", "sending"):  # a status webhook may already have moved it on
                 message.status = "sent"

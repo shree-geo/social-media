@@ -42,7 +42,7 @@ export function SettingsView() {
       ) : (
         <Panel title="Orders from chats">
           <Checkbox
-            label="WhatsApp and Messenger orders start as a lead"
+            label="Chat orders (WhatsApp, Messenger, Instagram) start as a lead"
             hint="Staff mark the chat as a lead, talk to the customer, then convert the lead to an order once it's confirmed. Turn off to allow creating an order straight from a chat. Phone and walk-in orders are not affected."
             checked={settings.data.orders_need_lead}
             disabled={save.isPending}

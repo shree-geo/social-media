@@ -42,6 +42,19 @@ log = get_logger(__name__)
 
 SESSION_TTL = timedelta(minutes=30)
 MESSENGER_SCOPES = frozenset({"pages_show_list", "pages_messaging", "pages_manage_metadata"})
+# Instagram messaging through the linked Facebook Page (Messenger Platform for Instagram).
+INSTAGRAM_SCOPES = frozenset(
+    {
+        "pages_show_list",
+        "pages_manage_metadata",
+        "pages_read_engagement",
+        "instagram_basic",
+        "instagram_manage_messages",
+    }
+)
+# Channels connected through the Facebook-login Page wizard.
+PAGE_SCOPES = {"messenger": MESSENGER_SCOPES, "instagram": INSTAGRAM_SCOPES}
+_PAGE_LIMIT_TEXT = {"messenger": "Facebook Page(s)", "instagram": "Instagram account(s)"}
 PLACEHOLDER_NAME = "Unknown customer"
 
 
@@ -202,10 +215,6 @@ async def capacity(
     return PlanCapacity(await entitlements.limit(session, plan_id, catalog.get(provider).plan_limit_key), used)
 
 
-async def messenger_capacity(session: AsyncSession, tenant_id: uuid.UUID, plan_id: uuid.UUID | None) -> PlanCapacity:
-    return await capacity(session, tenant_id, plan_id, "messenger")
-
-
 async def start_setup(
     session: AsyncSession, *, tenant_id: uuid.UUID, user_id: uuid.UUID, provider: str, mode: str
 ) -> tuple[ChannelSetupSession, str]:
@@ -258,16 +267,69 @@ async def _page_owner(session: AsyncSession, page_id: str) -> uuid.UUID | None:
     return await _owner(session, "messenger", page_id)
 
 
-async def _list_pages(user_token: str) -> list[dict[str, Any]]:
+_PAGE_FIELDS = "id,name,tasks,access_token,picture{url}"
+# The Instagram professional account linked to each Page.
+_IG_FIELD = "instagram_business_account{id,username,name,profile_picture_url}"
+
+
+async def _list_pages(user_token: str, *, instagram: bool = False) -> list[dict[str, Any]]:
     pages: list[dict[str, Any]] = []
-    data = await graph.get(
-        "/me/accounts", token=user_token, fields="id,name,tasks,access_token,picture{url}", limit=100
-    )
+    fields = f"{_PAGE_FIELDS},{_IG_FIELD}" if instagram else _PAGE_FIELDS
+    data = await graph.get("/me/accounts", token=user_token, fields=fields, limit=100)
     pages.extend(data.get("data") or [])
     return pages
 
 
-async def authorize_messenger(
+def _picture(page: dict[str, Any]) -> str | None:
+    return ((page.get("picture") or {}).get("data") or {}).get("url")
+
+
+async def _instagram_options(
+    session: AsyncSession, tenant_id: uuid.UUID, pages: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """One option per Page: its linked Instagram account, or a Page without one (to explain why)."""
+    listed: list[dict[str, Any]] = []
+    for page in pages:
+        page_id = str(page.get("id"))
+        page_name = page.get("name") or page_id
+        ig = page.get("instagram_business_account") or {}
+        if not ig.get("id"):
+            listed.append(
+                {
+                    "id": f"page-{page_id}",
+                    "name": page_name,
+                    "picture": _picture(page),
+                    "status": "no_instagram",
+                    "page_id": page_id,
+                    "page_name": page_name,
+                }
+            )
+            continue
+        ig_id = str(ig["id"])
+        owner = await _owner(session, "instagram", ig_id)
+        tasks = set(page.get("tasks") or [])
+        if owner is not None and owner != tenant_id:
+            status = "connected_elsewhere"
+        elif not {"MANAGE", "MESSAGING"} <= tasks:
+            status = "needs_full_control"
+        elif owner == tenant_id:
+            status = "connected_here"
+        else:
+            status = "connectable"
+        listed.append(
+            {
+                "id": ig_id,
+                "name": f"@{ig['username']}" if ig.get("username") else (ig.get("name") or ig_id),
+                "picture": ig.get("profile_picture_url") or _picture(page),
+                "status": status,
+                "page_id": page_id,
+                "page_name": page_name,
+            }
+        )
+    return listed
+
+
+async def authorize_pages(
     session: AsyncSession,
     *,
     tenant_id: uuid.UUID,
@@ -277,6 +339,8 @@ async def authorize_messenger(
     plan_id: uuid.UUID | None,
 ) -> tuple[ChannelSetupSession, list[dict[str, Any]], PlanCapacity]:
     setup = await _open_setup(session, tenant_id, setup_id, allowed=("started", "authorized"))
+    if setup.provider not in PAGE_SCOPES:
+        raise ChannelSetupError("This step is for Facebook Pages and Instagram accounts.", code="wrong_wizard")
     if not secrets.compare_digest(setup.state_hash, _hash_state(state)):
         raise _fail(setup, "invalid_state", "This connection attempt doesn't match. Please start again.")
 
@@ -288,22 +352,26 @@ async def authorize_messenger(
     if not info.get("is_valid") or str(info.get("app_id")) != str(settings.meta_app_id):
         # A token for another app must never be accepted (token substitution).
         raise _fail(setup, "invalid_token", "Facebook didn't confirm your login. Please try again.")
-    missing = MESSENGER_SCOPES - set(info.get("scopes") or [])
+    instagram = setup.provider == "instagram"
+    missing = PAGE_SCOPES.get(setup.provider, MESSENGER_SCOPES) - set(info.get("scopes") or [])
     if missing:
         raise _fail(
             setup,
             "permissions_missing",
-            "We need permission to manage messages for your Page. Try again and allow all requested permissions.",
+            "We need permission to manage Instagram messages for your account. "
+            "Try again and allow all requested permissions."
+            if instagram
+            else "We need permission to manage messages for your Page. Try again and allow all requested permissions.",
         )
 
     try:
         long_lived = await graph.exchange_for_long_lived(user_token)
-        pages = await _list_pages(long_lived)
+        pages = await _list_pages(long_lived, instagram=instagram)
     except graph.GraphError as exc:
         raise _fail(setup, exc.short_code, "Facebook didn't respond. Nothing was changed. Please try again.") from None
 
-    listed: list[dict[str, Any]] = []
-    for page in pages:
+    listed: list[dict[str, Any]] = await _instagram_options(session, tenant_id, pages) if instagram else []
+    for page in [] if instagram else pages:
         page_id = str(page.get("id"))
         tasks = set(page.get("tasks") or [])
         owner = await _page_owner(session, page_id)
@@ -319,7 +387,7 @@ async def authorize_messenger(
             {
                 "id": page_id,
                 "name": page.get("name") or page_id,
-                "picture": ((page.get("picture") or {}).get("data") or {}).get("url"),
+                "picture": _picture(page),
                 "status": status,
             }
         )
@@ -330,8 +398,7 @@ async def authorize_messenger(
     setup.status = "authorized"
     setup.steps_completed = ["authorized"]
     setup.last_error_code = setup.last_error_message = None
-    capacity = await messenger_capacity(session, tenant_id, plan_id)
-    return setup, listed, capacity
+    return setup, listed, await capacity(session, tenant_id, plan_id, setup.provider)
 
 
 @dataclass(frozen=True)
@@ -345,6 +412,12 @@ class PageResult:
 
 
 async def _subscribe_page(page_id: str, page_token: str) -> None:
+    """Subscribe our app to the Page's messaging webhooks.
+
+    Instagram DMs need the linked Page subscribed too. We always send the full Messenger field
+    list: the call replaces the Page's fields, so a narrower list for Instagram would break
+    Messenger on a Page that has both. Messenger events for a Page not connected as Messenger
+    are simply ignored (no route)."""
     await graph.post(
         f"/{page_id}/subscribed_apps", token=page_token, subscribed_fields=",".join(PAGE_SUBSCRIBED_FIELDS)
     )
@@ -362,13 +435,15 @@ async def _upsert_page(
     page: dict[str, Any],
     page_token: str,
 ) -> ChannelAccount:
+    """Save a connected Messenger Page or Instagram account (``page["id"]``) with the Page token."""
+    provider = setup.provider
     now = datetime.now(UTC)
     account = (
         (
             await session.execute(
                 select(ChannelAccount).where(
                     ChannelAccount.tenant_id == setup.tenant_id,
-                    ChannelAccount.provider == "messenger",
+                    ChannelAccount.provider == provider,
                     ChannelAccount.external_account_id == page["id"],
                 )
             )
@@ -379,9 +454,9 @@ async def _upsert_page(
     if account is None:
         connection = ChannelConnection(
             tenant_id=setup.tenant_id,
-            provider="messenger",
+            provider=provider,
             status="connected",
-            external_business_id=page["id"],
+            external_business_id=page.get("page_id") or page["id"],
             external_user_id=setup.external_user_id,
             connected_by=user_id,
             connected_at=now,
@@ -391,7 +466,7 @@ async def _upsert_page(
         account = ChannelAccount(
             tenant_id=setup.tenant_id,
             connection_id=connection.id,
-            provider="messenger",
+            provider=provider,
             external_account_id=page["id"],
         )
         session.add(account)
@@ -408,6 +483,9 @@ async def _upsert_page(
     account.status = "connected"
     account.health_status, account.health_reason, account.last_health_check_at = "healthy", None, now
     account.provider_metadata = {"picture": page.get("picture")}
+    if provider == "instagram":
+        # Replies and health checks go through the linked Page.
+        account.provider_metadata |= {"page_id": page["page_id"], "page_name": page.get("page_name")}
     await session.flush()
     await store_credential(
         session,
@@ -420,7 +498,7 @@ async def _upsert_page(
     return account
 
 
-async def complete_messenger(
+async def complete_pages(
     session: AsyncSession,
     *,
     tenant_id: uuid.UUID,
@@ -431,29 +509,49 @@ async def complete_messenger(
     request: RequestInfo,
 ) -> list[PageResult]:
     setup = await _open_setup(session, tenant_id, setup_id, allowed=("authorized", "failed"))
+    if setup.provider not in PAGE_SCOPES:
+        raise ChannelSetupError("This step is for Facebook Pages and Instagram accounts.", code="wrong_wizard")
     known = {p["id"]: p for p in setup.meta_session_info.get("pages", [])}
     chosen = [known[p] for p in dict.fromkeys(page_ids) if p in known]
     if not chosen:
         raise _fail(setup, "no_pages", "Choose at least one Page to connect.")
-    blocked = [p for p in chosen if p["status"] in ("connected_elsewhere", "needs_full_control")]
+    blocked = [p for p in chosen if p["status"] in ("connected_elsewhere", "needs_full_control", "no_instagram")]
     if blocked:
         raise _fail(setup, "page_not_connectable", f"{blocked[0]['name']} can't be connected from this account.")
 
-    capacity = await messenger_capacity(session, tenant_id, plan_id)
+    room = await capacity(session, tenant_id, plan_id, setup.provider)
     new_pages = sum(1 for p in chosen if p["status"] != "connected_here")
-    if capacity.maximum is not None and capacity.used + new_pages > capacity.maximum:
-        raise _fail(setup, "plan_limit_exceeded", f"Your package allows {capacity.maximum} Facebook Page(s).")
+    if room.maximum is not None and room.used + new_pages > room.maximum:
+        raise _fail(
+            setup,
+            "plan_limit_exceeded",
+            f"Your package allows {room.maximum} {_PAGE_LIMIT_TEXT.get(setup.provider, 'account(s)')}.",
+        )
 
+    instagram = setup.provider == "instagram"
     setup.status = "completing"
     try:
-        fresh = {str(p.get("id")): p for p in await _list_pages(_temp_token(setup))}
+        fresh = {str(p.get("id")): p for p in await _list_pages(_temp_token(setup), instagram=instagram)}
     except graph.GraphError as exc:
         setup.status = "failed"
         raise _fail(setup, exc.short_code, "Facebook didn't respond. Nothing was changed. Please try again.") from None
 
     results: list[PageResult] = []
     for page in chosen:
-        token = (fresh.get(page["id"]) or {}).get("access_token")
+        page_id = page.get("page_id") or page["id"]  # Instagram: the linked Page
+        fresh_page = fresh.get(page_id) or {}
+        token = fresh_page.get("access_token")
+        if instagram and token and str((fresh_page.get("instagram_business_account") or {}).get("id")) != page["id"]:
+            results.append(
+                PageResult(
+                    page["id"],
+                    page["name"],
+                    False,
+                    error_code="instagram_unlinked",
+                    message="This Instagram account is no longer linked to your Facebook Page. Link it again, then retry.",
+                )
+            )
+            continue
         if not token:
             results.append(
                 PageResult(
@@ -466,7 +564,7 @@ async def complete_messenger(
             )
             continue
         try:
-            await _subscribe_page(page["id"], token)  # before any DB write: a failure changes nothing
+            await _subscribe_page(page_id, token)  # before any DB write: a failure changes nothing
         except graph.GraphError as exc:
             results.append(
                 PageResult(
@@ -487,7 +585,7 @@ async def complete_messenger(
             tenant_id=tenant_id,
             resource_type="channel_account",
             resource_id=account.id,
-            after={"provider": "messenger", "page_id": page["id"], "name": page["name"]},
+            after={"provider": setup.provider, "account_id": page["id"], "page_id": page_id, "name": page["name"]},
             request=request,
         )
         results.append(PageResult(page["id"], page["name"], True, channel_account_id=account.id))
@@ -866,6 +964,33 @@ async def record_cancel(
 # --- disconnect --------------------------------------------------------------------------
 
 
+def page_of(account: ChannelAccount) -> str | None:
+    """The Facebook Page an account's webhooks and token come from (Messenger, Instagram)."""
+    if account.provider == "messenger":
+        return account.external_account_id
+    if account.provider == "instagram":
+        return (account.provider_metadata or {}).get("page_id")
+    return None
+
+
+async def _page_in_use(session: AsyncSession, page_id: str, *, except_account: uuid.UUID) -> bool:
+    """Another connected channel of this business still needs the Page's webhook subscription."""
+    others = (
+        (
+            await session.execute(
+                select(ChannelAccount).where(
+                    ChannelAccount.provider.in_(("messenger", "instagram")),
+                    ChannelAccount.status == "connected",
+                    ChannelAccount.id != except_account,
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    return any(page_of(other) == page_id for other in others)
+
+
 async def disconnect(
     session: AsyncSession, *, tenant_id: uuid.UUID, account_id: uuid.UUID, actor_id: uuid.UUID, request: RequestInfo
 ) -> ChannelAccount:
@@ -887,14 +1012,13 @@ async def disconnect(
     last_on_connection = others == 0
 
     if token and get_settings().meta_configured:
-        # Messenger subscribes per Page; WhatsApp per business account (shared by its numbers).
-        target = (
-            account.external_account_id
-            if account.provider == "messenger"
-            else (account.provider_metadata or {}).get("waba_id")
-            if last_on_connection
-            else None
-        )
+        # Messenger and Instagram subscribe per Page (one Page can carry both);
+        # WhatsApp per business account (shared by its numbers).
+        page_id = page_of(account)
+        if page_id is not None:
+            target = None if await _page_in_use(session, page_id, except_account=account.id) else page_id
+        else:
+            target = (account.provider_metadata or {}).get("waba_id") if last_on_connection else None
         if target:
             try:
                 await graph.delete(f"/{target}/subscribed_apps", token=token)
@@ -1014,7 +1138,24 @@ async def _whatsapp_health(account: ChannelAccount, token: str) -> str | None:
     return None
 
 
-_HEALTH_CHECKS = {"messenger": _messenger_health, "whatsapp": _whatsapp_health}
+async def _instagram_health(account: ChannelAccount, token: str) -> str | None:
+    info = await graph.debug_token(token)
+    if not info.get("is_valid"):
+        return "Facebook access expired — you may have changed your password or removed our app. Reconnect it."
+    page_id = page_of(account)
+    if not page_id:
+        return "We don't know which Facebook Page this Instagram account uses. Reconnect it."
+    page = await graph.get(f"/{page_id}", token=token, fields="instagram_business_account{id}")
+    if str((page.get("instagram_business_account") or {}).get("id")) != account.external_account_id:
+        return (
+            "This Instagram account is no longer linked to your Facebook Page. Link it again in Meta, then reconnect."
+        )
+    if not _app_subscribed(await graph.get(f"/{page_id}/subscribed_apps", token=token)):
+        return "Messages from this Instagram account aren't reaching us. Reconnect it."
+    return None
+
+
+_HEALTH_CHECKS = {"messenger": _messenger_health, "whatsapp": _whatsapp_health, "instagram": _instagram_health}
 
 
 async def check_health() -> dict[str, int]:
@@ -1084,7 +1225,9 @@ async def mark_deauthorized(external_user_id: str) -> int:
         )
         for account in accounts:
             account.health_status = "action_needed"
-            account.health_reason = "Our app was removed from Facebook's Business Integrations. Reconnect this Page."
+            account.health_reason = "Our app was removed from Facebook's Business Integrations. Reconnect this " + (
+                "Instagram account." if account.provider == "instagram" else "Page."
+            )
             await audit.record(
                 session,
                 action="CHANNEL_DEAUTHORIZED",

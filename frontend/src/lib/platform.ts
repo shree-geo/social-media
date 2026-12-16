@@ -22,6 +22,7 @@ export const LIMIT_LABEL: Record<string, string> = {
   max_monthly_orders: "Orders per month",
   max_messenger_pages: "Facebook Pages",
   max_whatsapp_numbers: "WhatsApp numbers",
+  max_instagram_accounts: "Instagram accounts",
 };
 
 export type TenantListItem = {
