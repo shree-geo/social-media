@@ -10,6 +10,11 @@ Definitions, so every number on the dashboard means one thing:
 * **Leads** - leads created in the period. **Win rate** - of leads closed (won or lost) in the
   period, the share that became an order. **Value won** - sales value of the orders those won
   leads became (cancelled orders excluded).
+* **Per channel** - a customer *turn* starts with the customer's first message after a reply (or
+  their first message ever) in the period. **First reply** - time from the start of a turn to the
+  next message the business sent on that chat (from the inbox or the phone app; failed sends don't
+  count); the median over the period's turns. **Waiting** - turns with no reply yet.
+  **New chats** - conversations that started in the period.
 * Days follow the tenant's timezone (Asia/Kathmandu by default).
 """
 
@@ -20,7 +25,7 @@ from decimal import Decimal
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Select, and_, case, distinct, func, literal, select
+from sqlalchemy import Select, and_, case, distinct, func, literal, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.sql.elements import ColumnElement
@@ -111,6 +116,14 @@ class ChannelRow:
     leads: int
     orders: int
     sales: Decimal
+    new_chats: int = 0
+    messages_out: int = 0  # sent by the business (inbox or phone app), not counting failed sends
+    failed_out: int = 0  # sends from the inbox that didn't go out
+    templates_sent: int = 0
+    turns: int = 0  # times a customer wrote and waited for an answer
+    answered: int = 0
+    median_first_reply_seconds: int | None = None
+    answered_within_hour: int = 0
 
 
 @dataclass
@@ -284,6 +297,39 @@ async def _series(session: AsyncSession, tenant_id: uuid.UUID, w: Window, tz: st
     return points
 
 
+# Turns (see module docstring) and the time to the first reply to each. The customer's previous
+# message may be before the period, so look back a little further than the period's start.
+_RESPONSE_SQL = text("""
+WITH thread AS (
+    SELECT m.conversation_id, c.provider, m.direction, m.provider_timestamp AS ts,
+           lag(m.direction) OVER (PARTITION BY m.conversation_id ORDER BY m.provider_timestamp, m.id) AS prev
+    FROM messages m
+    JOIN conversations c ON c.tenant_id = m.tenant_id AND c.id = m.conversation_id
+    WHERE m.tenant_id = :tenant
+      AND m.provider_timestamp >= CAST(:start AS timestamptz) - interval '30 days'
+      AND m.provider_timestamp < :end
+      AND m.status <> 'failed'
+), turns AS (
+    SELECT conversation_id, provider, ts FROM thread
+    WHERE direction = 'inbound' AND (prev IS NULL OR prev = 'outbound') AND ts >= :start
+), replied AS (
+    SELECT t.provider, t.ts,
+           (SELECT min(o.provider_timestamp) FROM messages o
+             WHERE o.tenant_id = :tenant AND o.conversation_id = t.conversation_id
+               AND o.direction = 'outbound' AND o.status <> 'failed' AND o.provider_timestamp > t.ts) AS reply_ts
+    FROM turns t
+)
+SELECT provider,
+       count(*) AS turns,
+       count(reply_ts) AS answered,
+       count(*) FILTER (WHERE reply_ts - ts <= interval '1 hour') AS within_hour,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM reply_ts - ts))
+           FILTER (WHERE reply_ts IS NOT NULL) AS median
+FROM replied
+GROUP BY provider
+""")
+
+
 async def _channels(session: AsyncSession, tenant_id: uuid.UUID, w: Window) -> list[ChannelRow]:
     inbound = (
         await session.execute(
@@ -318,6 +364,36 @@ async def _channels(session: AsyncSession, tenant_id: uuid.UUID, w: Window) -> l
     for channel, count, total in sales:
         row = rows.setdefault(channel, ChannelRow(channel, 0, 0, 0, 0, ZERO))
         row.orders, row.sales = count, total
+    for provider, new_chats in (
+        await session.execute(
+            select(Conversation.provider, func.count())
+            .where(Conversation.tenant_id == tenant_id, _in(Conversation.created_at, w))
+            .group_by(Conversation.provider)
+        )
+    ).all():
+        rows.setdefault(provider, ChannelRow(provider, 0, 0, 0, 0, ZERO)).new_chats = new_chats
+    for provider, sent, failed, templates in (
+        await session.execute(
+            select(
+                Conversation.provider,
+                func.count().filter(Message.status != "failed"),
+                func.count().filter(Message.status == "failed"),
+                func.count().filter(Message.message_type == "template", Message.status != "failed"),
+            )
+            .join(
+                Conversation,
+                and_(Conversation.tenant_id == Message.tenant_id, Conversation.id == Message.conversation_id),
+            )
+            .where(Message.tenant_id == tenant_id, Message.direction == "outbound", _in(Message.provider_timestamp, w))
+            .group_by(Conversation.provider)
+        )
+    ).all():
+        row = rows.setdefault(provider, ChannelRow(provider, 0, 0, 0, 0, ZERO))
+        row.messages_out, row.failed_out, row.templates_sent = sent, failed, templates
+    for r in (await session.execute(_RESPONSE_SQL, {"tenant": tenant_id, "start": w.start, "end": w.end})).all():
+        row = rows.setdefault(r.provider, ChannelRow(r.provider, 0, 0, 0, 0, ZERO))
+        row.turns, row.answered, row.answered_within_hour = r.turns, r.answered, r.within_hour
+        row.median_first_reply_seconds = round(r.median) if r.median is not None else None
     return sorted(rows.values(), key=lambda r: (-r.sales, -r.messages_in, r.channel))
 
 

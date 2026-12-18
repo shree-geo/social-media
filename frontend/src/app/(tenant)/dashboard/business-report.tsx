@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cx } from "@/components/ui";
-import { PERIODS, change, compactMoney, compactNumber, type Dashboard, type Period } from "@/lib/reports";
+import { PERIODS, change, compactMoney, compactNumber, replyTime, type Dashboard, type Period } from "@/lib/reports";
 import { LOST_REASON_LABEL } from "@/lib/leads";
 import { LEAD_LABEL, SOURCE_LABEL, STATUS_LABEL, formatMoney } from "@/lib/sales";
 
@@ -427,6 +427,67 @@ function Channels({ data }: { data: Dashboard }) {
   );
 }
 
+/** How quickly the team answers on each chat channel, and who is still waiting. */
+function ReplySpeed({ data }: { data: Dashboard }) {
+  const rows = data.channels.filter((c) => c.turns > 0 || c.messages_out > 0 || c.failed_out > 0);
+  if (!rows.length) return <p className="text-sm text-ink-muted">No customer messages in this period yet.</p>;
+  const templates = rows.reduce((n, c) => n + c.templates_sent, 0);
+  return (
+    <div>
+      <table className="w-full text-sm">
+        <thead className="text-left text-ink-muted">
+          <tr>
+            <th className="pb-2 font-medium">Channel</th>
+            <th className="pb-2 text-right font-medium" title="Typical time from a customer's message to your first reply">
+              First reply
+            </th>
+            <th className="pb-2 text-right font-medium" title="Share of customer messages answered within an hour">
+              In 1 hour
+            </th>
+            <th className="pb-2 text-right font-medium" title="Customers whose last message has no reply yet">
+              Waiting
+            </th>
+            <th className="hidden pb-2 text-right font-medium sm:table-cell">New chats</th>
+            <th className="hidden pb-2 text-right font-medium sm:table-cell" title="Chats in this period that became an order">
+              Chat → order
+            </th>
+          </tr>
+        </thead>
+        <tbody className="tabular">
+          {rows.map((c) => {
+            const waiting = c.turns - c.answered;
+            const withinHour = c.turns ? Math.round((c.answered_within_hour / c.turns) * 100) : null;
+            const conversion = c.conversations ? Math.round((c.orders / c.conversations) * 100) : null;
+            return (
+              <tr key={c.channel} className="border-t border-line">
+                <td className="py-2.5 font-medium text-ink">
+                  {SOURCE_LABEL[c.channel] ?? c.channel}
+                  {c.failed_out > 0 && (
+                    <span className="block text-xs font-normal text-danger">
+                      {c.failed_out} not sent
+                    </span>
+                  )}
+                </td>
+                <td className="py-2.5 text-right text-ink">{replyTime(c.median_first_reply_seconds)}</td>
+                <td className="py-2.5 text-right text-ink">{withinHour === null ? "–" : `${withinHour}%`}</td>
+                <td className={cx("py-2.5 text-right", waiting > 0 ? "font-semibold text-attention-ink" : "text-ink")}>
+                  {c.turns ? waiting : "–"}
+                </td>
+                <td className="hidden py-2.5 text-right text-ink sm:table-cell">{c.new_chats || "–"}</td>
+                <td className="hidden py-2.5 text-right text-ink sm:table-cell">{conversion === null ? "–" : `${conversion}%`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs text-ink-subtle">
+        First reply is the typical wait, counting nights and holidays.
+        {templates > 0 && ` ${templates} WhatsApp template${templates === 1 ? "" : "s"} sent after the 24-hour window.`}
+      </p>
+    </div>
+  );
+}
+
 function Funnel({ data }: { data: Dashboard }) {
   const f = data.funnel;
   const rate = f.conversations ? Math.round((f.converted_conversations / f.conversations) * 100) : 0;
@@ -612,6 +673,10 @@ export function BusinessReport({ report, period }: { report: ReportQuery; period
               <Funnel data={data} />
             </Panel>
           </div>
+
+          <Panel title="How fast you reply" description="Per channel, for customer messages in this period">
+            <ReplySpeed data={data} />
+          </Panel>
 
           <div className="grid min-w-0 gap-6 lg:grid-cols-3">
             <Panel title="Where customers found you" description="Sales by lead source">

@@ -1,9 +1,10 @@
 """Phase 7: dashboard figures from real chats, orders and payments (spec §22-24)."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core.ids import new_id
@@ -116,3 +117,72 @@ async def test_dashboard_is_isolated_between_tenants(make_client: ClientFactory,
         0,
     )
     assert d["window"]["bucket"] == "day" and len(d["series"]) == 30
+
+
+async def test_channel_reply_times_and_waiting_customers(
+    make_client: ClientFactory, platform_db: AsyncEngine, fake_adapter: FakeAdapter, jobs: Jobs
+) -> None:
+    owner, tenant_id = await _shop(make_client, platform_db)
+    channel = await connect_channel(platform_db, tenant_id)
+    hook = await make_client()
+    now = datetime.now(UTC)
+
+    async def customer_writes(sender: str, at: datetime) -> None:
+        raw = body(
+            {
+                "kind": "message",
+                "account": channel.external_id,
+                "from": sender,
+                "id": f"m-{new_id().hex}",
+                "ts": at.isoformat(),
+                "text": "Hello?",
+                "name": f"Customer {sender[-2:]}",
+                "phone": sender,
+            }
+        )
+        await hook.post(
+            "/api/v1/webhooks/whatsapp",
+            content=raw,
+            headers={"Content-Type": "application/json", "X-Test-Signature": sign(raw)},
+        )
+
+    async def business_writes(conversation_id: str, at: datetime, status: str = "sent", kind: str = "text") -> None:
+        async with platform_db.begin() as conn:
+            await conn.execute(
+                text(
+                    "INSERT INTO messages (id, tenant_id, conversation_id, channel_account_id, direction, sender_type,"
+                    " message_type, body, status, provider_timestamp)"
+                    " VALUES (:id, :t, :c, :a, 'outbound', 'user', :k, 'Reply', :s, :ts)"
+                ),
+                {
+                    "id": new_id(),
+                    "t": tenant_id,
+                    "c": conversation_id,
+                    "a": channel.account_id,
+                    "k": kind,
+                    "s": status,
+                    "ts": at,
+                },
+            )
+
+    # Ram writes twice (one turn), a failed send doesn't count, the answer comes 30 minutes later;
+    # he writes again and is still waiting. Sita writes and gets a template 3 hours later.
+    await customer_writes("9779812345601", now - timedelta(hours=5))
+    await customer_writes("9779812345601", now - timedelta(hours=4, minutes=59))
+    await customer_writes("9779812345602", now - timedelta(hours=4))
+    await jobs.run_all()
+    chats = {c["customer"]["display_name"]: c["id"] for c in (await owner.get("/api/v1/conversations")).json()["items"]}
+    ram, sita = chats["Customer 01"], chats["Customer 02"]
+    await business_writes(ram, now - timedelta(hours=4, minutes=40), status="failed")
+    await business_writes(ram, now - timedelta(hours=4, minutes=30))
+    await business_writes(sita, now - timedelta(hours=1), kind="template")
+    await customer_writes("9779812345601", now - timedelta(minutes=20))
+    await jobs.run_all()
+
+    d = (await owner.get("/api/v1/reports/dashboard", params={"period": "7d"})).json()
+    wa = {row["channel"]: row for row in d["channels"]}["whatsapp"]
+    assert (wa["messages_in"], wa["new_chats"]) == (4, 2)
+    assert (wa["messages_out"], wa["failed_out"], wa["templates_sent"]) == (2, 1, 1)
+    assert (wa["turns"], wa["answered"], wa["answered_within_hour"]) == (3, 2, 1)
+    # Replies after 30 minutes and 3 hours: the median is halfway between.
+    assert wa["median_first_reply_seconds"] == (30 * 60 + 3 * 3600) // 2

@@ -48,7 +48,7 @@ export type Dashboard = {
   totals: ReportTotals;
   previous: ReportTotals;
   series: { start: string; sales: string; orders: number }[];
-  channels: { channel: string; messages_in: number; conversations: number; leads: number; orders: number; sales: string }[];
+  channels: ChannelRow[];
   lead_sources: { lead_source: string | null; orders: number; sales: string }[];
   orders_by_status: Record<string, number>;
   funnel: { conversations: number; leads: number; converted_conversations: number; orders: number; sales: string };
@@ -82,6 +82,37 @@ function lakhCrore(n: number): string {
 export function compactMoney(value: string | number, currency: string): string {
   const prefix = currency === "NPR" ? "Rs." : currency;
   return `${prefix} ${lakhCrore(Number(value))}`;
+}
+
+/** One channel's figures; reply figures cover chat channels only (see backend services/reports.py). */
+export type ChannelRow = {
+  channel: string;
+  messages_in: number;
+  conversations: number;
+  leads: number;
+  orders: number;
+  sales: string;
+  new_chats: number;
+  messages_out: number;
+  failed_out: number;
+  templates_sent: number;
+  /** Times a customer wrote and waited for an answer. */
+  turns: number;
+  answered: number;
+  answered_within_hour: number;
+  median_first_reply_seconds: number | null;
+};
+
+/** "4 min", "1 h 20 min", "2 days" */
+export function replyTime(seconds: number | null): string {
+  if (seconds === null) return "–";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return "< 1 min";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return minutes % 60 ? `${hours} h ${minutes % 60} min` : `${hours} h`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"}`;
 }
 
 export function compactNumber(value: number): string {
