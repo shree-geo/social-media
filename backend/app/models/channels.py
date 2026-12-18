@@ -193,3 +193,46 @@ class WebhookEventAttempt(UUIDPrimaryKey, CreatedAt, Base):
     finished_at: Mapped[datetime | None]
     outcome: Mapped[str]
     error_message: Mapped[str | None]
+
+
+TEMPLATE_STATUSES = (
+    "APPROVED",
+    "PENDING",
+    "REJECTED",
+    "PAUSED",
+    "DISABLED",
+    "IN_APPEAL",
+    "ARCHIVED",
+    "DELETED",
+    "OTHER",
+)
+
+
+class MessageTemplate(UUIDPrimaryKey, TenantOwned, Timestamps, Base):
+    """A WhatsApp message template, copied from the business account (WABA) it was created in.
+
+    Templates are written and approved in Meta's WhatsApp Manager; we keep a copy so the inbox
+    can offer them when the 24-hour reply window is closed. ``components`` is Meta's own shape.
+    """
+
+    __tablename__ = "message_templates"
+    __extra_table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "connection_id"], ["channel_connections.tenant_id", "channel_connections.id"]
+        ),
+        CheckConstraint(check_in("provider", PROVIDERS), name="provider"),
+        CheckConstraint(check_in("status", TEMPLATE_STATUSES), name="status"),
+        Index("message_templates_connection_name_language_key", "connection_id", "name", "language", unique=True),
+    )
+
+    connection_id: Mapped[uuid.UUID]
+    provider: Mapped[str]
+    external_template_id: Mapped[str]
+    name: Mapped[str]
+    language: Mapped[str]
+    category: Mapped[str | None]
+    status: Mapped[str]
+    status_reason: Mapped[str | None]
+    parameter_format: Mapped[str] = mapped_column(server_default=text("'POSITIONAL'"))
+    components: Mapped[list[Any]] = mapped_column(server_default=text("'[]'::jsonb"))
+    synced_at: Mapped[datetime]

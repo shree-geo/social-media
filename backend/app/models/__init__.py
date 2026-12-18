@@ -16,6 +16,7 @@ from app.models.channels import (
     ChannelConnection,
     ChannelCredential,
     ChannelSetupSession,
+    MessageTemplate,
     WebhookEvent,
     WebhookEventAttempt,
 )
@@ -91,6 +92,7 @@ __all__ = [
     "Message",
     "MessageAttachment",
     "MessageEvent",
+    "MessageTemplate",
     "Notification",
     "Order",
     "OrderItem",

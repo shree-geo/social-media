@@ -45,6 +45,8 @@ class FakeWhatsAppGraph:
     registered_pins: list[str] = field(default_factory=list)
     sent: list[dict[str, Any]] = field(default_factory=list)
     exchanges: int = 0
+    templates: list[dict[str, Any]] = field(default_factory=list)
+    template_reads: int = 0
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path.removeprefix(f"/{VERSION}")
@@ -112,6 +114,11 @@ class FakeWhatsAppGraph:
             self.registered_pins.append(json.loads(request.content)["pin"])
             self.platform_type = "CLOUD_API"
             return httpx.Response(200, json={"success": True})
+        if path == f"/{self.waba}/message_templates":
+            self.template_reads += 1
+            return httpx.Response(
+                200, json={"data": self.templates, "paging": {"cursors": {"before": "a", "after": "b"}}}
+            )
         if path == f"/{self.phone}/messages":
             self.sent.append({"token": token, **json.loads(request.content)})
             return httpx.Response(
@@ -427,3 +434,131 @@ async def test_operator_connects_a_cloud_api_number_with_a_token(
         headers={"Idempotency-Key": f"k-{new_id().hex}"},
     )
     assert await jobs.run_all() == ["sent"] and wa_graph.sent[0]["token"] == BUSINESS_TOKEN
+
+
+ORDER_UPDATE = {
+    "id": "tpl-1",
+    "name": "order_update",
+    "language": "en",
+    "status": "APPROVED",
+    "category": "UTILITY",
+    "parameter_format": "POSITIONAL",
+    "components": [
+        {"type": "BODY", "text": "Namaste {{1}}, your order is {{2}}.", "example": {"body_text": [["Ram", "ready"]]}},
+        {"type": "BUTTONS", "buttons": [{"type": "QUICK_REPLY", "text": "Thanks"}]},
+    ],
+}
+PROMO_WITH_IMAGE = {
+    "id": "tpl-2",
+    "name": "new_arrivals",
+    "language": "en",
+    "status": "APPROVED",
+    "category": "MARKETING",
+    "components": [{"type": "HEADER", "format": "IMAGE"}, {"type": "BODY", "text": "New sofas are in!"}],
+}
+
+
+async def test_after_24_hours_only_templates_go_out(
+    make_client: ClientFactory, platform_db: AsyncEngine, wa_graph: FakeWhatsAppGraph, jobs: Jobs
+) -> None:
+    owner, _ = await _owner(make_client, platform_db)
+    await _complete(owner, await _start(owner), wa_graph, code="code-t")
+    wa_graph.templates = [ORDER_UPDATE, PROMO_WITH_IMAGE]
+    hook = await make_client()
+    customer = f"97798{new_id().int % 10**8:08d}"
+    three_days_ago = str(int(datetime.now(UTC).timestamp()) - 3 * 86400)
+    raw, headers = _webhook(
+        "messages",
+        {
+            "messaging_product": "whatsapp",
+            "metadata": {"phone_number_id": wa_graph.phone},
+            "contacts": [{"profile": {"name": "Gita Rai"}, "wa_id": customer}],
+            "messages": [
+                {
+                    "from": customer,
+                    "id": "wamid.old",
+                    "timestamp": three_days_ago,
+                    "type": "text",
+                    "text": {"body": "Sofa?"},
+                }
+            ],
+        },
+        wa_graph.waba,
+    )
+    await hook.post("/api/v1/webhooks/whatsapp", content=raw, headers=headers)
+    await jobs.run_all()
+    convo = (await owner.get("/api/v1/conversations")).json()["items"][0]
+    assert convo["window_open"] is False and convo["reply_mode"] == "template" and convo["reply_until"] is None
+    assert convo["channels"][0]["reply_mode"] == "template"
+
+    typed = await owner.post(
+        f"/api/v1/conversations/{convo['id']}/messages",
+        json={"text": "Hello?"},
+        headers={"Idempotency-Key": "tpl-key-1"},
+    )
+    assert typed.status_code == 409 and "template" in typed.json()["detail"], typed.text
+
+    listed = (await owner.get(f"/api/v1/conversations/{convo['id']}/templates")).json()
+    assert listed["sync_error"] is None and listed["synced_at"]
+    assert [(t["name"], t["sendable"]) for t in listed["items"]] == [("order_update", True), ("new_arrivals", False)]
+    order_update = listed["items"][0]
+    assert [v["key"] for v in order_update["variables"]] == ["body.1", "body.2"]
+    assert order_update["buttons"] == ["Thanks"]
+    await owner.get(f"/api/v1/conversations/{convo['id']}/templates")
+    assert wa_graph.template_reads == 1  # a fresh copy is not re-read
+
+    url = f"/api/v1/conversations/{convo['id']}/template-messages"
+    missing = await owner.post(
+        url,
+        json={"template_id": order_update["id"], "values": {"body.1": "Gita"}},
+        headers={"Idempotency-Key": "tpl-key-2"},
+    )
+    assert missing.status_code == 422 and missing.json()["code"] == "template_values_invalid"
+    image = await owner.post(
+        url, json={"template_id": listed["items"][1]["id"]}, headers={"Idempotency-Key": "tpl-key-3"}
+    )
+    assert image.status_code == 422 and image.json()["code"] == "template_not_sendable"
+
+    queued = await owner.post(
+        url,
+        json={"template_id": order_update["id"], "values": {"body.1": "Gita", "body.2": "ready for pickup"}},
+        headers={"Idempotency-Key": "tpl-key-4"},
+    )
+    assert queued.status_code == 202, queued.text
+    assert queued.json()["message_type"] == "template" and queued.json()["body"] == (
+        "Namaste Gita, your order is ready for pickup."
+    )
+    assert await jobs.run_all() == ["sent"]
+    assert wa_graph.sent[-1]["type"] == "template" and wa_graph.sent[-1]["to"] == customer
+    assert wa_graph.sent[-1]["template"] == {
+        "name": "order_update",
+        "language": {"code": "en"},
+        "components": [
+            {
+                "type": "body",
+                "parameters": [{"type": "text", "text": "Gita"}, {"type": "text", "text": "ready for pickup"}],
+            }
+        ],
+    }
+    thread = (await owner.get(f"/api/v1/conversations/{convo['id']}/messages")).json()["items"]
+    assert thread[0]["template_name"] == "order_update" and thread[0]["buttons"] == ["Thanks"]
+    assert thread[0]["status"] == "sent"
+
+    # Meta pauses the template: the webhook updates our copy straight away.
+    raw, headers = _webhook(
+        "message_template_status_update",
+        {"event": "PAUSED", "message_template_id": "tpl-1", "message_template_name": "order_update", "reason": None},
+        wa_graph.waba,
+    )
+    await hook.post("/api/v1/webhooks/whatsapp", content=raw, headers=headers)
+    assert await jobs.run_all() == ["processed"]
+    wa_graph.templates = [{**ORDER_UPDATE, "status": "PAUSED"}]
+    listed = (await owner.get(f"/api/v1/conversations/{convo['id']}/templates")).json()
+    assert wa_graph.template_reads == 2  # the webhook marked the copy for re-reading
+    assert [(t["name"], t["status"], t["sendable"]) for t in listed["items"]] == [("order_update", "PAUSED", False)]
+    paused = await owner.post(
+        url,
+        json={"template_id": order_update["id"], "values": {"body.1": "Gita", "body.2": "ready"}},
+        headers={"Idempotency-Key": "tpl-key-5"},
+    )
+    assert paused.status_code == 422 and "paused" in paused.json()["detail"]

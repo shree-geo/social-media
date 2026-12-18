@@ -38,10 +38,12 @@ import {
   windowRemaining,
   type ChannelThread,
   type ConversationItem,
+  type ReplyMode,
   type Customer360,
   type MessageItem,
   type MessagePage,
 } from "@/lib/inbox";
+import { TemplateComposer } from "./template-composer";
 import { LABEL_TEXT, STAGE_LABEL, STAGE_TONE, followupText, type Lead } from "@/lib/leads";
 import { STATUS_LABEL, STATUS_TONE, formatMoney, type Product, type Variant } from "@/lib/sales";
 
@@ -94,6 +96,15 @@ function Bubble({
           ) : (
             <p className="italic opacity-80">Sent a {message.message_type}</p>
           )}
+          {message.buttons && message.buttons.length > 0 && (
+            <div className={cx("mt-2 flex flex-wrap gap-1.5 border-t pt-2", mine ? "border-on-primary/25" : "border-line")}>
+              {message.buttons.map((b) => (
+                <span key={b} className={cx("rounded-full border px-2.5 py-0.5 text-xs font-medium", mine ? "border-on-primary/40" : "border-line")}>
+                  {b}
+                </span>
+              ))}
+            </div>
+          )}
           {message.attachments.map((a) => (
             <p key={a.id} className="mt-1 flex items-center gap-1.5 text-sm opacity-90">
               <Paperclip className="size-4" aria-hidden />
@@ -114,6 +125,7 @@ function Bubble({
               </span>
             )}
             {message.sender_type === "external_app" && <span>From phone app</span>}
+            {message.message_type === "template" && <span title={message.template_name ?? undefined}>Template</span>}
             <time dateTime={message.timestamp}>{clockTime(message.timestamp)}</time>
             {mine && <DeliveryStatus status={message.status} />}
           </p>
@@ -169,13 +181,27 @@ function threadLabel(t: ChannelThread, all: ChannelThread[]): string {
   return shared && t.channel_name ? `${name} · ${t.channel_name}` : name;
 }
 
-/** The chat a reply goes to by default: this one if it can be answered, else the newest that can. */
+const MODE_RANK: Record<ReplyMode, number> = { open: 0, human_agent: 1, template: 2, closed: 3 };
+
+function rank(t: ChannelThread): number {
+  return t.channel_connected ? MODE_RANK[t.reply_mode] : 4;
+}
+
+/** The chat a reply goes to by default: this one if it can be answered as freely as any, else the newest freest one. */
 function defaultTarget(conversation: ConversationItem): ChannelThread | undefined {
   const threads = conversation.channels;
   const current = threads.find((t) => t.id === conversation.id);
-  if (current?.window_open && current.channel_connected) return current;
-  return threads.find((t) => t.window_open && t.channel_connected) ?? current;
+  const best = threads.reduce<ChannelThread | undefined>((b, t) => (!b || rank(t) < rank(b) ? t : b), undefined);
+  if (current && (!best || rank(current) <= rank(best))) return current;
+  return best ?? current;
 }
+
+const MODE_HINT: Record<ReplyMode, string | undefined> = {
+  open: undefined,
+  human_agent: "24-hour window closed; a person can still reply",
+  template: "24-hour window closed; templates only",
+  closed: "Reply window closed on this channel",
+};
 
 /** "Reply on": pick which of the customer's channels the reply goes out on. */
 function ReplyVia({ threads, target, onPick }: { threads: ChannelThread[]; target: ChannelThread; onPick: (id: string) => void }) {
@@ -183,7 +209,7 @@ function ReplyVia({ threads, target, onPick }: { threads: ChannelThread[]; targe
     <div className="mb-2 flex items-center gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Reply on">
       <span className="shrink-0 text-xs font-medium text-ink-muted">Reply on</span>
       {threads.map((t) => {
-        const usable = t.window_open && t.channel_connected;
+        const usable = t.channel_connected && t.reply_mode !== "closed";
         const on = t.id === target.id;
         return (
           <button
@@ -192,7 +218,7 @@ function ReplyVia({ threads, target, onPick }: { threads: ChannelThread[]; targe
             role="radio"
             aria-checked={on}
             onClick={() => onPick(t.id)}
-            title={!t.channel_connected ? "This channel is disconnected" : usable ? undefined : "Reply window closed on this channel"}
+            title={!t.channel_connected ? "This channel is disconnected" : MODE_HINT[t.reply_mode]}
             className={cx(
               "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-colors",
               on ? "border-primary bg-primary-soft text-primary" : "border-line text-ink-muted hover:border-line-strong",
@@ -202,6 +228,7 @@ function ReplyVia({ threads, target, onPick }: { threads: ChannelThread[]; targe
             <span className={cx("size-2 rounded-full", CHANNEL_DOT[t.provider] ?? "bg-ink-subtle")} aria-hidden />
             {threadLabel(t, threads)}
             {!usable && <Lock className="size-3" aria-hidden />}
+            {usable && t.reply_mode !== "open" && <Clock className="size-3" aria-hidden />}
           </button>
         );
       })}
@@ -218,7 +245,7 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
   const threads = conversation.channels;
   const [picked, setPicked] = useState<string | null>(null);
   const target = threads.find((t) => t.id === picked) ?? defaultTarget(conversation);
-  const remaining = target ? windowRemaining(target.window_closes_at) : null;
+  const remaining = target ? windowRemaining(target.reply_until) : null;
   const [picking, setPicking] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const insert = (snippet: string) => {
@@ -260,7 +287,11 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
       />
     ) : null;
 
-  if (!target || !target.channel_connected || !target.window_open || !remaining) {
+  if (target && target.channel_connected && target.reply_mode === "template") {
+    return <TemplateComposer conversationId={target.id} customerName={conversation.customer.display_name.split(" ")[0]} picker={picker} />;
+  }
+
+  if (!target || !target.channel_connected || target.reply_mode === "closed" || !remaining) {
     const channel = target ? (CHANNEL_LABEL[target.provider] ?? target.provider) : "This channel";
     return (
       <div className="border-t border-line bg-attention-soft px-4 pt-2 pb-3 text-sm text-attention-ink">
@@ -365,10 +396,17 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
           count as 3). Shorten it or send it in two parts.
         </p>
       )}
-      <p className="mt-1.5 px-1 text-xs text-ink-subtle">
-        You can reply on {CHANNEL_LABEL[target.provider] ?? target.provider} for {remaining} more.
-        <span className="hidden sm:inline"> Enter sends, Shift+Enter adds a line.</span>
-      </p>
+      {target.reply_mode === "human_agent" ? (
+        <p className="mt-1.5 px-1 text-xs text-attention-ink">
+          <strong className="font-semibold">The 24-hour window has closed.</strong> {CHANNEL_LABEL[target.provider] ?? target.provider} lets a
+          person on your team keep replying for {remaining} more. Answer the customer yourself; no automatic or promotional messages.
+        </p>
+      ) : (
+        <p className="mt-1.5 px-1 text-xs text-ink-subtle">
+          You can reply on {CHANNEL_LABEL[target.provider] ?? target.provider} for {remaining} more.
+          <span className="hidden sm:inline"> Enter sends, Shift+Enter adds a line.</span>
+        </p>
+      )}
       {picking && (
         <Modal title="Send a product" onClose={() => setPicking(false)}>
           <p className="mb-3 text-sm text-ink-muted">Adds the name, price and link to your reply. You can edit it before sending.</p>

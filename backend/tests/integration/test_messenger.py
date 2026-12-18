@@ -11,7 +11,7 @@ import json
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -441,3 +441,57 @@ async def test_deauthorize_flags_pages_and_disconnect_stops_messages(
     )
     await hook.post("/api/v1/webhooks/messenger", content=raw, headers=headers)
     assert await jobs.run_all() == ["ignored"]  # no longer routed to this business
+
+
+async def test_human_agent_replies_up_to_7_days_once_meta_allows_it(
+    make_client: ClientFactory,
+    platform_db: AsyncEngine,
+    fake_graph: FakeGraph,
+    jobs: Jobs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner, _ = await _owner(make_client, platform_db)
+    page, psid = f"page-{_uid()}", f"psid-{_uid()}"
+    fake_graph.pages = [_page(page, "Sharma Furniture")]
+    fake_graph.profiles[psid] = "Gita Sharma"
+    await _wizard(owner, [page])
+    hook = await make_client()
+    two_days_ago_ms = int(datetime.now(UTC).timestamp() * 1000) - 2 * 86_400_000
+    raw, headers = _signed_webhook(
+        {
+            "object": "page",
+            "entry": [
+                {
+                    "id": page,
+                    "time": two_days_ago_ms,
+                    "messaging": [
+                        {
+                            "sender": {"id": psid},
+                            "recipient": {"id": page},
+                            "timestamp": two_days_ago_ms,
+                            "message": {"mid": f"m_old_{_uid()}", "text": "Dining table kati?"},
+                        }
+                    ],
+                }
+            ],
+        }
+    )
+    await hook.post("/api/v1/webhooks/messenger", content=raw, headers=headers)
+    await jobs.run_all()
+    convo = (await owner.get("/api/v1/conversations")).json()["items"][0]
+    url = f"/api/v1/conversations/{convo['id']}/messages"
+
+    # Without Meta's Human Agent permission the chat is closed after 24 hours.
+    assert convo["reply_mode"] == "closed"
+    refused = await owner.post(url, json={"text": "Rs 25,000"}, headers={"Idempotency-Key": f"k-{_uid()}"})
+    assert refused.status_code == 409 and refused.json()["code"] == "window_closed"
+
+    monkeypatch.setenv("META_HUMAN_AGENT_ENABLED", "true")
+    get_settings.cache_clear()
+    convo = (await owner.get(f"/api/v1/conversations/{convo['id']}")).json()
+    assert convo["reply_mode"] == "human_agent" and convo["window_open"] is False
+    assert datetime.fromisoformat(convo["reply_until"]) > datetime.now(UTC) + timedelta(days=4)
+    sent = await owner.post(url, json={"text": "Rs 25,000"}, headers={"Idempotency-Key": f"k-{_uid()}"})
+    assert sent.status_code == 202, sent.text
+    assert await jobs.run_all() == ["sent"]
+    assert fake_graph.sent[-1]["messaging_type"] == "MESSAGE_TAG" and fake_graph.sent[-1]["tag"] == "HUMAN_AGENT"

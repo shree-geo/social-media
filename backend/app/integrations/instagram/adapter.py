@@ -155,6 +155,8 @@ class InstagramAdapter(SocialChannelAdapter):
     async def send_text(self, account: ChannelAccountRef, to: str, message: OutboundText) -> SendResult:
         """POST /me/messages with the linked Page's token (``/me`` is the Page)."""
         body: dict[str, Any] = {"recipient": {"id": to}, "message": {"text": message.text}}
+        if message.human_agent:  # a person answering up to 7 days after the customer's last message
+            body |= {"messaging_type": "MESSAGE_TAG", "tag": "HUMAN_AGENT"}
         try:
             data = await graph.post("/me/messages", token=account.access_token, json=body)
         except graph.GraphError as exc:

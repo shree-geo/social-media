@@ -62,9 +62,19 @@ META_WEBHOOK_VERIFY_TOKEN=
 META_LOGIN_CONFIG_ID_MESSENGER=
 META_LOGIN_CONFIG_ID_WHATSAPP=        # Embedded Signup configuration
 META_LOGIN_CONFIG_ID_INSTAGRAM=       # Instagram messaging permissions (step C, see DEVELOPMENT.md)
+META_HUMAN_AGENT_ENABLED=false        # true once App Review grants Human Agent (7-day replies, step D)
 META_DATA_DELETION_CALLBACK_URL=
 META_DEAUTHORIZE_CALLBACK_URL=
 ```
+
+### After the 24-hour window (step D)
+
+| Channel | After 24 hours | What we need from Meta |
+|---|---|---|
+| WhatsApp | approved message templates only (inbox template picker) | webhook field **`message_template_status_update`** subscribed on the app's WhatsApp webhook, so approvals/pauses update our copy at once (otherwise it refreshes every 15 minutes when the inbox looks) |
+| Messenger, Instagram | a person may keep replying for **7 days** (`HUMAN_AGENT` message tag) | the **Human Agent** permission through App Review; then set `META_HUMAN_AGENT_ENABLED=true`. Until then these chats close after 24 hours |
+
+Templates are copied per WhatsApp Business Account into `message_templates` (`GET /api/v1/conversations/{id}/templates`, `?refresh=true` to re-read now) and sent with `POST /api/v1/conversations/{id}/template-messages`. Templates with picture/video/document headers or buttons that need a value are listed but not sendable from the inbox yet.
 
 One Meta app serves Messenger, WhatsApp and Instagram (replaces the separate `WHATSAPP_APP_ID`/`WHATSAPP_APP_SECRET` in the spec).
 Instagram reuses Wizard A (section 6) with `provider: "instagram"`: the same Facebook login, then a list of the
@@ -403,7 +413,7 @@ Each backend step is **idempotent and resumable**: the setup session records whi
 - **Who owns what:** the WhatsApp Business Account and number stay **yours** (in your Meta business portfolio). <Product> is given permission to use them; you can remove it at any time.
 - **New-number mode:** this number now works only through <Product> (not in the WhatsApp phone app). Use <Product> on your phone browser (install it as an app from the browser menu).
 - **Coexistence mode:** keep chatting in the WhatsApp Business app; messages appear in both places. Some app features are limited once linked (Meta lists them).
-- **24-hour rule:** you can reply freely within 24 hours of the customer's last message. Messages outside 24 hours need approved templates — coming after MVP 1.
+- **24-hour rule:** you can reply freely within 24 hours of the customer's last message. After that, only a **message template** Meta has approved can go out: write templates in WhatsApp Manager, and the inbox offers the approved ones (pick one, fill in its blanks, send). Meta charges per template message. When the customer replies, normal chat opens again.
 - **Display name:** Meta reviews it; until approved, customers may see your phone number.
 - Don't spam or message people who didn't contact you — Meta lowers the number's quality rating and can block it.
 

@@ -4,6 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { shortDay } from "./dates";
 
+/**
+ * What a chat allows now (backend services/messaging.py):
+ * open = any reply (24h window) · human_agent = a person may still type (Messenger/Instagram, 7 days)
+ * template = WhatsApp approved templates only · closed = wait for the customer to write.
+ */
+export type ReplyMode = "open" | "human_agent" | "template" | "closed";
+
 /** One of the customer's chats: where a reply can go, and whether it can go now. */
 export type ChannelThread = {
   id: string;
@@ -12,6 +19,9 @@ export type ChannelThread = {
   channel_connected: boolean;
   window_open: boolean;
   window_closes_at: string | null;
+  reply_mode: ReplyMode;
+  /** Until when a typed reply is allowed (end of the 24h window, or of the 7-day human agent window). */
+  reply_until: string | null;
   unread_count: number;
   last_message_at: string | null;
   last_inbound_at: string | null;
@@ -30,6 +40,8 @@ export type ConversationItem = {
   assigned_to_user_id: string | null;
   window_open: boolean;
   window_closes_at: string | null;
+  reply_mode: ReplyMode;
+  reply_until: string | null;
   classification: "lead" | "support" | "spam" | null;
   open_lead: import("./leads").OpenLeadRef | null;
   /** All of this customer's chats (every channel), this one included, newest first. */
@@ -53,7 +65,28 @@ export type MessageItem = {
   /** Set on the cross-channel timeline: which chat the message belongs to. */
   conversation_id?: string | null;
   provider?: string | null;
+  /** message_type "template": which template, and the buttons the customer sees under it. */
+  template_name?: string | null;
+  buttons?: string[];
 };
+
+export type TemplateItem = {
+  id: string;
+  name: string;
+  language: string;
+  category: string | null;
+  status: string;
+  status_reason: string | null;
+  header: string | null;
+  body: string;
+  footer: string | null;
+  buttons: string[];
+  variables: { key: string; name: string; component: "header" | "body"; example: string | null }[];
+  sendable: boolean;
+  unsupported_reason: string | null;
+};
+
+export type TemplateList = { items: TemplateItem[]; synced_at: string | null; sync_error: string | null };
 
 export type MessagePage = { items: MessageItem[]; next_cursor: string | null };
 
@@ -114,14 +147,16 @@ export function dayLabel(iso: string): string {
   return `${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${shortDay(date)}`;
 }
 
-/** "21 hours" / "45 minutes" left in the reply window, or null when closed. */
+/** "21 hours" / "45 minutes" / "5 days" left in the reply window, or null when closed. */
 export function windowRemaining(closesAt: string | null): string | null {
   if (!closesAt) return null;
   const minutes = Math.floor((new Date(closesAt).getTime() - Date.now()) / 60_000);
   if (minutes <= 0) return null;
   if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
   const hours = Math.floor(minutes / 60);
-  return `${hours} hour${hours === 1 ? "" : "s"}`;
+  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"}`;
+  const days = Math.floor(hours / 24);
+  return `${days} days`;
 }
 
 /**

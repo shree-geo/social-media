@@ -24,6 +24,7 @@ from app.integrations.base import (
     MessageStatusUpdate,
     MessageType,
     NormalizedEvent,
+    OutboundTemplate,
     OutboundText,
     PermanentSendError,
     SendResult,
@@ -50,12 +51,23 @@ _PERMANENT_SEND = {
     131051: "unsupported_message",
     131052: "media_unavailable",
     131021: "invalid_recipient",  # sending to our own number
+    131049: "not_delivered_by_meta",  # Meta held back a marketing template (per-person limit)
+    131050: "recipient_opted_out",  # the customer stopped marketing messages from this business
+    132000: "template_invalid",  # wrong number of variables
+    132001: "template_invalid",  # no such template / language
+    132005: "template_invalid",  # filled-in text too long
+    132007: "template_invalid",  # content breaks WhatsApp policy
+    132012: "template_invalid",  # variable format does not match
+    132015: "template_paused",  # paused by Meta for low quality
+    132016: "template_disabled",
 }
 _TRANSIENT_SEND = frozenset(
     {130429, 131056, 131000, 131016}
 )  # throughput, pair rate limit, generic, service unavailable
 
-ACCOUNT_FIELDS = frozenset({"phone_number_quality_update", "phone_number_name_update", "account_update"})
+ACCOUNT_FIELDS = frozenset(
+    {"phone_number_quality_update", "phone_number_name_update", "account_update", "message_template_status_update"}
+)
 
 
 def _ts(seconds: str | int | None) -> datetime:
@@ -200,6 +212,22 @@ class WhatsAppAdapter(SocialChannelAdapter):
         }
         if message.reply_to_provider_message_id:
             body["context"] = {"message_id": message.reply_to_provider_message_id}
+        return await self._send(account, body)
+
+    async def send_template(self, account: ChannelAccountRef, to: str, message: OutboundTemplate) -> SendResult:
+        template: dict[str, Any] = {"name": message.name, "language": {"code": message.language}}
+        if message.components:
+            template["components"] = [dict(c) for c in message.components]
+        body = {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": to,
+            "type": "template",
+            "template": template,
+        }
+        return await self._send(account, body)
+
+    async def _send(self, account: ChannelAccountRef, body: Mapping[str, Any]) -> SendResult:
         try:
             data = await graph.post(f"/{account.external_account_id}/messages", token=account.access_token, json=body)
         except graph.GraphError as exc:

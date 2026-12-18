@@ -154,6 +154,8 @@ class MessengerAdapter(SocialChannelAdapter):
             "messaging_type": "RESPONSE",  # reply inside the 24h standard messaging window
             "message": {"text": message.text},
         }
+        if message.human_agent:  # a person answering up to 7 days after the customer's last message
+            body |= {"messaging_type": "MESSAGE_TAG", "tag": "HUMAN_AGENT"}
         try:
             data = await graph.post(f"/{account.external_account_id}/messages", token=account.access_token, json=body)
         except graph.GraphError as exc:

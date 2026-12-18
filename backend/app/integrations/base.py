@@ -22,6 +22,7 @@ MessageType = Literal[
     "contacts",
     "interactive",
     "reaction",
+    "template",
     "unsupported",
 ]
 DeliveryStatus = Literal["sent", "delivered", "read", "failed"]
@@ -127,6 +128,17 @@ class ChannelAccountRef:
 class OutboundText:
     text: str
     reply_to_provider_message_id: str | None = None
+    # Past the standard reply window: a person is answering (Meta's HUMAN_AGENT message tag).
+    human_agent: bool = False
+
+
+@dataclass(frozen=True)
+class OutboundTemplate:
+    """A pre-approved message template (WhatsApp), with its variables already in provider form."""
+
+    name: str
+    language: str
+    components: tuple[Mapping[str, Any], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -162,6 +174,10 @@ class SocialChannelAdapter(ABC):
     @abstractmethod
     async def send_text(self, account: ChannelAccountRef, to: str, message: OutboundText) -> SendResult:
         """Raise :class:`TransientSendError` or :class:`PermanentSendError` on failure."""
+
+    async def send_template(self, account: ChannelAccountRef, to: str, message: OutboundTemplate) -> SendResult:
+        """Channels without message templates refuse."""
+        raise PermanentSendError("This channel has no message templates", code="unsupported_message")
 
     async def get_customer_profile(self, account: ChannelAccountRef, provider_user_id: str) -> CustomerProfile | None:
         """Name (and phone if the provider has it) for a new customer; None when unavailable."""

@@ -19,13 +19,26 @@ from sqlalchemy.sql.elements import ColumnElement
 from app.api import pagination
 from app.api.deps import TenantContext, require
 from app.core.exceptions import AppError, Conflict, NotFound
+from app.core.logging import get_logger
 from app.integrations import catalog
-from app.models import ChannelAccount, Conversation, Customer, Lead, Message, MessageAttachment, TenantMembership
+from app.integrations.meta import graph
+from app.models import (
+    ChannelAccount,
+    Conversation,
+    Customer,
+    Lead,
+    Message,
+    MessageAttachment,
+    MessageTemplate,
+    TenantMembership,
+)
 from app.models.conversations import CONVERSATION_LABELS
 from app.models.leads import OPEN_STAGES
 from app.schemas.auth import StrictModel
-from app.services import audit, idempotency, leads, messaging, realtime
+from app.services import audit, idempotency, leads, messaging, realtime, templates
 from app.workers.queue import enqueue
+
+log = get_logger(__name__)
 
 router = APIRouter(prefix="/conversations", tags=["inbox"])
 
@@ -48,6 +61,9 @@ class ChannelThread(BaseModel):
     channel_connected: bool
     window_open: bool
     window_closes_at: datetime | None
+    # open: any reply · human_agent: a person may still type (7 days) · template: WhatsApp templates only · closed
+    reply_mode: messaging.ReplyMode
+    reply_until: datetime | None  # until when a typed reply is allowed
     unread_count: int
     last_message_at: datetime | None
     last_inbound_at: datetime | None
@@ -74,6 +90,8 @@ class ConversationOut(BaseModel):
     assigned_to_user_id: uuid.UUID | None
     window_open: bool
     window_closes_at: datetime | None  # end of the 24h reply window (None: customer never wrote)
+    reply_mode: messaging.ReplyMode
+    reply_until: datetime | None
     classification: str | None  # staff label: lead | support | spam
     open_lead: OpenLead | None  # this chat's open lead, else the customer's (one lead across channels)
     channels: list[ChannelThread]  # all of this customer's conversations, this one included, newest first
@@ -106,6 +124,15 @@ class MessageOut(BaseModel):
     attachments: list[AttachmentOut]
     conversation_id: uuid.UUID | None = None  # set on /timeline, where messages come from several chats
     provider: str | None = None
+    template_name: str | None = None  # message_type "template": which one was sent
+    buttons: list[str] = []  # template buttons the customer sees under the message
+
+
+def _template_fields(message: Message) -> dict[str, object]:
+    if message.message_type != "template":
+        return {}
+    content = message.content or {}
+    return {"template_name": (content.get("template") or {}).get("name"), "buttons": list(content.get("buttons") or [])}
 
 
 class MessagePage(BaseModel):
@@ -123,6 +150,11 @@ class AssignRequest(StrictModel):
 
 class InvalidAssignee(AppError):
     status, code, title = 422, "invalid_assignee", "That person is not an active member of this business"
+
+
+def _mode(conversation: Conversation) -> dict[str, object]:
+    mode, until = messaging.reply_mode(conversation.provider, conversation.last_inbound_at)
+    return {"reply_mode": mode, "reply_until": until}
 
 
 def _out(
@@ -145,6 +177,7 @@ def _out(
         assigned_to_user_id=conversation.assigned_to_user_id,
         window_open=messaging.window_open(conversation.provider, conversation.last_inbound_at),
         window_closes_at=messaging.window_closes_at(conversation.provider, conversation.last_inbound_at),
+        **_mode(conversation),
         classification=conversation.classification,
         open_lead=OpenLead(
             id=open_lead.id,
@@ -207,6 +240,7 @@ async def _threads(ctx: TenantContext, customer_ids: set[uuid.UUID]) -> dict[uui
                 channel_connected=account.status == "connected",
                 window_open=messaging.window_open(conversation.provider, conversation.last_inbound_at),
                 window_closes_at=messaging.window_closes_at(conversation.provider, conversation.last_inbound_at),
+                **_mode(conversation),
                 unread_count=conversation.unread_count,
                 last_message_at=conversation.last_message_at,
                 last_inbound_at=conversation.last_inbound_at,
@@ -408,6 +442,7 @@ async def _message_page(
                 attachments=attachments.get(m.id, []),
                 conversation_id=m.conversation_id if conversations[m.conversation_id] else None,
                 provider=conversations[m.conversation_id],
+                **_template_fields(m),
             )
             for m in page
         ],
@@ -538,6 +573,23 @@ async def classify(
     return await get_conversation(conversation_id, ctx)
 
 
+def _queued_out(message: Message) -> MessageOut:
+    return MessageOut(
+        id=message.id,
+        direction=message.direction,
+        sender_type=message.sender_type,
+        sender_user_id=message.sender_user_id,
+        message_type=message.message_type,
+        body=message.body,
+        status=message.status,
+        error_code=None,
+        error_message=None,
+        timestamp=message.provider_timestamp,
+        attachments=[],
+        **_template_fields(message),
+    )
+
+
 @router.post("/{conversation_id}/messages", status_code=202, response_model=MessageOut)
 async def send_message(
     conversation_id: uuid.UUID,
@@ -556,19 +608,126 @@ async def send_message(
         )
         # Background tasks run after the response, i.e. after the transaction committed.
         background.add_task(enqueue, "messages.send", tenant_id=str(ctx.tenant_id), message_id=str(message.id))
-        return MessageOut(
-            id=message.id,
-            direction=message.direction,
-            sender_type=message.sender_type,
-            sender_user_id=message.sender_user_id,
-            message_type=message.message_type,
-            body=message.body,
-            status=message.status,
-            error_code=None,
-            error_message=None,
-            timestamp=message.provider_timestamp,
-            attachments=[],
+        return _queued_out(message)
+
+    result = await idempotency.run(
+        ctx.session,
+        tenant_id=ctx.tenant_id,
+        key=idempotency_key,
+        scope=f"conversation:{conversation_id}:send",
+        actor_id=ctx.user_id,
+        request_body=body,
+        status=202,
+        action=action,
+    )
+    if isinstance(result, idempotency.Replayed):
+        return JSONResponse(result.body, status_code=result.status)
+    return result
+
+
+# --- message templates (WhatsApp, after the 24-hour window) ------------------------------
+
+
+class TemplateVariableOut(BaseModel):
+    key: str  # send it back as a key of SendTemplate.values
+    name: str  # "1" or a named parameter, as written in the template
+    component: str  # header | body
+    example: str | None
+
+
+class TemplateOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    language: str
+    category: str | None
+    status: str
+    status_reason: str | None
+    header: str | None
+    body: str
+    footer: str | None
+    buttons: list[str]
+    variables: list[TemplateVariableOut]
+    sendable: bool
+    unsupported_reason: str | None
+
+
+class TemplateList(BaseModel):
+    items: list[TemplateOut]  # sendable first, then the rest
+    synced_at: datetime | None
+    sync_error: str | None  # Meta couldn't be reached: the list is the last copy
+
+
+class SendTemplate(StrictModel):
+    template_id: uuid.UUID
+    values: dict[str, Annotated[str, Field(max_length=templates.BODY_VALUE_LIMIT)]] = Field(
+        default_factory=dict, max_length=50
+    )
+
+
+def _template_out(template: MessageTemplate) -> TemplateOut:
+    parsed = templates.parse(template)
+    return TemplateOut(
+        id=template.id,
+        name=template.name,
+        language=template.language,
+        category=template.category,
+        status=template.status,
+        status_reason=template.status_reason,
+        header=parsed.header,
+        body=parsed.body,
+        footer=parsed.footer,
+        buttons=list(parsed.buttons),
+        variables=[
+            TemplateVariableOut(key=v.key, name=v.name, component=v.component, example=v.example)
+            for v in parsed.variables
+        ],
+        sendable=parsed.unsupported_reason is None,
+        unsupported_reason=parsed.unsupported_reason,
+    )
+
+
+@router.get("/{conversation_id}/templates")
+async def list_templates(conversation_id: uuid.UUID, ctx: Reader, refresh: bool = False) -> TemplateList:
+    """Templates of the WhatsApp business account this chat is on; re-read from Meta when stale."""
+    conversation = await _get(ctx, conversation_id)
+    info = catalog.CHANNELS.get(conversation.provider)
+    account = await ctx.session.get(ChannelAccount, conversation.channel_account_id)
+    if not (info and info.templates) or account is None:
+        return TemplateList(items=[], synced_at=None, sync_error=None)
+    sync_error: str | None = None
+    if account.status == "connected" and (refresh or templates.is_stale(account)):
+        try:
+            async with ctx.session.begin_nested():
+                await templates.sync(ctx.session, account)
+        except templates.TemplatesUnavailable as exc:
+            sync_error = exc.detail
+        except graph.GraphError as exc:
+            log.warning("templates.sync_failed", account_id=str(account.id), error=str(exc))
+            sync_error = "Couldn't reach WhatsApp to update the templates. Showing the last copy."
+    items = [_template_out(t) for t in await templates.for_account(ctx.session, account)]
+    items.sort(key=lambda t: not t.sendable)
+    return TemplateList(items=items, synced_at=templates.synced_at(account), sync_error=sync_error)
+
+
+@router.post("/{conversation_id}/template-messages", status_code=202, response_model=MessageOut)
+async def send_template(
+    conversation_id: uuid.UUID,
+    body: SendTemplate,
+    ctx: Writer,
+    background: BackgroundTasks,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+) -> MessageOut | JSONResponse:
+    async def action() -> MessageOut:
+        message = await messaging.queue_template(
+            ctx.session,
+            tenant_id=ctx.tenant_id,
+            conversation_id=conversation_id,
+            sender_user_id=ctx.user_id,
+            template_id=body.template_id,
+            values=dict(body.values),
         )
+        background.add_task(enqueue, "messages.send", tenant_id=str(ctx.tenant_id), message_id=str(message.id))
+        return _queued_out(message)
 
     result = await idempotency.run(
         ctx.session,

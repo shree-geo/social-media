@@ -20,6 +20,7 @@ MESSAGE_TYPES = (
     "contacts",
     "interactive",
     "reaction",
+    "template",
     "unsupported",
 )
 MESSAGE_STATUSES = ("received", "queued", "sending", "sent", "delivered", "read", "failed")

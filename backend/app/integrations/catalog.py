@@ -25,6 +25,11 @@ class ChannelInfo:
     setup_modes: tuple[str, ...]
     # Longest text the provider accepts in one message, in UTF-8 bytes (None: our own 4096-character cap).
     max_text_bytes: int | None = None
+    # After the reply window, a person (not automation) may still answer this long after the
+    # customer's last message (Meta's HUMAN_AGENT message tag; needs Meta's Human Agent permission).
+    human_agent_window: timedelta | None = None
+    # After the reply window, the business may send pre-approved message templates (WhatsApp).
+    templates: bool = False
 
 
 _CHANNELS: tuple[ChannelInfo, ...] = (
@@ -35,6 +40,7 @@ _CHANNELS: tuple[ChannelInfo, ...] = (
         provides_phone=True,
         plan_limit_key="max_whatsapp_numbers",
         setup_modes=("new_number", "coexistence"),
+        templates=True,
     ),
     ChannelInfo(
         key="messenger",
@@ -43,6 +49,7 @@ _CHANNELS: tuple[ChannelInfo, ...] = (
         provides_phone=False,
         plan_limit_key="max_messenger_pages",
         setup_modes=("page",),
+        human_agent_window=timedelta(days=7),
     ),
     # Instagram professional account linked to a Facebook Page: same Meta app, Facebook login
     # and Page token as Messenger; webhooks arrive as object "instagram" keyed by the IG account id.
@@ -54,6 +61,7 @@ _CHANNELS: tuple[ChannelInfo, ...] = (
         plan_limit_key="max_instagram_accounts",
         setup_modes=("account",),
         max_text_bytes=1000,
+        human_agent_window=timedelta(days=7),
     ),
 )
 

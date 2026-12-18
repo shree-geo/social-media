@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     meta_login_config_id_messenger: str = ""
     meta_login_config_id_whatsapp: str = ""
     meta_login_config_id_instagram: str = ""
+    # Meta approved our app's Human Agent permission: Messenger/Instagram replies up to 7 days
+    # after the customer's last message (HUMAN_AGENT tag). Off until App Review grants it.
+    meta_human_agent_enabled: bool = False
 
     @property
     def meta_configured(self) -> bool:

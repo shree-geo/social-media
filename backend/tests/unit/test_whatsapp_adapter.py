@@ -179,7 +179,7 @@ def test_account_events_and_unknown_fields() -> None:
                                 "requested_verified_name": "Sharma Furniture",
                             },
                         },
-                        {"field": "message_template_status_update", "value": {}},
+                        {"field": "business_capability_update", "value": {}},
                     ],
                 }
             ],

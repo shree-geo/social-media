@@ -35,7 +35,7 @@ from app.models import (
     WebhookEvent,
     WebhookEventAttempt,
 )
-from app.services import customers, realtime
+from app.services import customers, realtime, templates
 from app.workers.queue import enqueue
 
 log = get_logger(__name__)
@@ -341,6 +341,9 @@ async def _handle_account_event(session: AsyncSession, provider: str, event: Acc
         .scalars()
         .all()
     )
+    if event.kind == "message_template_status_update":
+        await templates.apply_status_event(session, row.connection_id, list(accounts), dict(event.data))
+        return "processed"
     phone = _digits(event.data.get("display_phone_number"))
     targets = [a for a in accounts if not phone or _digits(a.display_phone) == phone] or list(accounts)
     data = event.data
