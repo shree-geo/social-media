@@ -1,11 +1,7 @@
-"""Phase 0 check: an issued invoice must never disagree with its order.
+"""An issued invoice must never disagree with its order.
 
-Today an invoice can be issued on a NEW order, and a NEW order can still be edited afterwards.
-Found in Phase 0: editing the items of an invoiced NEW order hits a database foreign-key error (an
-unhandled 500, not a clean 409), and editing only the shipping fee is accepted, so the invoice and the
-order totals can drift apart. These tests state the rule. They are marked ``xfail(strict=True)`` so the
-suite stays green now and flips to a failure (remove the marker) once the rule is enforced, by either
-refusing the invoice on a NEW order or locking the order after invoicing.
+An issued invoice is immutable (corrections are cancel and reissue), so while a live invoice exists the order's
+items and shipping fee are locked with a clean 409. Cancelling the invoice unlocks the order again.
 """
 
 import json
@@ -20,24 +16,21 @@ from tests.integration.test_sales import _chair, _shop, key
 
 pytestmark = pytest.mark.integration
 
-
 EDITS = {
     "shipping_fee_only": {"shipping_fee": "900"},
     "items": {"items": [{"variant_id": "__VARIANT__", "quantity": "5"}]},
 }
 
 
-@pytest.mark.xfail(strict=True, reason="Phase 1: invoice on a NEW order can drift or crash on later order edits")
-@pytest.mark.parametrize("edit_name", sorted(EDITS))
-async def test_invoice_total_matches_order_after_edit(
-    edit_name: str, make_client: ClientFactory, platform_db: AsyncEngine, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def _invoiced_new_order(
+    make_client: ClientFactory, platform_db: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> tuple[httpx.AsyncClient, dict[str, Any], dict[str, Any], dict[str, Any]]:
     from app.workers import queue
 
     async def ignore(name: str, kwargs: dict[str, object], countdown: float | None) -> None:
         return None
 
-    monkeypatch.setattr(queue, "dispatcher", ignore)  # no PDF worker in this test
+    monkeypatch.setattr(queue, "dispatcher", ignore)  # no PDF worker in these tests
 
     owner, _ = await _shop(make_client, platform_db)
     customer = (await owner.post("/api/v1/customers", json={"display_name": "Sita Rai", "phone": "9801111111"})).json()
@@ -54,22 +47,42 @@ async def test_invoice_total_matches_order_after_edit(
         )
     ).json()
     assert order["status"] == "NEW"
-
     issued = await owner.post(f"/api/v1/orders/{order['id']}/invoice")
-    if issued.status_code != 201:
-        return  # rule enforced by refusing the invoice on a NEW order
+    assert issued.status_code == 201, issued.text
+    return owner, variant, order, dict(issued.json())
+
+
+@pytest.mark.parametrize("edit_name", sorted(EDITS))
+async def test_invoiced_order_cannot_change_items_or_shipping(
+    edit_name: str, make_client: ClientFactory, platform_db: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner, variant, order, invoice = await _invoiced_new_order(make_client, platform_db, monkeypatch)
 
     payload = json.loads(json.dumps(EDITS[edit_name]).replace("__VARIANT__", variant["id"]))
     edit = await owner.patch(f"/api/v1/orders/{order['id']}", json=payload)
-    if edit.status_code == 409:
-        return  # rule enforced by locking the order once invoiced
+    assert edit.status_code == 409 and edit.json()["code"] == "order_invoiced"
 
-    invoice = await _get(owner, f"/api/v1/invoices/{issued.json()['id']}")
     refreshed = (await owner.get(f"/api/v1/orders/{order['id']}")).json()
-    assert invoice["totals"]["grand_total"] == refreshed["totals"]["grand_total"]
+    assert refreshed["totals"]["grand_total"] == order["totals"]["grand_total"] == invoice["totals"]["grand_total"]
 
 
-async def _get(client: httpx.AsyncClient, url: str) -> dict[str, Any]:
-    response = await client.get(url)
-    assert response.status_code == 200, response.text
-    return dict(response.json())
+async def test_cancelling_the_invoice_unlocks_the_order(
+    make_client: ClientFactory, platform_db: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner, _, order, invoice = await _invoiced_new_order(make_client, platform_db, monkeypatch)
+
+    cancelled = await owner.post(f"/api/v1/invoices/{invoice['id']}/cancel", json={"reason": "wrong shipping"})
+    assert cancelled.status_code == 200, cancelled.text
+
+    edit = await owner.patch(f"/api/v1/orders/{order['id']}", json={"shipping_fee": "900"})
+    assert edit.status_code == 200, edit.text
+    assert edit.json()["totals"]["grand_total"] != order["totals"]["grand_total"]
+
+
+async def test_other_order_fields_can_change_while_invoiced(
+    make_client: ClientFactory, platform_db: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner, _, order, _ = await _invoiced_new_order(make_client, platform_db, monkeypatch)
+
+    edit = await owner.patch(f"/api/v1/orders/{order['id']}", json={"notes": "Call before delivery"})
+    assert edit.status_code == 200, edit.text
