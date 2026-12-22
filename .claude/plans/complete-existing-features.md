@@ -47,6 +47,10 @@
 - [x] Dead incoming webhook events: admin-console "Failed incoming messages" screen with Send again (not tenant data, so not for business owners; Admin and Super admin only)
 - [x] Platform overview: monthly recurring revenue (paying businesses only, price minus discount per month), at-risk amount, running-out-soon and overdue lists with owner contact; Support staff don't see it
 
+## Extra: business details screen (done)
+- [x] Settings > Business details (Owner and Admin): name, legal name, PAN/VAT, VAT-registered, address, phone, email, invoice footer; audited; applies to new invoices only
+- [x] Dashboard setup step "Check your business details" turns green when PAN/VAT and address are filled, and the checklist's next-step button is no longer stuck behind it
+
 ## Phase 5: tests and docs (done)
 - [x] Tests for the gaps: webhook retry and give-up, the daily subscription job, merge rules and permissions, invoice page (Nepali text, escaping). Dashboard, invoice PDF, merge undo and the stuck-send sweeper were already covered
 - [x] `tests/security/`: every API route needs a login, staff and admin logins stay separate, viewer is read-only, Support can't see money, CSRF enforced
@@ -54,7 +58,6 @@
 
 ## Known gaps and open items
 - Support phone and email are not set in the admin console, so the contact page says "details will be published soon"
-- Setup step "Check your business details" says "Available soon" (no business-details screen exists)
 - mypy reports 8 errors in test files not touched by this work (same on committed code)
 - Not browser-tested: admin console "Reset login" (no admin password); live Meta success path (Meta not configured locally)
 - Test data left in the dev database: Youngminds business with logins Test Sales, QA Sales, QA Admin

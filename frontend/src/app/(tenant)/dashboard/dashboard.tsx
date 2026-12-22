@@ -11,6 +11,7 @@ import { ApiError, api, type Me } from "@/lib/api";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
 import { adDay, bothDates, bsDate } from "@/lib/dates";
 import type { ConversationPage } from "@/lib/inbox";
+import type { BusinessDetails } from "@/lib/business";
 import type { Dashboard, Period } from "@/lib/reports";
 import { formatMoney } from "@/lib/sales";
 
@@ -59,6 +60,7 @@ const CONNECT_LINKS: Record<string, { href: string; label: string }> = {
   whatsapp: { href: "/channels/connect/whatsapp", label: "Connect WhatsApp" },
   products: { href: "/products", label: "Add products" },
   staff: { href: "/staff", label: "Add staff" },
+  business: { href: "/settings", label: "Fill in business details" },
 };
 
 /** The "test message" step: re-check the connection now, then message your Page or number to see it arrive. */
@@ -176,6 +178,11 @@ function OwnerSetup() {
     queryFn: () => api<unknown[]>("tenant", "GET", "/api/v1/users"),
   });
   if ((staff.data?.length ?? 0) > 1) done.add("staff"); // more than just the owner
+  const business = useQuery({
+    queryKey: ["business-details"],
+    queryFn: () => api<BusinessDetails>("tenant", "GET", "/api/v1/settings/business"),
+  });
+  if (business.data?.complete) done.add("business"); // PAN/VAT and address filled in
   return <SetupSteps done={done} connected={connected} />;
 }
 

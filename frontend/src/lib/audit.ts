@@ -50,6 +50,7 @@ const ACTION_LABEL: Record<string, string> = {
   PAYMENT_RECORDED: "Recorded a payment",
   PAYMENT_VOIDED: "Cancelled a payment",
   SETTINGS_CHANGED: "Changed business settings",
+  BUSINESS_DETAILS_CHANGED: "Changed business details",
   SUBSCRIPTION_UPDATED: "Package changed",
   SUBSCRIPTION_STATUS_CHANGED: "Subscription status changed",
   SUBSCRIPTION_RENEWED: "Subscription renewed",
@@ -71,7 +72,7 @@ export const ACTION_FILTERS: { group: string; actions: string[] }[] = [
   { group: "Orders and invoices", actions: ["ORDER_CREATED", "ORDER_UPDATED", "ORDER_STATUS_CHANGED", "INVOICE_ISSUED", "INVOICE_CANCELLED"] },
   { group: "Delivery and payments", actions: ["DELIVERY_CREATED", "DELIVERY_STATUS_CHANGED", "PAYMENT_RECORDED", "PAYMENT_VOIDED"] },
   { group: "Products and stock", actions: ["PRODUCT_CREATED", "PRODUCT_UPDATED", "STOCK_ADJUSTED"] },
-  { group: "Settings and subscription", actions: ["SETTINGS_CHANGED", "SUBSCRIPTION_UPDATED", "SUBSCRIPTION_STATUS_CHANGED"] },
+  { group: "Settings and subscription", actions: ["SETTINGS_CHANGED", "BUSINESS_DETAILS_CHANGED", "SUBSCRIPTION_UPDATED", "SUBSCRIPTION_STATUS_CHANGED"] },
 ];
 
 /** Who or what the entry is about, when the record carries a name (e.g. the staff member whose access changed). */
