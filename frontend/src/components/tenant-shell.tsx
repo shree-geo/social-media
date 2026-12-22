@@ -14,6 +14,7 @@ import {
   Target,
   X,
   Truck,
+  ClipboardList,
   UserCog,
   Users,
   Wallet,
@@ -61,6 +62,7 @@ export const NAV: Omit<NavItem, "badge" | "badgeTone">[] = [
   { href: "/products", label: "Products", icon: Package, permission: "product.read", phone: false, group: "setup" },
   { href: "/channels", label: "Channels", icon: Plug, permission: "channel.manage", phone: false, group: "setup" },
   { href: "/staff", label: "Staff", icon: UserCog, permission: "user.manage", phone: false, group: "setup" },
+  { href: "/activity", label: "Activity", icon: ClipboardList, permission: "audit.read", phone: false, group: "setup" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "settings.manage", phone: false, group: "setup" },
 ];
 

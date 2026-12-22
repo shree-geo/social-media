@@ -111,7 +111,7 @@ async def add_tenant_user(
         tenant_id=tenant_id,
         resource_type="membership",
         resource_id=membership.id,
-        after={"user_id": user.id, "role": role_code},
+        after={"user_id": user.id, "full_name": user.full_name, "role": role_code},
         request=request,
     )
     return LoginDetails(user.id, user.email, temporary_password, expires_at)

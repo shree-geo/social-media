@@ -11,8 +11,8 @@
 | 0 | Re-check and baseline | Done, committed |
 | 1 | Correctness defects | Done, committed |
 | 2 | Staff and access | Done, committed |
-| 3 | Onboarding and channels | Done, **not yet committed** |
-| 4 | Visibility for the team | Not started |
+| 3 | Onboarding and channels | Done, committed |
+| 4 | Visibility for the team | In progress (audit log done) |
 | 5 | Tests and docs | Not started |
 
 ## Phase 0: re-check and baseline (done)
@@ -32,7 +32,7 @@
 - [x] Suspended or cancelled owner sees a "your account is paused, contact us" page
 - [x] Order form hidden from people without `order.write`; clearer "access turned off" login message
 
-## Phase 3: onboarding and channels (done, uncommitted)
+## Phase 3: onboarding and channels (done: `c516bf2`)
 - [x] "Check now" on each channel card (re-checks with Meta; once per 20 s per channel)
 - [x] Setup step "test message" has a "Check my connection" button (a real send needs a customer in the 24 h window)
 - [x] Admin console: "Reset login" for a business owner, with the copy-paste message
@@ -42,7 +42,7 @@
 - Reconnect link already existed
 
 ## Phase 4: visibility for the team (not started)
-- [ ] Audit log screen, so the existing `audit.read` permission has something behind it
+- [x] Activity (audit log) screen: table with filters and paging; Owner and Admin only
 - [ ] Screen for dead and "delivery unknown" webhook items, with a retry button
 - [ ] Platform metrics: visible expiring-soon list and monthly recurring revenue
 
