@@ -10,6 +10,7 @@ Audience: the whole team (product, business, engineering). Purpose: one shared p
 
 Product name: **MyLeadToday** (repo and packages still say "SocialCommerce").
 Status: in development since 2026-10-28. A test server is documented, not confirmed running. No evidence of real customers yet.
+Last updated 2026-12-22, after the "complete the existing features" work (pull request #1, not yet merged). Sections 2, 3 and 7 reflect it; sections 4, 6 and 8 are unchanged research.
 
 ---
 
@@ -56,12 +57,13 @@ Chat → Customer → Lead → Order → Invoice → Delivery → Payment → Cu
 
 | Area | What works |
 |---|---|
-| Platform admin | Create businesses, packages and prices, subscriptions (Trial, Active, Grace, Expired, Suspended, Cancelled), record subscription payments, reset owner login |
+| Platform admin | Create businesses, packages and prices, subscriptions (Trial, Active, Grace, Expired, Suspended, Cancelled), record subscription payments, reset owner login. **Overview** page: monthly recurring revenue, at-risk amount, running-out-soon and overdue lists with owner contact (admins only, not Support). **Failed incoming messages** page: deliveries that gave up after 8 tries, with a "Send again" button |
 | Plan limits | Users, products, channels and monthly orders checked in one place |
 | Login | Temporary password shown once (7 days), forced change, lockout, rotating sessions, CSRF |
 | Roles | 7 roles, 24 permissions, checked on every request |
+| Staff management | Add, edit, change role, turn off and on, reset login; seat limit checked; a turned-off person is signed out on their next request. Owner changes need an Owner |
 | Tenant isolation | Database-level (Postgres row security) with tests |
-| Channels | Facebook Messenger, WhatsApp Cloud API, Instagram DMs; connect wizards; daily health check; disconnect |
+| Channels | Facebook Messenger, WhatsApp Cloud API, Instagram DMs; connect wizards; daily health check plus a "Check now" button; disconnect |
 | Reply rules | 24-hour WhatsApp window, WhatsApp templates after it, Meta "human agent" tag (behind a switch until Meta approves) |
 | Inbox | One thread per customer, live updates, unread, assign, classify (lead, support, spam), failed-send handling |
 | Customers | Auto-create from chats, phone and email matching, duplicate suggestions, merge and undo, notes |
@@ -72,33 +74,51 @@ Chat → Customer → Lead → Order → Invoice → Delivery → Payment → Cu
 | Deliveries | Own staff, courier (name only) or pickup; status trail drives the order status; rider mobile view; cash on delivery at the door |
 | Payments | Cash, COD, eSewa, Khalti, Fonepay, bank, cheque; partial payments; refunds; never edited, only voided with a reason; balances calculated from records |
 | Dashboard | Sales, money received, dues, funnel, channel performance, sales by lead source, lead win rate, reply speed per channel, Nepali dates |
-| Safety | Audit log writes, idempotency keys on orders, payments and messages, webhook retry with dead state, encrypted channel tokens |
+| Safety | Audit log writes, idempotency keys on orders, payments and messages, webhook retry with dead state, encrypted channel tokens, every API route needs a login (tested) |
+| Activity screen | Owner and Admin see who did what, newest first, as a table with filters and paging, in plain language |
+| Not sent screen | Replies that failed to reach the customer, with a safe "Send again" (asks first when it may already have arrived; blocked when the window is closed or the channel is off) |
+| Business details | Owner and Admin edit name, PAN/VAT, address, phone, email and invoice footer in Settings; audited; used on new invoices only |
+| Paused account page | A suspended or cancelled owner sees a clear "your account is paused" page with contact details |
 | Public site | Home, about, contact, privacy, terms, data-deletion pages |
 
 ### 2.2 Incomplete or partly built
 
 | Feature | State |
 |---|---|
-| Staff management | Add only. No edit, role change, disable or password reset |
-| Onboarding hand-over | Login details generated, but sent by hand (copy-paste message) |
-| Setup checklist and test message | Table exists; checklist and test-message UI unverified |
-| Channel reconnect | Health is tracked; a manual reconnect action was not found |
-| Platform metrics | No "expiring soon" list or MRR figures found |
-| Audit log | Written, but no screen (`audit.read` permission has nothing behind it) |
+| Onboarding hand-over | Login details generated, but sent by hand (copy-paste message). No email |
+| Setup checklist | Works: 7 steps, each turns green by itself, and the next step's button shows. The "test message" step re-checks the channel |
 | Human-agent tag | Built, off until Meta grants the permission |
-| WhatsApp, Instagram live use | Built, not confirmed live. Needs Meta approvals |
+| WhatsApp, Instagram live use | Built, not confirmed live. Needs Meta approvals. The "Check now" and templates paths were tested only against a stand-in for Meta |
+| Admin console "Reset login" | Built and tested by code, not clicked through in a browser |
+| Phone layout of the newest screens | Not checked (Activity, Not sent, Business details, admin Overview) |
 
 ### 2.3 Not built [Doc and Code]
-Email of any kind (login, reset, verification, expiry reminders); MFA; quotations; follow-up automation rules; AI (extraction, product matching, suggested replies); payment gateways; courier APIs; TikTok; data export and tenant deletion; installable app (PWA) and push; frontend tests; monitoring and automated backups.
+Email of any kind (login, reset, verification, expiry reminders); MFA; quotations; follow-up automation (staff get a reminder, nothing is sent automatically); AI (extraction, product matching, suggested replies); payment gateways; courier APIs; TikTok; data export and tenant deletion; installable app (PWA) and push; frontend tests; monitoring and automated backups.
 
 ---
 
 ## 3. Gaps in existing features
 
-**Needs a decision or fix before real customers**
+**Status after the latest work.** Fixed items stay listed so the history is clear.
 
-| # | Gap | Why it matters |
+| # | Gap | Status |
 |---|---|---|
+| 1 | No email, password reset or email verification | **Open.** A forgotten password still needs the platform team |
+| 2 | Can't disable or re-role staff | **Fixed.** Staff screen edits, role changes, turn off and reset; sessions end immediately |
+| 3 | No MFA, even for platform admins | **Open** |
+| 4 | Suspended owner is fully blocked | **Fixed.** Owner sees an "account paused" page with contact details. Support phone and email are not set yet in the admin console, so it says details will be published soon |
+| 5 | Invoice and order totals could drift | **Fixed.** Items and delivery fee lock once an invoice is issued; a test covers it |
+| 6 | Fiscal-year numbering is approximate | **Fixed.** Uses real 1 Shrawan start dates |
+| 7 | No audit viewer, export or deletion | **Partly fixed.** Activity screen exists. Data export and business deletion do not |
+| 8 | Silent failures | **Partly fixed.** Dead incoming messages and "not sent" replies have screens. Error tracking and alerts do not exist |
+| 9 | One host, manual backups, one encryption key copy | **Open** |
+| 10 | Stock checked at confirmation, not at order creation | **Open** |
+| 11 | Thin tests | **Partly fixed.** Added tests for retries, the daily subscription job, merge rules, invoice page and access control. 302 backend tests pass. No frontend tests |
+| 12 | Docs lag the code | **Partly fixed.** Instagram and WhatsApp templates now shown as built in the architecture doc. The lead pipeline wording was not rechecked |
+
+**Newly noticed and fixed along the way:** the setup checklist's next-step button was stuck behind a step that had no screen (business details); incoming webhook errors had no screen; there was no way for an owner to edit PAN/VAT and address.
+
+---|---|---|
 | 1 | No email, password reset or email verification | A forgotten password has no self-service path |
 | 2 | Can't disable or re-role staff | A leaver keeps access |
 | 3 | No MFA, even for platform admins | One stolen password exposes every business's setup |
@@ -183,9 +203,9 @@ Short answer: there are two families, and this product sits between them.
 Ordered by estimated value for effort. All are **[Idea]** unless a market signal is noted. Each keeps to the core: chat to cash.
 
 **A. Remove launch blockers first (not new ideas, but they unlock sales)**
-1. Email sending, password reset, expiry reminders.
-2. Staff edit, disable, role change; MFA for platform admins.
-3. Monitoring, alerts and automated backups.
+1. Email sending, password reset, expiry reminders. **Recommended next.**
+2. ~~Staff edit, disable, role change~~ (done). MFA for platform admins is still open.
+3. Monitoring, error alerts and automated backups.
 
 **B. Nepal-specific strengths (hardest for global tools to copy)**
 4. **IRD-ready billing:** VAT and PAN fields, official invoice layout, then CBMS integration with an approved partner or approval route. Opens the larger SME segment. *Market signal: CBMS rules above.*
