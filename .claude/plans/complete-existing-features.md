@@ -43,7 +43,8 @@
 
 ## Phase 4: visibility for the team (not started)
 - [x] Activity (audit log) screen: table with filters and paging; Owner and Admin only
-- [ ] Screen for dead and "delivery unknown" webhook items, with a retry button
+- [x] "Not sent" screen: failed outgoing replies (incl. "delivery unknown") with a Send again button; asks first when it may have reached the customer
+- [ ] Dead incoming webhook events: admin-console screen with retry (not tenant data, so not for business owners)
 - [ ] Platform metrics: visible expiring-soon list and monthly recurring revenue
 
 ## Phase 5: tests and docs (not started)

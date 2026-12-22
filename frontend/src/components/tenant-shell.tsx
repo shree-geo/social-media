@@ -15,6 +15,7 @@ import {
   X,
   Truck,
   ClipboardList,
+  MailWarning,
   UserCog,
   Users,
   Wallet,
@@ -54,6 +55,7 @@ const GROUP_LABEL: Record<Exclude<NavGroup, null>, string> = {
 export const NAV: Omit<NavItem, "badge" | "badgeTone">[] = [
   { href: "/dashboard", label: "Home", icon: Home, permission: null, phone: true, group: null },
   { href: "/inbox", label: "Inbox", icon: MessagesSquare, permission: "conversation.read", phone: true, group: "sell" },
+  { href: "/not-sent", label: "Not sent", icon: MailWarning, permission: "conversation.read", phone: false, group: "sell" },
   { href: "/leads", label: "Leads", icon: Target, permission: "lead.read", phone: true, group: "sell" },
   { href: "/orders", label: "Orders", icon: ShoppingBag, permission: "order.read", phone: true, group: "sell" },
   { href: "/customers", label: "Customers", icon: Users, permission: "customer.read", phone: true, group: "sell" },

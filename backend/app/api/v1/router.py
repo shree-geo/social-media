@@ -16,6 +16,7 @@ from app.api.v1 import (
     products,
     public,
     reports,
+    undelivered,
     users,
     webhooks,
 )
@@ -29,6 +30,7 @@ api_router = APIRouter(dependencies=[Depends(verify_csrf)])
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
 api_router.include_router(audit.router)
+api_router.include_router(undelivered.router)
 api_router.include_router(customers.router)
 api_router.include_router(conversations.router)
 api_router.include_router(events.router)

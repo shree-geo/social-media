@@ -46,6 +46,7 @@ const ACTION_LABEL: Record<string, string> = {
   DELIVERY_CREATED: "Created a delivery",
   DELIVERY_UPDATED: "Changed a delivery",
   DELIVERY_STATUS_CHANGED: "Changed a delivery's status",
+  MESSAGE_RETRIED: "Sent a failed message again",
   PAYMENT_RECORDED: "Recorded a payment",
   PAYMENT_VOIDED: "Cancelled a payment",
   SETTINGS_CHANGED: "Changed business settings",
