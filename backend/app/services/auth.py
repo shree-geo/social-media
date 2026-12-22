@@ -59,7 +59,11 @@ class TemporaryPasswordExpired(AppError):
 
 
 class NoActiveMembership(AppError):
-    status, code, title = 403, "no_active_membership", "Your account is not linked to an active business."
+    status, code, title = (
+        403,
+        "no_active_membership",
+        "Your access has been turned off, or your account isn't set up for a business yet. Please ask your business owner.",
+    )
 
 
 class PasswordRejected(AppError):
@@ -229,6 +233,22 @@ async def _revoke_family(session: AsyncSession, family_id: uuid.UUID) -> None:
         .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
         .values(revoked_at=_now())
     )
+
+
+async def session_is_live(session: AsyncSession, session_id: uuid.UUID) -> bool:
+    """True while the login session (a refresh-token family) has an unrevoked, unexpired token.
+
+    Access tokens are short-lived but self-contained, so without this check a session that was ended
+    (logout, password reset, a password change elsewhere, token reuse) would still work until expiry.
+    """
+    found = await session.execute(
+        select(RefreshToken.id)
+        .where(
+            RefreshToken.family_id == session_id, RefreshToken.revoked_at.is_(None), RefreshToken.expires_at > _now()
+        )
+        .limit(1)
+    )
+    return found.first() is not None
 
 
 async def _revoke_all(session: AsyncSession, subject_type: SubjectType, subject_id: uuid.UUID) -> None:

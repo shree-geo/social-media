@@ -14,6 +14,7 @@ import {
   Target,
   X,
   Truck,
+  UserCog,
   Users,
   Wallet,
   type LucideIcon,
@@ -58,6 +59,7 @@ export const NAV: Omit<NavItem, "badge" | "badgeTone">[] = [
   { href: "/payments", label: "Payments", icon: Wallet, permission: "payment.read", phone: false, group: "deliver" },
   { href: "/products", label: "Products", icon: Package, permission: "product.read", phone: false, group: "setup" },
   { href: "/channels", label: "Channels", icon: Plug, permission: "channel.manage", phone: false, group: "setup" },
+  { href: "/staff", label: "Staff", icon: UserCog, permission: "user.manage", phone: false, group: "setup" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "settings.manage", phone: false, group: "setup" },
 ];
 
@@ -230,6 +232,7 @@ const ROLE_NAME: Record<string, string> = {
   ACCOUNTANT: "Accountant",
   DELIVERY: "Delivery",
   SUPPORT: "Support",
+  VIEWER: "Viewer",
 };
 
 export function roleName(roles: string[]): string {

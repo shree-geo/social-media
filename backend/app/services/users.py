@@ -7,10 +7,11 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import AppError, Conflict, NotFound
+from app.core.database import platform_sessionmaker
+from app.core.exceptions import AppError, Conflict, Forbidden, NotFound
 from app.core.security import TEMP_PASSWORD_TTL, generate_temporary_password, hash_password
 from app.models import MembershipRole, RefreshToken, Role, TenantMembership, User
 from app.services import audit
@@ -161,3 +162,153 @@ async def reset_login(
         request=request,
     )
     return LoginDetails(user.id, user.email, temporary_password, expires_at)
+
+
+class LastOwner(AppError):
+    status, code, title = 409, "last_owner", "A business needs at least one active Owner"
+
+
+class SelfChange(AppError):
+    status, code, title = 409, "self_change", "You can't change your own access"
+
+
+async def _member(session: AsyncSession, tenant_id: uuid.UUID, user_id: uuid.UUID) -> tuple[TenantMembership, User]:
+    row = (
+        await session.execute(
+            select(TenantMembership, User)
+            .join(User, User.id == TenantMembership.user_id)
+            .where(TenantMembership.tenant_id == tenant_id, TenantMembership.user_id == user_id)
+        )
+    ).one_or_none()
+    if row is None or row[1].deleted_at is not None:
+        raise NotFound()
+    return row[0], row[1]
+
+
+async def _role_codes(session: AsyncSession, membership_id: uuid.UUID) -> list[str]:
+    return list(
+        (
+            await session.execute(
+                select(Role.code)
+                .join(MembershipRole, MembershipRole.role_id == Role.id)
+                .where(MembershipRole.membership_id == membership_id)
+            )
+        ).scalars()
+    )
+
+
+async def _active_owner_count(session: AsyncSession, tenant_id: uuid.UUID, *, excluding: uuid.UUID) -> int:
+    return int(
+        (
+            await session.execute(
+                select(func.count(func.distinct(TenantMembership.id)))
+                .select_from(TenantMembership)
+                .join(MembershipRole, MembershipRole.membership_id == TenantMembership.id)
+                .join(Role, Role.id == MembershipRole.role_id)
+                .where(
+                    TenantMembership.tenant_id == tenant_id,
+                    TenantMembership.status == "active",
+                    TenantMembership.id != excluding,
+                    Role.code == "OWNER",
+                )
+            )
+        ).scalar_one()
+    )
+
+
+async def belongs_to_other_business(tenant_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+    """True when this login also works for another business.
+
+    Memberships are isolated per business, so this looks across them with the platform role. A business
+    must not be able to reset a password that also opens someone else's business.
+    """
+    async with platform_sessionmaker()() as other:
+        found = await other.execute(
+            select(TenantMembership.id)
+            .where(TenantMembership.user_id == user_id, TenantMembership.tenant_id != tenant_id)
+            .limit(1)
+        )
+        return found.first() is not None
+
+
+async def member_roles(session: AsyncSession, tenant_id: uuid.UUID, user_id: uuid.UUID) -> list[str]:
+    membership, _ = await _member(session, tenant_id, user_id)
+    return await _role_codes(session, membership.id)
+
+
+async def update_member(
+    session: AsyncSession,
+    *,
+    tenant_id: uuid.UUID,
+    user_id: uuid.UUID,
+    acting_user_id: uuid.UUID,
+    acting_roles: frozenset[str],
+    full_name: str | None,
+    phone: str | None,
+    role_code: str | None,
+    status: str | None,
+    request: RequestInfo,
+) -> None:
+    """Edit a staff member's details, role or active/disabled state.
+
+    Rules: you can't change your own role or disable yourself; only an Owner can touch an Owner or grant
+    Owner; a business always keeps at least one active Owner. Disabling also ends that person's sessions
+    in this business at once.
+    """
+    membership, user = await _member(session, tenant_id, user_id)
+    current_roles = await _role_codes(session, membership.id)
+    is_owner = "OWNER" in current_roles
+    if (is_owner or role_code == "OWNER") and "OWNER" not in acting_roles:
+        raise Forbidden("Only an Owner can change an Owner.")
+
+    changing_role = role_code is not None and [role_code] != current_roles
+    disabling = status == "disabled" and membership.status != "disabled"
+    enabling = status == "active" and membership.status != "active"
+    if user_id == acting_user_id and (changing_role or disabling):
+        raise SelfChange("You can't change your own role or disable yourself. Ask another Owner.")
+    losing_owner = is_owner and (disabling or (changing_role and role_code != "OWNER"))
+    if losing_owner and await _active_owner_count(session, tenant_id, excluding=membership.id) == 0:
+        raise LastOwner("This is the only active Owner. Add another Owner first.")
+
+    before = {"full_name": user.full_name, "phone": user.phone, "roles": current_roles, "status": membership.status}
+    if full_name is not None:
+        user.full_name = full_name
+    if phone is not None:
+        user.phone = phone or None
+    if changing_role and role_code is not None:
+        role = await _system_role(session, role_code)
+        await session.execute(delete(MembershipRole).where(MembershipRole.membership_id == membership.id))
+        session.add(
+            MembershipRole(membership_id=membership.id, role_id=role.id, tenant_id=tenant_id, granted_by=acting_user_id)
+        )
+    if status is not None:
+        membership.status = status
+    if disabling:
+        await session.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.subject_type == "user",
+                RefreshToken.subject_id == user_id,
+                RefreshToken.active_tenant_id == tenant_id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=datetime.now(UTC))
+        )
+    await session.flush()
+    await audit.record(
+        session,
+        action="MEMBERSHIP_DISABLED" if disabling else "MEMBERSHIP_ENABLED" if enabling else "MEMBERSHIP_UPDATED",
+        actor_type="user",
+        actor_id=acting_user_id,
+        tenant_id=tenant_id,
+        resource_type="membership",
+        resource_id=membership.id,
+        before=before,
+        after={
+            "full_name": user.full_name,
+            "phone": user.phone,
+            "roles": [role_code] if changing_role and role_code else current_roles,
+            "status": membership.status,
+        },
+        request=request,
+    )
