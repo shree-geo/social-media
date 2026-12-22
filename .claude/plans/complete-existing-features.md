@@ -41,11 +41,11 @@
 - [ ] Human-agent tag: waits for Meta approval, no code change planned
 - Reconnect link already existed
 
-## Phase 4: visibility for the team (not started)
+## Phase 4: visibility for the team (done)
 - [x] Activity (audit log) screen: table with filters and paging; Owner and Admin only
 - [x] "Not sent" screen: failed outgoing replies (incl. "delivery unknown") with a Send again button; asks first when it may have reached the customer
-- [ ] Dead incoming webhook events: admin-console screen with retry (not tenant data, so not for business owners)
-- [ ] Platform metrics: visible expiring-soon list and monthly recurring revenue
+- [x] Dead incoming webhook events: admin-console "Failed incoming messages" screen with Send again (not tenant data, so not for business owners; Admin and Super admin only)
+- [x] Platform overview: monthly recurring revenue (paying businesses only, price minus discount per month), at-risk amount, running-out-soon and overdue lists with owner contact; Support staff don't see it
 
 ## Phase 5: tests and docs (not started)
 - [ ] Tests for dashboard, merge, invoices and the sweepers

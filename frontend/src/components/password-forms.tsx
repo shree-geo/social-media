@@ -21,7 +21,7 @@ const PATHS: Record<Realm, { login: string; changePassword: string; home: string
   platform: {
     login: "/api/v1/platform/auth/login",
     changePassword: "/api/v1/platform/auth/change-password",
-    home: "/admin/tenants",
+    home: "/admin/overview",
     changePage: "/admin/change-password",
     loginPage: "/admin/login",
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building2, LogOut, Package, PlusCircle, Settings, type LucideIcon } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut, MailWarning, Package, PlusCircle, Settings, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
@@ -11,16 +11,18 @@ import { cx } from "@/components/ui";
 import { brand } from "@/config/brand";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 
-const NAV: { href: string; label: string; icon: LucideIcon; exact: boolean }[] = [
+const NAV: { href: string; label: string; icon: LucideIcon; exact: boolean; hideFor?: string }[] = [
+  { href: "/admin/overview", label: "Overview", icon: LayoutDashboard, exact: true, hideFor: "PLATFORM_SUPPORT" },
   { href: "/admin/tenants", label: "Businesses", icon: Building2, exact: true },
   { href: "/admin/tenants/new", label: "Add a business", icon: PlusCircle, exact: true },
   { href: "/admin/plans", label: "Packages", icon: Package, exact: false },
+  { href: "/admin/deliveries", label: "Failed incoming", icon: MailWarning, exact: true, hideFor: "PLATFORM_SUPPORT" },
   { href: "/admin/settings", label: "Settings", icon: Settings, exact: true },
 ];
 
-function AdminNav() {
+function AdminNav({ role }: { role?: string }) {
   const pathname = usePathname();
-  return NAV.map((item) => <AdminNavLink key={item.href} item={item} active={item.exact ? pathname === item.href : pathname.startsWith(item.href)} />);
+  return NAV.filter((item) => item.hideFor !== role).map((item) => <AdminNavLink key={item.href} item={item} active={item.exact ? pathname === item.href : pathname.startsWith(item.href)} />);
 }
 
 function AdminNavLink({ item, active }: { item: (typeof NAV)[number]; active: boolean }) {
@@ -80,7 +82,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
         <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-2 pb-2 lg:mt-4 lg:flex-col lg:pb-0">
           <Suspense fallback={NAV.map((item) => <AdminNavLink key={item.href} item={item} active={false} />)}>
-            <AdminNav />
+            <AdminNav role={me.data?.role} />
           </Suspense>
         </nav>
         <div className="mt-auto hidden border-t border-nav-line px-5 py-4 lg:block">

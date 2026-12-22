@@ -91,3 +91,15 @@ def test_nepali_fiscal_year_key(today: date, key: str) -> None:
 def test_period_key_by_tenant_setting() -> None:
     assert period_key("ad_year", date(2026, 10, 28)) == "2026"
     assert period_key("np_fiscal_year", date(2026, 10, 28)) == "2083-84"
+
+
+def test_monthly_recurring_revenue_spreads_price_minus_discount_over_the_billing_period() -> None:
+    from decimal import Decimal
+
+    from app.api.v1.platform.overview import per_month
+
+    assert per_month(Decimal(1000), Decimal(0), "monthly") == Decimal(1000)
+    assert per_month(Decimal(3000), Decimal(0), "quarterly") == Decimal(1000)
+    assert per_month(Decimal(6000), Decimal(0), "half_yearly") == Decimal(1000)
+    assert per_month(Decimal(24000), Decimal(2400), "yearly") == Decimal(1800)
+    assert per_month(Decimal(1000), Decimal(5000), "monthly") == Decimal(0)  # a discount can't make it negative
