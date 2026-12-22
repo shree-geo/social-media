@@ -35,7 +35,7 @@ Each SME is a **tenant** with a paid **subscription** (package, price, status, e
 | In MVP | Not in MVP |
 |---|---|
 | WhatsApp Cloud API, Facebook Messenger, Instagram | TikTok (adapter interface ready) |
-| Unified inbox, real-time updates, replies in 24h window | WhatsApp template messages, automated follow-ups |
+| Unified inbox, real-time updates, replies in 24h window, WhatsApp template messages after the window | Automated follow-ups (staff get a reminder when a follow-up is due; nothing is sent automatically) |
 | Customers, identities, duplicate suggestions, merge/unmerge | AI (intent, product matching, suggested replies) |
 | Products, variants, prices, stock quantity | Quotations, leads pipeline |
 | Orders, invoices + PDF | Payment gateways, courier APIs, COD reconciliation |
@@ -424,7 +424,7 @@ Adding TikTok later = new adapter + registry entry + setup screen. Nothing in cu
 
 - **Connection:** Meta **Embedded Signup** (requires our Meta app to be a Tech Provider with business verification and app review). Flow returns an auth code → backend exchanges it for a business integration token → stores WABA id, phone number id, display number → subscribes our app to the WABA's webhooks → registers the number if needed.
 - **Coexistence:** support numbers that also stay on the WhatsApp Business app (Meta coexistence onboarding); echoes of messages sent from the phone app are stored as outbound messages with `sender_type = external_app`.
-- **Customer service window:** free-form replies are allowed only within 24h of the customer's last inbound message (`conversations.last_inbound_at`). Outside the window the MVP UI disables the composer and shows "window closed — template messages coming soon". Template messages are post-MVP.
+- **Customer service window:** free-form replies are allowed only within 24h of the customer's last inbound message (`conversations.last_inbound_at`). Outside the window the composer switches to approved WhatsApp templates (written and approved in Meta's WhatsApp Manager, copied into the app by a sync, filled in by the agent and sent like any message). Templates that need a media header or a value-taking button are listed but not sendable. Messenger and Instagram have no templates; there a person can still reply for up to 7 days with the human-agent tag, once Meta approves it.
 - Identity: `wa_id` (phone-derived today). The model does not assume a phone number is always present, because Meta is introducing usernames and business-scoped user ids.
 
 ### Messenger
@@ -861,4 +861,4 @@ Target: 1,000+ tenants, 100k+ customers, millions of messages.
 - Pricing of packages and default limits (`plan_features` seed data).
 - Email provider choice (any SMTP/API provider; abstraction in place).
 - Domain names and hosting for the first production environment.
-- Decision on WhatsApp template messages (needed for follow-ups outside the 24h window) — first post-MVP item.
+- ~~Decision on WhatsApp template messages~~ — built (sync, picker, send). Still open: automatic follow-ups that send templates without a person.
