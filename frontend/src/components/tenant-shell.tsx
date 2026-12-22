@@ -24,6 +24,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { SuspendedNotice } from "@/components/suspended-notice";
 import { cx } from "@/components/ui";
 import { brand } from "@/config/brand";
 import { ApiError, api, type Me } from "@/lib/api";
@@ -272,6 +273,10 @@ export function TenantShell({ children }: { children: ReactNode }) {
   async function logout() {
     await api("tenant", "POST", "/api/v1/auth/logout").catch(() => undefined);
     router.replace("/login");
+  }
+
+  if (me.data && me.data.subscription.access === "blocked" && !me.data.must_change_password) {
+    return <SuspendedNotice me={me.data} onLogout={logout} />;
   }
 
   return (
