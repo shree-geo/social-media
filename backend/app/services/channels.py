@@ -1158,6 +1158,50 @@ async def _instagram_health(account: ChannelAccount, token: str) -> str | None:
 _HEALTH_CHECKS = {"messenger": _messenger_health, "whatsapp": _whatsapp_health, "instagram": _instagram_health}
 
 
+class CheckedTooRecently(AppError):
+    status, code, title = (
+        429,
+        "check_too_soon",
+        "This channel was checked a few seconds ago. Wait a moment, then try again.",
+    )
+
+
+class HealthCheckUnavailable(AppError):
+    status, code, title = 503, "health_check_unavailable", "Meta isn't answering right now. Try again in a minute."
+
+
+async def _check_account(session: AsyncSession, account: ChannelAccount) -> bool:
+    """Re-check one channel and store the result. False when Meta had a hiccup (nothing was changed)."""
+    token = await access_token(session, account)
+    try:
+        reason = (
+            "We no longer have access to this channel. Reconnect it."
+            if token is None
+            else await _HEALTH_CHECKS[account.provider](account, token)
+        )
+    except graph.GraphError as exc:
+        if exc.transient:
+            return False  # don't alarm the business over a Meta hiccup
+        reason = "Our access to this channel has ended. Reconnect it."
+    before = account.health_status
+    account.health_status = "action_needed" if reason else "healthy"
+    account.health_reason = reason
+    account.last_health_check_at = datetime.now(UTC)
+    if before != account.health_status:
+        await audit.record(
+            session,
+            action="CHANNEL_HEALTH_CHANGED",
+            actor_type="system",
+            actor_id=None,
+            tenant_id=account.tenant_id,
+            resource_type="channel_account",
+            resource_id=account.id,
+            before={"health": before},
+            after={"health": account.health_status, "reason": reason},
+        )
+    return True
+
+
 async def check_health() -> dict[str, int]:
     """Daily system job: tokens still valid, webhooks still subscribed, WhatsApp quality and name status."""
     counts = {"healthy": 0, "action_needed": 0}
@@ -1178,35 +1222,32 @@ async def check_health() -> dict[str, int]:
             .all()
         )
         for account in accounts:
-            token = await access_token(session, account)
-            try:
-                reason = (
-                    "We no longer have access to this channel. Reconnect it."
-                    if token is None
-                    else await _HEALTH_CHECKS[account.provider](account, token)
-                )
-            except graph.GraphError as exc:
-                if exc.transient:
-                    continue  # try again tomorrow; don't alarm the business over a Meta hiccup
-                reason = "Our access to this channel has ended. Reconnect it."
-            before = account.health_status
-            account.health_status = "action_needed" if reason else "healthy"
-            account.health_reason = reason
-            account.last_health_check_at = datetime.now(UTC)
-            counts[account.health_status] += 1
-            if before != account.health_status:
-                await audit.record(
-                    session,
-                    action="CHANNEL_HEALTH_CHANGED",
-                    actor_type="system",
-                    actor_id=None,
-                    tenant_id=account.tenant_id,
-                    resource_type="channel_account",
-                    resource_id=account.id,
-                    before={"health": before},
-                    after={"health": account.health_status, "reason": reason},
-                )
+            if await _check_account(session, account):
+                counts[account.health_status] += 1
     return counts
+
+
+RECHECK_COOLDOWN = timedelta(seconds=20)
+
+
+async def check_now(session: AsyncSession, account: ChannelAccount) -> None:
+    """The owner asked to re-check a channel (for example after fixing something in Meta).
+
+    Checked again at most every 20 seconds per channel, so the button can't be used to hammer Meta. Inside that
+    window the answer is a clear "try again in a moment", not the previous result: someone who just fixed
+    something in Meta would otherwise see no change and not know why.
+    """
+    if account.status != "connected" or account.provider not in _HEALTH_CHECKS:
+        raise ChannelSetupError("This channel isn't connected. Use Reconnect.")
+    if account.health_status == "pending":
+        raise ChannelSetupError("This channel is still being activated. Try again in a few minutes.")
+    last = account.last_health_check_at
+    if last is not None and datetime.now(UTC) - last < RECHECK_COOLDOWN:
+        raise CheckedTooRecently()
+    if not get_settings().meta_configured:
+        raise ChannelsNotConfigured()
+    if not await _check_account(session, account):
+        raise HealthCheckUnavailable()
 
 
 async def mark_deauthorized(external_user_id: str) -> int:

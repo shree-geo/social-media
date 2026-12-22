@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     meta_app_id: str = ""
     meta_app_secret: str = ""
     meta_graph_api_version: str = ""
+    # Only for local testing against a stand-in for Meta's API; real deployments keep the default.
+    meta_graph_base_url: str = "https://graph.facebook.com"
     meta_webhook_verify_token: str = ""
     meta_login_config_id_messenger: str = ""
     meta_login_config_id_whatsapp: str = ""

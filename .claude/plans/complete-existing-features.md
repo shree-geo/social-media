@@ -1,0 +1,69 @@
+# Plan: finish the incomplete existing features
+
+**Branch:** `feature/complete-existing-features` (from `develop`)
+**Scope:** only half-built features and known defects. New features (couriers, AI, broadcasts) are out.
+**Source:** sections 2.2 and 3 of `docs/PRODUCT_OVERVIEW_AND_MARKET.md`. Every item is checked in the code before work starts.
+
+**Status key:** `[x]` done and tested, `[ ]` not done. Updated 2026-12-22.
+
+| Phase | Topic | Status |
+| --- | --- | --- |
+| 0 | Re-check and baseline | Done, committed |
+| 1 | Correctness defects | Done, committed |
+| 2 | Staff and access | Done, committed |
+| 3 | Onboarding and channels | Done, **not yet committed** |
+| 4 | Visibility for the team | Not started |
+| 5 | Tests and docs | Not started |
+
+## Phase 0: re-check and baseline (done)
+- [x] Re-check each item in the code (the document was written from reading, not running)
+- [x] Run existing tests for a baseline: 149 unit + 98 integration passed
+- [x] Write a failing test first for each suspected defect
+
+## Phase 1: correctness defects (done: `59aa46c`, `d57372f`, `37d9d18`)
+- [x] Order with an invoice can no longer change items or shipping (409 `order_invoiced`); before, items crashed and shipping drifted
+- [x] Nepali fiscal-year numbering uses real 1 Shrawan dates (BS 2070–2090) instead of a fixed 16 July
+- Dropped after checking: stock check at order creation (confirm already refuses short stock), the `e()` helper (only used on text)
+
+## Phase 2: staff and access (done: `49dfeff`, `e71ff9c`)
+- [x] Ended sessions stop working at once (session checked on every request, not after 15 minutes)
+- [x] Staff screen in the owner portal: add, edit, change role, disable/enable, reset login
+- [x] Server rules: no self-change, only an Owner touches an Owner, enabling needs a free plan seat, last Owner protected, shared logins can't be reset
+- [x] Suspended or cancelled owner sees a "your account is paused, contact us" page
+- [x] Order form hidden from people without `order.write`; clearer "access turned off" login message
+
+## Phase 3: onboarding and channels (done, uncommitted)
+- [x] "Check now" on each channel card (re-checks with Meta; once per 20 s per channel)
+- [x] Setup step "test message" has a "Check my connection" button (a real send needs a customer in the 24 h window)
+- [x] Admin console: "Reset login" for a business owner, with the copy-paste message
+- [x] "Add your staff" setup step links to Staff and ticks itself
+- [x] Dev fix: backend reloads only on `app/` changes and no longer hangs on open browser tabs
+- [ ] Human-agent tag: waits for Meta approval, no code change planned
+- Reconnect link already existed
+
+## Phase 4: visibility for the team (not started)
+- [ ] Audit log screen, so the existing `audit.read` permission has something behind it
+- [ ] Screen for dead and "delivery unknown" webhook items, with a retry button
+- [ ] Platform metrics: visible expiring-soon list and monthly recurring revenue
+
+## Phase 5: tests and docs (not started)
+- [ ] Tests for dashboard, merge, invoices and the sweepers
+- [ ] Fill the empty `tests/security/` folder with isolation and permission checks
+- [ ] Fix the `docs/ARCHITECTURE.md` line that says Instagram is "later"
+
+## Known gaps and open items
+- Support phone and email are not set in the admin console, so the contact page says "details will be published soon"
+- Setup step "Check your business details" says "Available soon" (no business-details screen exists)
+- mypy reports 8 errors in test files not touched by this work (same on committed code)
+- Not browser-tested: admin console "Reset login" (no admin password); live Meta success path (Meta not configured locally)
+- Test data left in the dev database: Youngminds business with logins Test Sales, QA Sales, QA Admin
+
+## Decisions needed
+- Email sending and password reset are "not built", not "incomplete": include here, or make them the first new feature?
+- Who owns the Meta approvals that gate live WhatsApp and Instagram checks?
+- Is a staging environment available for live-channel checks?
+
+## How to test
+- Backend: run inside the backend container (host `backend/.venv` is root-owned and empty). Integration tests need `infra/` copied to `/infra` in the container
+- Frontend: `npx tsc --noEmit` and `npm run lint` in the frontend container
+- App runs on http://localhost:8095 (`make up`)
