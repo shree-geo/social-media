@@ -34,7 +34,7 @@ Each SME is a **tenant** with a paid **subscription** (package, price, status, e
 
 | In MVP | Not in MVP |
 |---|---|
-| WhatsApp Cloud API, Facebook Messenger | TikTok, Instagram (adapter interface ready) |
+| WhatsApp Cloud API, Facebook Messenger, Instagram | TikTok (adapter interface ready) |
 | Unified inbox, real-time updates, replies in 24h window | WhatsApp template messages, automated follow-ups |
 | Customers, identities, duplicate suggestions, merge/unmerge | AI (intent, product matching, suggested replies) |
 | Products, variants, prices, stock quantity | Quotations, leads pipeline |
@@ -418,7 +418,7 @@ AccountEvent     (e.g. phone number quality change, token revoked, page unsubscr
 Unsupported      (kept for audit, not processed)
 ```
 
-Adding Instagram/TikTok later = new adapter + registry entry + setup screen. Nothing in customers, orders, invoices or payments changes.
+Adding TikTok later = new adapter + registry entry + setup screen. Nothing in customers, orders, invoices or payments changes.
 
 ### WhatsApp (Cloud API)
 
@@ -861,4 +861,4 @@ Target: 1,000+ tenants, 100k+ customers, millions of messages.
 - Pricing of packages and default limits (`plan_features` seed data).
 - Email provider choice (any SMTP/API provider; abstraction in place).
 - Domain names and hosting for the first production environment.
-- Decision on WhatsApp template messages (needed for follow-ups outside the 24h window) — first post-MVP item after Instagram.
+- Decision on WhatsApp template messages (needed for follow-ups outside the 24h window) — first post-MVP item.

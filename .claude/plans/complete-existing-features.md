@@ -47,10 +47,10 @@
 - [x] Dead incoming webhook events: admin-console "Failed incoming messages" screen with Send again (not tenant data, so not for business owners; Admin and Super admin only)
 - [x] Platform overview: monthly recurring revenue (paying businesses only, price minus discount per month), at-risk amount, running-out-soon and overdue lists with owner contact; Support staff don't see it
 
-## Phase 5: tests and docs (not started)
-- [ ] Tests for dashboard, merge, invoices and the sweepers
-- [ ] Fill the empty `tests/security/` folder with isolation and permission checks
-- [ ] Fix the `docs/ARCHITECTURE.md` line that says Instagram is "later"
+## Phase 5: tests and docs (done)
+- [x] Tests for the gaps: webhook retry and give-up, the daily subscription job, merge rules and permissions, invoice page (Nepali text, escaping). Dashboard, invoice PDF, merge undo and the stuck-send sweeper were already covered
+- [x] `tests/security/`: every API route needs a login, staff and admin logins stay separate, viewer is read-only, Support can't see money, CSRF enforced
+- [x] `docs/ARCHITECTURE.md` now says Instagram is built (only TikTok is later)
 
 ## Known gaps and open items
 - Support phone and email are not set in the admin console, so the contact page says "details will be published soon"
