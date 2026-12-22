@@ -73,6 +73,15 @@ def test_period_end(start: date, cycle: str, end: date) -> None:
         (date(2026, 10, 28), "2083-84"),  # after 1 Shrawan 2083
         (date(2026, 7, 1), "2082-83"),  # before the new fiscal year
         (date(2026, 1, 15), "2082-83"),
+        # The boundary is 16 or 17 July depending on the year; these are the real 1 Shrawan dates.
+        (date(2025, 7, 16), "2081-82"),
+        (date(2025, 7, 17), "2082-83"),
+        (date(2026, 7, 16), "2082-83"),  # a fixed 16 July boundary would say 2083-84 here
+        (date(2026, 7, 17), "2083-84"),
+        (date(2024, 7, 15), "2080-81"),
+        (date(2024, 7, 16), "2081-82"),
+        (date(2034, 12, 1), "2091-92"),  # beyond the table: approximate fallback
+        (date(2012, 12, 1), "2069-70"),  # before the table: approximate fallback
     ],
 )
 def test_nepali_fiscal_year_key(today: date, key: str) -> None:
