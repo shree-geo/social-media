@@ -31,6 +31,7 @@ from app.models.customers import (
     CustomerTag,
     CustomerTagLink,
 )
+from app.models.followups import FollowupSuggestion
 from app.models.fulfilment import Delivery, DeliveryStatusHistory, Payment
 from app.models.identity import (
     AuthToken,
@@ -83,6 +84,7 @@ __all__ = [
     "DeliveryStatusHistory",
     "DocumentSequence",
     "EmailOutbox",
+    "FollowupSuggestion",
     "IdempotencyKey",
     "Inventory",
     "InventoryTransaction",

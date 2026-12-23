@@ -2,7 +2,7 @@ import uuid
 
 from app.core.database import platform_sessionmaker
 from app.core.logging import get_logger
-from app.services import channels, ingestion, invoices, leads, messaging, onboarding, realtime, reminders
+from app.services import channels, followups, ingestion, invoices, leads, messaging, onboarding, realtime, reminders
 from app.services.mail import outbox
 from app.workers.celery_app import celery_app, run_async
 from app.workers.queue import enqueue
@@ -140,3 +140,17 @@ def lead_followups_due() -> int:
     if count:
         log.info("lead_followups_due", count=count)
     return count
+
+
+async def _followup_suggestions() -> tuple[int, int]:
+    async with platform_sessionmaker()() as session, session.begin():
+        return await followups.run(session)
+
+
+@celery_app.task(name="followups.suggest")
+def followup_suggestions() -> int:
+    """Every 15 minutes (beat): draft follow-ups for stalled leads, unpaid orders and late deliveries."""
+    created, expired = run_async(_followup_suggestions())
+    if created or expired:
+        log.info("followup_suggestions", created=created, expired=expired)
+    return created

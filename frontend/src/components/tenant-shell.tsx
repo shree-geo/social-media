@@ -16,6 +16,7 @@ import {
   Truck,
   ClipboardList,
   MailWarning,
+  Send,
   UserCog,
   Users,
   Wallet,
@@ -56,6 +57,7 @@ export const NAV: Omit<NavItem, "badge" | "badgeTone">[] = [
   { href: "/dashboard", label: "Home", icon: Home, permission: null, phone: true, group: null },
   { href: "/inbox", label: "Inbox", icon: MessagesSquare, permission: "conversation.read", phone: true, group: "sell" },
   { href: "/not-sent", label: "Not sent", icon: MailWarning, permission: "conversation.read", phone: false, group: "sell" },
+  { href: "/followups", label: "Follow-ups", icon: Send, permission: "lead.read", phone: false, group: "sell" },
   { href: "/leads", label: "Leads", icon: Target, permission: "lead.read", phone: true, group: "sell" },
   { href: "/orders", label: "Orders", icon: ShoppingBag, permission: "order.read", phone: true, group: "sell" },
   { href: "/customers", label: "Customers", icon: Users, permission: "customer.read", phone: true, group: "sell" },
@@ -102,6 +104,17 @@ function useFollowupCount(enabled: boolean): number {
     refetchInterval: 60_000,
   });
   return (count.data?.overdue ?? 0) + (count.data?.today ?? 0);
+}
+
+/** Drafted follow-ups waiting for a person (shown on the Follow-ups item). */
+function useFollowupSuggestionCount(enabled: boolean): number {
+  const count = useQuery({
+    queryKey: ["followups-count"],
+    queryFn: () => api<{ pending: number }>("tenant", "GET", "/api/v1/followups/count"),
+    enabled,
+    refetchInterval: 120_000,
+  });
+  return count.data?.pending ?? 0;
 }
 
 /** Deliveries due today or not yet scheduled (a rider sees only their own). */
@@ -254,6 +267,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
   const rider = me.data?.roles.includes("DELIVERY") ?? false;
   const canReadDeliveries = (me.data?.permissions.includes("delivery.read") ?? false) && !me.data?.must_change_password;
   const deliveriesDue = useDeliveryCount(canReadDeliveries, rider);
+  const suggestions = useFollowupSuggestionCount(canReadLeads);
   const [notices, dismiss] = useLeadEvents(canReadLeads, me.data?.user_id);
   const loadFailed = me.isError && !(me.error instanceof ApiError && me.error.status === 401);
 
@@ -267,7 +281,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
   const allowed = new Set(me.data?.permissions ?? []);
   const nav: NavItem[] = NAV.filter((item) => item.permission === null || allowed.has(item.permission)).map((item) => ({
     ...item,
-    badge: item.href === "/inbox" ? waiting : item.href === "/leads" ? followups : item.href === "/deliveries" ? deliveriesDue : undefined,
+    badge: item.href === "/inbox" ? waiting : item.href === "/leads" ? followups : item.href === "/followups" ? suggestions : item.href === "/deliveries" ? deliveriesDue : undefined,
     badgeTone: item.href === "/inbox" ? "attention" : "quiet",
   }));
 

@@ -131,6 +131,10 @@ class TenantSettings(Timestamps, Base):
     invoice_footer: Mapped[str | None]
     # Orders from a WhatsApp or Messenger chat must start as a lead and be converted (no direct "Create order").
     orders_need_lead: Mapped[bool] = mapped_column(server_default=text("true"))
+    # Follow-up suggestions: after this many days (NULL = rule off).
+    followup_lead_days: Mapped[int | None] = mapped_column(server_default=text("2"))
+    followup_payment_days: Mapped[int | None] = mapped_column(server_default=text("3"))
+    followup_delivery_days: Mapped[int | None] = mapped_column(server_default=text("1"))
     extra: Mapped[dict[str, Any]] = mapped_column(server_default=text("'{}'::jsonb"))
 
 

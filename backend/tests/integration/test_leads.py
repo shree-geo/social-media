@@ -387,7 +387,7 @@ async def test_chat_orders_need_a_lead_and_marking_a_chat_opens_one(
     assert (await sales.get("/api/v1/settings")).status_code == 403
     assert (await sales.patch("/api/v1/settings", json={"orders_need_lead": False})).status_code == 403
     off = await owner.patch("/api/v1/settings", json={"orders_need_lead": False})
-    assert off.json() == {"orders_need_lead": False}
+    assert off.json()["orders_need_lead"] is False
     assert (await sales.get("/api/v1/auth/me")).json()["orders_need_lead"] is False
     direct = await owner.post("/api/v1/orders", json={"conversation_id": convo["id"], "items": line}, headers=key())
     assert direct.status_code == 201, direct.text
