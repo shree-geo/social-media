@@ -4,12 +4,27 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
 
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Checkbox, EmptyState, PageHeader, Panel, Spinner } from "@/components/ui";
+import { Alert, Checkbox, EmptyState, PageHeader, Panel, SelectField, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 
 import { BusinessDetailsForm } from "./business-details-form";
 
-type BusinessSettings = { orders_need_lead: boolean };
+type BusinessSettings = {
+  orders_need_lead: boolean;
+  followup_lead_days: number | null;
+  followup_payment_days: number | null;
+  followup_delivery_days: number | null;
+};
+
+type RuleKey = "followup_lead_days" | "followup_payment_days" | "followup_delivery_days";
+
+const DAY_CHOICES = [1, 2, 3, 5, 7, 10, 14, 30];
+
+const RULES: { key: RuleKey; label: string; hint: string; fallback: number }[] = [
+  { key: "followup_lead_days", label: "A lead goes quiet", hint: "No reply from the customer for this many days.", fallback: 2 },
+  { key: "followup_payment_days", label: "A payment is late", hint: "Money still due this many days after the due date.", fallback: 3 },
+  { key: "followup_delivery_days", label: "A delivery is late", hint: "Not delivered this many days after the planned date.", fallback: 1 },
+];
 
 /** Business rules an owner or admin can change. */
 export function SettingsView() {
@@ -55,6 +70,41 @@ export function SettingsView() {
           {save.isError && (
             <Alert tone="error">{save.error instanceof ApiError ? save.error.message : "Couldn't save. Try again."}</Alert>
           )}
+        </Panel>
+      )}
+      {settings.data && (
+        <Panel
+          title="Follow-up drafts"
+          description="When one of these happens, a drafted message appears under Follow-ups. Your team reads it, edits it if needed and presses Send. Nothing is sent automatically, and never between 9pm and 8am."
+        >
+          {RULES.map((rule) => {
+            const days = settings.data[rule.key];
+            return (
+              <div key={rule.key} className="space-y-3">
+                <Checkbox
+                  label={rule.label}
+                  hint={rule.hint}
+                  checked={days !== null}
+                  disabled={save.isPending}
+                  onChange={(e) => save.mutate({ [rule.key]: e.target.checked ? rule.fallback : null })}
+                />
+                {days !== null && (
+                  <SelectField
+                    label="After how many days"
+                    value={days}
+                    disabled={save.isPending}
+                    onChange={(e) => save.mutate({ [rule.key]: Number(e.target.value) })}
+                  >
+                    {(DAY_CHOICES.includes(days) ? DAY_CHOICES : [...DAY_CHOICES, days].sort((a, b) => a - b)).map((d) => (
+                      <option key={d} value={d}>
+                        {d} {d === 1 ? "day" : "days"}
+                      </option>
+                    ))}
+                  </SelectField>
+                )}
+              </div>
+            );
+          })}
         </Panel>
       )}
       </div>
