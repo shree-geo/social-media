@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, FileText, MessageCircle, Plus, ReceiptText, Truck, Undo2, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, FileText, MessageCircle, Plus, ReceiptText, Truck, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
-import { ContactLine, DeliveryActions, Modal, NewDeliveryForm, RecordPaymentForm, VoidPaymentForm } from "@/components/fulfilment";
+import { Modal } from "@/components/modal";
+import { ContactLine, DeliveryActions, NewDeliveryForm, RecordPaymentForm, VoidPaymentForm } from "@/components/fulfilment";
 import { useMe } from "@/components/tenant-shell";
 import { Alert, Button, Panel, Pill, Spinner, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
@@ -44,20 +45,11 @@ function ReasonDialog({ title, confirmLabel, onSubmit, onClose, busy }: {
     if (reason.trim().length >= 3) onSubmit(reason.trim());
   }
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="reason-title">
-      <form onSubmit={submit} className="w-full max-w-md rounded-panel bg-surface p-5 shadow-xl">
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <h2 id="reason-title" className="text-lg font-semibold text-ink">
-            {title}
-          </h2>
-          <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label="Close">
-            <X className="size-4" aria-hidden />
-          </button>
-        </div>
+    <Modal title={title} onClose={onClose}>
+      <form onSubmit={submit}>
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-ink">Reason</span>
           <textarea
-            autoFocus
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             className="min-h-24 w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
@@ -73,7 +65,7 @@ function ReasonDialog({ title, confirmLabel, onSubmit, onClose, busy }: {
           </Button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }
 

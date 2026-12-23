@@ -10,7 +10,7 @@ import { CalendarClock, Minus, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Modal } from "@/components/fulfilment";
+import { Modal } from "@/components/modal";
 import { CustomerPicker, INPUT, INPUT_BASE, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
 import { Alert, Avatar, Button, cx } from "@/components/ui";
@@ -109,7 +109,7 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
   const update = (key: string, patch: Partial<Item>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
 
   return (
-    <Modal title="New lead" onClose={onClose} wide>
+    <Modal title="New lead" onClose={onClose} size="md">
       <form onSubmit={submit} noValidate className="grid gap-5">
         {error && <Alert tone="error">{error}</Alert>}
 

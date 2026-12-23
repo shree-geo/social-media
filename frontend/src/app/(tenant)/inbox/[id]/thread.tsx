@@ -22,7 +22,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 
-import { Modal } from "@/components/fulfilment";
+import { Modal } from "@/components/modal";
 import { StageSelect, useLeadRefresh } from "@/components/lead-actions";
 import { LeadSheet } from "@/components/lead-sheet";
 import { ProductPicker } from "@/components/pickers";

@@ -77,6 +77,9 @@
   /* Focus ring */
   --sc-focus: #0b6e6e;
 
+  /* Backdrop behind dialogs (the same in light and dark) */
+  --sc-scrim: rgb(0 0 0 / 0.5);
+
   /* Logo mark (see src/components/brand-mark.tsx) */
   --sc-logo-tile: var(--sc-primary);
   --sc-logo-glyph: var(--sc-on-primary);
@@ -219,6 +222,7 @@
   --color-messenger: var(--sc-messenger);
   --color-instagram: var(--sc-instagram);
   --color-focus: var(--sc-focus);
+  --color-scrim: var(--sc-scrim);
   --color-nav: var(--sc-nav-bg);
   --color-nav-ink: var(--sc-nav-ink);
   --color-nav-ink-muted: var(--sc-nav-ink-muted);

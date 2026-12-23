@@ -5,7 +5,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { Modal } from "@/components/fulfilment";
+import { Modal } from "@/components/modal";
 import { INPUT } from "@/components/pickers";
 import { Alert, Button, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";

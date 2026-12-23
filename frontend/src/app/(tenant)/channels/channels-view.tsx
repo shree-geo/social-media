@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Clock, Plug, RefreshCw, Unplug } from "luc
 import Link from "next/link";
 import { useState } from "react";
 
+import { Modal } from "@/components/modal";
 import { Alert, Avatar, Button, ChannelTag, EmptyState, PageHeader, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
@@ -31,40 +32,35 @@ function DisconnectDialog({ channel, onClose }: { channel: ChannelCard; onClose:
     onError: (e) => setError(e instanceof ApiError ? e.message : "Couldn't disconnect. Try again."),
   });
   return (
-    <div className="fixed inset-0 z-30 grid place-items-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-labelledby="disconnect-title">
-      <div className="w-full max-w-md rounded-panel bg-surface p-6 shadow-xl">
-        <h2 id="disconnect-title" className="text-lg font-semibold text-ink">
-          Disconnect {name}?
-        </h2>
-        <p className="mt-2 text-sm text-ink-muted">
-          New messages from this {channel.provider === "whatsapp" ? "number" : channel.provider === "instagram" ? "Instagram account" : "Page"} will stop arriving here. Your existing chats, customers and orders stay. You can
-          connect it again any time.
-        </p>
-        {error && (
-          <div className="mt-4">
-            <Alert tone="error">{error}</Alert>
-          </div>
-        )}
-        <label htmlFor="confirm-name" className="mt-4 mb-1.5 block text-sm font-medium text-ink">
-          Type <strong>{name}</strong> to confirm
-        </label>
-        <input
-          id="confirm-name"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          autoComplete="off"
-          className="w-full rounded-control border border-line-strong bg-surface px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
-        />
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            Keep connected
-          </Button>
-          <Button variant="danger" disabled={typed.trim() !== name} loading={disconnect.isPending} onClick={() => disconnect.mutate()}>
-            Disconnect
-          </Button>
+    <Modal title={`Disconnect ${name}?`} onClose={onClose}>
+      <p className="text-sm text-ink-muted">
+        New messages from this {channel.provider === "whatsapp" ? "number" : channel.provider === "instagram" ? "Instagram account" : "Page"} will stop arriving here. Your existing chats, customers and orders stay. You can
+        connect it again any time.
+      </p>
+      {error && (
+        <div className="mt-4">
+          <Alert tone="error">{error}</Alert>
         </div>
+      )}
+      <label htmlFor="confirm-name" className="mt-4 mb-1.5 block text-sm font-medium text-ink">
+        Type <strong>{name}</strong> to confirm
+      </label>
+      <input
+        id="confirm-name"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        autoComplete="off"
+        className="w-full rounded-control border border-line-strong bg-surface px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+      />
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="ghost" onClick={onClose}>
+          Keep connected
+        </Button>
+        <Button variant="danger" disabled={typed.trim() !== name} loading={disconnect.isPending} onClick={() => disconnect.mutate()}>
+          Disconnect
+        </Button>
       </div>
-    </div>
+    </Modal>
   );
 }
 

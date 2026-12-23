@@ -12,7 +12,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 
 | # | Priority | Issue | Where | Approval | Implementation | Verification |
 |---|---|---|---|---|---|---|
-| 1 | Critical | Four hand-rolled modals; no Escape, focus trap or focus return; inconsistent z-index and overlay | fulfilment.tsx, channels-view, order-detail, products-view | A (Radix) | Todo | Todo |
+| 1 | Critical | Four hand-rolled modals; no Escape, focus trap or focus return; inconsistent z-index and overlay | fulfilment.tsx, channels-view, order-detail, products-view | A (Radix) | Done (components/modal.tsx; all 15 uses converted) | Partly: Modal tested in Chrome on a test page (focus, Tab trap, Escape, outside click, scroll lock, focus return). Each real dialog still to be clicked through with the backend running. |
 | 2 | High | No loading, error, not-found or global-error boundaries | all routes | P | Todo | Todo |
 | 3 | High | Low contrast: ink-subtle text and control borders | theme.css | A | Done (tokens, check:contrast) | Done (script; light and dark checked in browser on login and site pages) |
 | 4 | High | No shared Table component (nine hand-rolled tables) | activity, not-sent, order-detail, business-report, admin lists | P | Todo | Todo |

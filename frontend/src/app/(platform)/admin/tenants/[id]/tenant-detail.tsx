@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
-import { Modal } from "@/components/fulfilment";
+import { Modal } from "@/components/modal";
 import { LoginCard } from "@/components/login-card";
 import { Alert, Button, Field, PageHeader, Panel, SelectField, Spinner, SubscriptionPill, TextArea } from "@/components/ui";
 import { ApiError, api, type LoginDetails } from "@/lib/api";

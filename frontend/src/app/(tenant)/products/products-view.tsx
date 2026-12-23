@@ -1,9 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ExternalLink, ImagePlus, Minus, Package, Plus, Search, Trash2, X } from "lucide-react";
+import { ChevronDown, ExternalLink, ImagePlus, Minus, Package, Plus, Search, Trash2 } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { Modal } from "@/components/modal";
 import { useMe } from "@/components/tenant-shell";
 import { Alert, Button, Checkbox, EmptyState, Field, PageHeader, Pill, SelectField, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
@@ -154,16 +155,8 @@ function AddProduct({ onClose }: { onClose: () => void }) {
   const update = (i: number, patch: Partial<VariantDraft>) => setVariants((vs) => vs.map((v, j) => (j === i ? { ...v, ...patch } : v)));
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="add-product">
-      <form onSubmit={submit} className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-panel bg-surface p-5 shadow-xl sm:rounded-panel sm:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id="add-product" className="text-xl font-semibold text-ink">
-            Add a product
-          </h2>
-          <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label="Close">
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
+    <Modal title="Add a product" size="lg" onClose={onClose}>
+      <form onSubmit={submit}>
         {error && <Alert tone="error">{error}</Alert>}
         <fieldset disabled={created !== null} className="min-w-0">
           <Field label="Product name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Office chair" autoFocus />
@@ -261,7 +254,7 @@ function AddProduct({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }
 
