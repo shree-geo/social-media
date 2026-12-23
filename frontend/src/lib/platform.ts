@@ -119,3 +119,85 @@ export const SUBSCRIPTION_PAYMENT_METHODS: [string, string][] = [
   ["cheque", "Cheque"],
   ["other", "Other"],
 ];
+
+export type MoneyTotal = { currency: string; amount: string };
+
+export type AttentionItem = {
+  tenant_id: string;
+  business_name: string;
+  plan_name: string;
+  status: string;
+  billing_cycle: string;
+  amount_per_period: string;
+  currency: string;
+  expiry_date: string;
+  days_remaining: number;
+  owner_name: string | null;
+  owner_phone: string | null;
+  owner_email: string | null;
+};
+
+export type Overview = {
+  businesses: number;
+  counts: Record<string, number>;
+  mrr: MoneyTotal[];
+  at_risk: MoneyTotal[];
+  expiring_within_days: number;
+  expiring: AttentionItem[];
+  overdue: AttentionItem[];
+};
+
+export type WebhookEventItem = {
+  id: string;
+  provider: string;
+  event_type: string | null;
+  status: string;
+  retry_count: number;
+  error_message: string | null;
+  received_at: string;
+  next_retry_at: string | null;
+  tenant_id: string | null;
+  business_name: string | null;
+};
+
+export type WebhookEventPage = {
+  items: WebhookEventItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  dead_total: number;
+};
+
+export type EmailItem = {
+  id: string;
+  kind: string;
+  to_email: string;
+  status: "queued" | "sending" | "sent" | "failed" | "dead";
+  attempts: number;
+  last_error: string | null;
+  created_at: string;
+  sent_at: string | null;
+  next_attempt_at: string | null;
+  business_name: string | null;
+};
+
+export type EmailPage = {
+  items: EmailItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  problem_total: number;
+  configured: boolean;
+};
+
+export const EMAIL_KIND_LABEL: Record<string, string> = {
+  setup_invite: "Set-password link",
+  password_reset: "Password reset",
+  verify_email: "Confirm email",
+  password_changed: "Password changed notice",
+  mfa_enabled: "Two-step turned on",
+  mfa_disabled: "Two-step turned off",
+  mfa_recovery_used: "Recovery code used",
+  mfa_reset: "Two-step reset",
+  renewal_reminder: "Renewal reminder",
+};

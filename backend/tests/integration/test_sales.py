@@ -13,7 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.core.ids import new_id
 from tests.fakes import FakeAdapter, body, sign
 from tests.integration.conftest import Jobs, connect_channel
-from tests.integration.helpers import ClientFactory, _admin_client, _create_tenant, _owner_session, _super_admin_plan
+from tests.integration.helpers import (
+    ClientFactory,
+    _accept_invite,
+    _admin_client,
+    _create_tenant,
+    _owner_session,
+    _super_admin_plan,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -363,13 +370,7 @@ async def test_plan_limits_and_roles(make_client: ClientFactory, platform_db: As
             )
         ).json()
         client = await make_client()
-        await client.post(
-            "/api/v1/auth/login", json={"email": created["email"], "password": created["temporary_password"]}
-        )
-        await client.post(
-            "/api/v1/auth/change-password",
-            json={"current_password": created["temporary_password"], "new_password": f"{role} long passphrase"},
-        )
+        await _accept_invite(client, created, created["email"], f"{role} long passphrase")
         return client
 
     sales, accountant = await staff("SALES"), await staff("ACCOUNTANT")

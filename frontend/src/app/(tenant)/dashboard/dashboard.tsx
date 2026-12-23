@@ -1,16 +1,17 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { Check, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { useMe } from "@/components/tenant-shell";
-import { Alert, SubscriptionPill, cx } from "@/components/ui";
-import { api, type Me } from "@/lib/api";
-import type { ChannelsResponse } from "@/lib/channels";
+import { Alert, Button, SubscriptionPill, cx } from "@/components/ui";
+import { ApiError, api, type Me } from "@/lib/api";
+import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
 import { adDay, bothDates, bsDate } from "@/lib/dates";
 import type { ConversationPage } from "@/lib/inbox";
+import type { BusinessDetails } from "@/lib/business";
 import type { Dashboard, Period } from "@/lib/reports";
 import { formatMoney } from "@/lib/sales";
 
@@ -58,9 +59,48 @@ const CONNECT_LINKS: Record<string, { href: string; label: string }> = {
   facebook: { href: "/channels/connect/messenger", label: "Connect Facebook Page" },
   whatsapp: { href: "/channels/connect/whatsapp", label: "Connect WhatsApp" },
   products: { href: "/products", label: "Add products" },
+  staff: { href: "/staff", label: "Add staff" },
+  business: { href: "/settings", label: "Fill in business details" },
 };
 
-function SetupSteps({ done }: { done: Set<string> }) {
+/** The "test message" step: re-check the connection now, then message your Page or number to see it arrive. */
+function TestStepAction({ connected }: { connected: ChannelCard[] }) {
+  const check = useCheckChannel();
+  const [results, setResults] = useState<{ name: string; ok: boolean; note: string | null }[] | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  async function run() {
+    setFailed(null);
+    try {
+      const rows = await Promise.all(connected.map((c) => check.mutateAsync(c.id)));
+      setResults(rows.map((r) => ({ name: r.name ?? r.display_phone ?? "Channel", ok: r.health_status === "healthy", note: r.health_reason })));
+    } catch (e) {
+      setFailed(e instanceof ApiError ? e.message : "We couldn't check your channels. Please try again.");
+    }
+  }
+  if (connected.length === 0) return <p className="mt-1 text-xs font-medium text-primary">Connect a channel first.</p>;
+  return (
+    <div className="mt-2 grid gap-2">
+      <div>
+        <Button size="sm" icon={RefreshCw} loading={check.isPending} onClick={run}>
+          Check my connection
+        </Button>
+      </div>
+      {failed && <p role="alert" className="text-sm text-danger">{failed}</p>}
+      {results && (
+        <ul className="grid gap-1 text-sm" role="status">
+          {results.map((r) => (
+            <li key={r.name} className={r.ok ? "text-success" : "text-danger"}>
+              {r.name}: {r.ok ? "connected and ready." : r.note ?? "needs your attention."}
+            </li>
+          ))}
+          {results.every((r) => r.ok) && <li className="text-ink-muted">Now send a message to your Page or number from another phone. It will show up in your Inbox.</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function SetupSteps({ done, connected }: { done: Set<string>; connected: ChannelCard[] }) {
   const next = STEPS.find((s) => !done.has(s.key))?.key;
   const progress = Math.round((done.size / STEPS.length) * 100);
   return (
@@ -105,6 +145,7 @@ function SetupSteps({ done }: { done: Set<string> }) {
                     {CONNECT_LINKS[step.key].label}
                   </Link>
                 )}
+                {!complete && step.key === "test" && connected.length > 0 && <TestStepAction connected={connected} />}
                 {isNext && !complete && !(step.key in CONNECT_LINKS) && step.key !== "test" && (
                   <p className="mt-1 text-xs font-medium text-primary">Available soon</p>
                 )}
@@ -132,7 +173,17 @@ function OwnerSetup() {
     queryFn: () => api<{ items: unknown[] }>("tenant", "GET", "/api/v1/products?limit=1"),
   });
   if ((products.data?.items.length ?? 0) > 0) done.add("products");
-  return <SetupSteps done={done} />;
+  const staff = useQuery({
+    queryKey: ["staff"],
+    queryFn: () => api<unknown[]>("tenant", "GET", "/api/v1/users"),
+  });
+  if ((staff.data?.length ?? 0) > 1) done.add("staff"); // more than just the owner
+  const business = useQuery({
+    queryKey: ["business-details"],
+    queryFn: () => api<BusinessDetails>("tenant", "GET", "/api/v1/settings/business"),
+  });
+  if (business.data?.complete) done.add("business"); // PAN/VAT and address filled in
+  return <SetupSteps done={done} connected={connected} />;
 }
 
 type NeedRow = { key: string; count: number; hot: boolean; title: string; detail: string; href: string; action: string };

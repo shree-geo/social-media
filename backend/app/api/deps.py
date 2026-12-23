@@ -20,7 +20,8 @@ from app.core.exceptions import AppError, Forbidden, Unauthorized
 from app.core.security import ACCESS_TOKEN_TTL, REFRESH_TOKEN_TTL, AccessClaims, InvalidAccessToken, decode_access_token
 from app.models import MembershipRole, Permission, PlatformUser, Role, RolePermission, Tenant, TenantMembership, User
 from app.services.audit import RequestInfo
-from app.services.auth import IssuedSession
+from app.services.auth import IssuedSession, session_is_live
+from app.services.mfa import MfaSetupRequired
 from app.services.subscriptions import Access, SubscriptionState, current_state, tenant_today
 
 CSRF_COOKIE = "sc_csrf"
@@ -165,6 +166,8 @@ async def load_tenant_context(
     user = await session.get(User, claims.subject_id)
     if user is None or not user.is_active or user.deleted_at is not None:
         raise Unauthorized()
+    if not await session_is_live(session, claims.session_id):
+        raise Unauthorized()
     if user.must_change_password and not allow_password_change:
         raise PasswordChangeRequired()
 
@@ -268,10 +271,12 @@ async def _platform_context(request: Request, allow_password_change: bool) -> As
     claims = platform_claims(request)
     async with platform_sessionmaker()() as session, session.begin():
         user = await session.get(PlatformUser, claims.subject_id)
-        if user is None or not user.is_active:
+        if user is None or not user.is_active or not await session_is_live(session, claims.session_id):
             raise Unauthorized()
         if user.must_change_password and not allow_password_change:
             raise PasswordChangeRequired()
+        if not allow_password_change and user.mfa_enabled_at is None and get_settings().platform_mfa_required:
+            raise MfaSetupRequired()
         yield PlatformContext(session, user, claims.session_id, request_info(request))
 
 

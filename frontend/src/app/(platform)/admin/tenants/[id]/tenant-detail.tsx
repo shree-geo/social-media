@@ -1,14 +1,15 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarPlus, Ban, CircleCheck, Pencil, Repeat, Wallet, XCircle } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Ban, CircleCheck, KeyRound, Pencil, Repeat, Wallet, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { Modal } from "@/components/fulfilment";
+import { LoginCard } from "@/components/login-card";
 import { Alert, Button, Field, PageHeader, Panel, SelectField, Spinner, SubscriptionPill, TextArea } from "@/components/ui";
-import { ApiError, api } from "@/lib/api";
+import { ApiError, api, type LoginDetails } from "@/lib/api";
 import {
   CYCLE_LABEL,
   CYCLE_MONTHS,
@@ -98,6 +99,16 @@ export function TenantDetailView() {
     mutationFn: (subscriptionId: string) =>
       api("platform", "POST", `/api/v1/platform/subscriptions/${subscriptionId}/status`, { action: "reactivate" }),
     onSuccess: () => done("Subscription reactivated."),
+  });
+
+  const [ownerLogin, setOwnerLogin] = useState<LoginDetails | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const resetOwner = useMutation({
+    mutationFn: () => api<LoginDetails>("platform", "POST", `/api/v1/platform/tenants/${id}/owner/reset-login`),
+    onSuccess: (login) => {
+      setConfirmReset(false);
+      setOwnerLogin(login);
+    },
   });
 
   if (tenant.isPending) return <Spinner />;
@@ -196,6 +207,9 @@ export function TenantDetailView() {
           </Alert>
         )}
 
+        {ownerLogin && <LoginCard name={t.owner?.full_name ?? "the owner"} login={ownerLogin} onClose={() => setOwnerLogin(null)} />}
+        {resetOwner.isError && <Alert tone="error">{errorText(resetOwner.error)}</Alert>}
+
         <Panel
           title="Business details"
           actions={
@@ -217,6 +231,23 @@ export function TenantDetailView() {
                   {t.owner.full_name}
                   <span className="block text-sm text-ink-muted">{t.owner.email}</span>
                   {t.owner.phone && <span className="block text-sm text-ink-muted">{t.owner.phone}</span>}
+                  <span className="mt-2 flex flex-wrap items-center gap-2">
+                    {confirmReset ? (
+                      <>
+                        <span className="text-sm text-ink-muted">Their old password stops working.</span>
+                        <Button size="sm" variant="danger" loading={resetOwner.isPending} onClick={() => resetOwner.mutate()}>
+                          Yes, reset
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>
+                          Cancel
+                        </Button>
+                      </>
+                    ) : (
+                      <Button size="sm" variant="secondary" icon={KeyRound} onClick={() => setConfirmReset(true)}>
+                        Reset login
+                      </Button>
+                    )}
+                  </span>
                 </>
               ) : (
                 "—"

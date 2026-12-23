@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, UniqueConstraint, text
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import CITEXT, INET
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -27,6 +27,7 @@ class User(UUIDPrimaryKey, Timestamps, Base):
     password_changed_at: Mapped[datetime | None]
     mfa_secret_enc: Mapped[bytes | None]
     mfa_enabled_at: Mapped[datetime | None]
+    mfa_last_step: Mapped[int | None] = mapped_column(BigInteger)
     is_active: Mapped[bool] = mapped_column(server_default=text("true"))
     failed_login_count: Mapped[int] = mapped_column(server_default=text("0"))
     locked_until: Mapped[datetime | None]
@@ -110,7 +111,8 @@ class AuthToken(UUIDPrimaryKey, CreatedAt, Base):
     __tablename__ = "auth_tokens"
     __table_args__ = (
         CheckConstraint(check_in("subject_type", SUBJECT_TYPES), name="subject_type"),
-        CheckConstraint(check_in("purpose", ("verify_email", "password_reset")), name="purpose"),
+        CheckConstraint(check_in("purpose", ("verify_email", "password_reset", "invite")), name="purpose"),
+        Index("ix_auth_tokens_subject", "subject_type", "subject_id", "purpose"),
     )
 
     subject_type: Mapped[str]
@@ -118,6 +120,22 @@ class AuthToken(UUIDPrimaryKey, CreatedAt, Base):
     purpose: Mapped[str]
     token_hash: Mapped[str] = mapped_column(unique=True)
     expires_at: Mapped[datetime]
+    used_at: Mapped[datetime | None]
+    sent_by_email: Mapped[bool] = mapped_column(server_default=text("false"))
+
+
+class MfaRecoveryCode(UUIDPrimaryKey, CreatedAt, Base):
+    """One-time codes for when the phone is lost (hash only)."""
+
+    __tablename__ = "mfa_recovery_codes"
+    __table_args__ = (
+        CheckConstraint(check_in("subject_type", SUBJECT_TYPES), name="subject_type"),
+        Index("ix_mfa_recovery_codes_subject", "subject_type", "subject_id"),
+    )
+
+    subject_type: Mapped[str]
+    subject_id: Mapped[uuid.UUID]
+    code_hash: Mapped[str]
     used_at: Mapped[datetime | None]
 
 

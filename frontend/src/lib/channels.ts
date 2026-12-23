@@ -1,5 +1,9 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { api } from "@/lib/api";
+
 export type ChannelCard = {
   id: string;
   provider: string;
@@ -226,5 +230,14 @@ export function whatsappSignup(configId: string, mode: "new_number" | "coexisten
         },
       },
     );
+  });
+}
+
+/** Re-check one channel now instead of waiting for the daily check. */
+export function useCheckChannel() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<ChannelCard>("tenant", "POST", `/api/v1/channels/${id}/check`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["channels"] }),
   });
 }

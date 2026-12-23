@@ -49,6 +49,7 @@ function UnmatchedLine({ item, onMatch, onSkip }: { item: LeadItem; onMatch: (p:
 }
 
 export function OrderForm() {
+  const me = useMe();
   const params = useSearchParams();
   const leadId = params.get("lead");
   const lead = useQuery({
@@ -56,6 +57,18 @@ export function OrderForm() {
     queryFn: () => api<Lead>("tenant", "GET", `/api/v1/leads/${leadId}`),
     enabled: Boolean(leadId),
   });
+  // Typing the address by hand must not show the form to someone who can't save an order.
+  if (me.data && !me.data.permissions.includes("order.write")) {
+    return (
+      <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+        <PageHeader title="New order" />
+        <Alert tone="info">You don&apos;t have permission to create orders. Ask your business owner if you need it.</Alert>
+        <Link href="/orders" className="text-sm font-medium text-primary hover:underline">
+          Back to orders
+        </Link>
+      </main>
+    );
+  }
   if (leadId && !lead.data) {
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">

@@ -73,6 +73,15 @@ def test_period_end(start: date, cycle: str, end: date) -> None:
         (date(2026, 10, 28), "2083-84"),  # after 1 Shrawan 2083
         (date(2026, 7, 1), "2082-83"),  # before the new fiscal year
         (date(2026, 1, 15), "2082-83"),
+        # The boundary is 16 or 17 July depending on the year; these are the real 1 Shrawan dates.
+        (date(2025, 7, 16), "2081-82"),
+        (date(2025, 7, 17), "2082-83"),
+        (date(2026, 7, 16), "2082-83"),  # a fixed 16 July boundary would say 2083-84 here
+        (date(2026, 7, 17), "2083-84"),
+        (date(2024, 7, 15), "2080-81"),
+        (date(2024, 7, 16), "2081-82"),
+        (date(2034, 12, 1), "2091-92"),  # beyond the table: approximate fallback
+        (date(2012, 12, 1), "2069-70"),  # before the table: approximate fallback
     ],
 )
 def test_nepali_fiscal_year_key(today: date, key: str) -> None:
@@ -82,3 +91,15 @@ def test_nepali_fiscal_year_key(today: date, key: str) -> None:
 def test_period_key_by_tenant_setting() -> None:
     assert period_key("ad_year", date(2026, 10, 28)) == "2026"
     assert period_key("np_fiscal_year", date(2026, 10, 28)) == "2083-84"
+
+
+def test_monthly_recurring_revenue_spreads_price_minus_discount_over_the_billing_period() -> None:
+    from decimal import Decimal
+
+    from app.api.v1.platform.overview import per_month
+
+    assert per_month(Decimal(1000), Decimal(0), "monthly") == Decimal(1000)
+    assert per_month(Decimal(3000), Decimal(0), "quarterly") == Decimal(1000)
+    assert per_month(Decimal(6000), Decimal(0), "half_yearly") == Decimal(1000)
+    assert per_month(Decimal(24000), Decimal(2400), "yearly") == Decimal(1800)
+    assert per_month(Decimal(1000), Decimal(5000), "monthly") == Decimal(0)  # a discount can't make it negative

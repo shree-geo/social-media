@@ -50,6 +50,10 @@ celery_app.conf.update(
             "task": "subscriptions.recompute_statuses",
             "schedule": crontab(hour=0, minute=15),
         },
+        "subscriptions-send-expiry-reminders": {
+            "task": "subscriptions.send_expiry_reminders",
+            "schedule": crontab(hour=9, minute=0),
+        },
     },
 )
 

@@ -1,13 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Clock, Plug, Unplug } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Plug, RefreshCw, Unplug } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { Alert, Avatar, Button, ChannelTag, EmptyState, PageHeader, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
-import type { ChannelCard, ChannelsResponse } from "@/lib/channels";
+import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
 import { formatTime } from "@/lib/inbox";
 
 const HEALTH = {
@@ -69,13 +69,14 @@ function DisconnectDialog({ channel, onClose }: { channel: ChannelCard; onClose:
 }
 
 function ChannelRow({ channel, onDisconnect }: { channel: ChannelCard; onDisconnect: () => void }) {
+  const check = useCheckChannel();
   const health = HEALTH[channel.health_status] ?? HEALTH.healthy;
   const Icon = health.icon;
   const connected = channel.status === "connected";
   return (
     <li className="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4 last:border-b-0">
       <Avatar name={channel.name ?? "?"} channel={channel.provider} size="lg" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-56 flex-1">
         <p className="truncate font-semibold text-ink">{channel.name ?? channel.display_phone}</p>
         <ChannelTag channel={channel.provider} />
         <p className={cx("mt-1 flex items-center gap-1.5 text-sm", health.className)}>
@@ -101,7 +102,7 @@ function ChannelRow({ channel, onDisconnect }: { channel: ChannelCard; onDisconn
           <dd className="font-medium text-ink">{channel.last_webhook_at ? formatTime(channel.last_webhook_at) : "None yet"}</dd>
         </dl>
       )}
-      <div className="flex gap-2">
+      <div className="ml-auto flex flex-wrap gap-2">
         {(channel.health_status === "action_needed" || !connected) && (
           <Link
             href={`/channels/connect/${channel.provider}`}
@@ -110,12 +111,27 @@ function ChannelRow({ channel, onDisconnect }: { channel: ChannelCard; onDisconn
             Reconnect
           </Link>
         )}
+        {connected && channel.health_status !== "pending" && (
+          <Button size="sm" variant="secondary" icon={RefreshCw} loading={check.isPending} onClick={() => check.mutate(channel.id)}>
+            Check now
+          </Button>
+        )}
         {connected && (
           <Button size="sm" variant="ghost" onClick={onDisconnect}>
             Disconnect
           </Button>
         )}
       </div>
+      {check.isError && (
+        <p role="alert" className="basis-full text-sm text-danger">
+          {check.error instanceof ApiError ? check.error.message : "We couldn't check this channel. Please try again."}
+        </p>
+      )}
+      {check.isSuccess && check.data.health_status === "healthy" && (
+        <p role="status" className="basis-full text-sm text-success">
+          Checked just now: this channel is working.
+        </p>
+      )}
     </li>
   );
 }

@@ -69,7 +69,7 @@ def _base_url() -> str:
     version = get_settings().meta_graph_api_version
     if not version:
         raise GraphError("META_GRAPH_API_VERSION is not configured")
-    return f"https://graph.facebook.com/{version}"
+    return f"{get_settings().meta_graph_base_url.rstrip('/')}/{version}"
 
 
 def _client() -> httpx.AsyncClient:

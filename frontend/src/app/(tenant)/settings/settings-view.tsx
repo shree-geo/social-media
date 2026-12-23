@@ -7,6 +7,8 @@ import { useMe } from "@/components/tenant-shell";
 import { Alert, Checkbox, EmptyState, PageHeader, Panel, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 
+import { BusinessDetailsForm } from "./business-details-form";
+
 type BusinessSettings = { orders_need_lead: boolean };
 
 /** Business rules an owner or admin can change. */
@@ -36,7 +38,9 @@ export function SettingsView() {
   }
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
-      <PageHeader title="Settings" description="Rules for how your team works." />
+      <PageHeader title="Settings" description="Your business details and the rules for how your team works." />
+      <div className="space-y-6">
+      <BusinessDetailsForm />
       {!settings.data ? (
         settings.isError ? <Alert tone="error">Couldn&apos;t load settings. Try again.</Alert> : <Spinner />
       ) : (
@@ -53,6 +57,7 @@ export function SettingsView() {
           )}
         </Panel>
       )}
+      </div>
     </main>
   );
 }

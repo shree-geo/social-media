@@ -14,6 +14,9 @@ import {
   Target,
   X,
   Truck,
+  ClipboardList,
+  MailWarning,
+  UserCog,
   Users,
   Wallet,
   type LucideIcon,
@@ -23,6 +26,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { SuspendedNotice } from "@/components/suspended-notice";
 import { cx } from "@/components/ui";
 import { brand } from "@/config/brand";
 import { ApiError, api, type Me } from "@/lib/api";
@@ -51,6 +55,7 @@ const GROUP_LABEL: Record<Exclude<NavGroup, null>, string> = {
 export const NAV: Omit<NavItem, "badge" | "badgeTone">[] = [
   { href: "/dashboard", label: "Home", icon: Home, permission: null, phone: true, group: null },
   { href: "/inbox", label: "Inbox", icon: MessagesSquare, permission: "conversation.read", phone: true, group: "sell" },
+  { href: "/not-sent", label: "Not sent", icon: MailWarning, permission: "conversation.read", phone: false, group: "sell" },
   { href: "/leads", label: "Leads", icon: Target, permission: "lead.read", phone: true, group: "sell" },
   { href: "/orders", label: "Orders", icon: ShoppingBag, permission: "order.read", phone: true, group: "sell" },
   { href: "/customers", label: "Customers", icon: Users, permission: "customer.read", phone: true, group: "sell" },
@@ -58,6 +63,8 @@ export const NAV: Omit<NavItem, "badge" | "badgeTone">[] = [
   { href: "/payments", label: "Payments", icon: Wallet, permission: "payment.read", phone: false, group: "deliver" },
   { href: "/products", label: "Products", icon: Package, permission: "product.read", phone: false, group: "setup" },
   { href: "/channels", label: "Channels", icon: Plug, permission: "channel.manage", phone: false, group: "setup" },
+  { href: "/staff", label: "Staff", icon: UserCog, permission: "user.manage", phone: false, group: "setup" },
+  { href: "/activity", label: "Activity", icon: ClipboardList, permission: "audit.read", phone: false, group: "setup" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "settings.manage", phone: false, group: "setup" },
 ];
 
@@ -230,6 +237,7 @@ const ROLE_NAME: Record<string, string> = {
   ACCOUNTANT: "Accountant",
   DELIVERY: "Delivery",
   SUPPORT: "Support",
+  VIEWER: "Viewer",
 };
 
 export function roleName(roles: string[]): string {
@@ -271,6 +279,10 @@ export function TenantShell({ children }: { children: ReactNode }) {
     router.replace("/login");
   }
 
+  if (me.data && me.data.subscription.access === "blocked" && !me.data.must_change_password) {
+    return <SuspendedNotice me={me.data} onLogout={logout} />;
+  }
+
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden bg-nav text-nav-ink md:flex">
@@ -294,10 +306,10 @@ export function TenantShell({ children }: { children: ReactNode }) {
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-nav-active text-xs font-semibold text-nav-ink" aria-hidden>
             {initials(me.data?.full_name ?? "")}
           </span>
-          <div className="min-w-0 flex-1">
+          <Link href="/account" className="min-w-0 flex-1 rounded-control hover:opacity-90" title="My account">
             <p className="truncate text-sm font-medium text-nav-ink">{me.data?.full_name ?? "\u00a0"}</p>
             <p className="truncate text-xs text-nav-ink-muted">{me.data ? roleName(me.data.roles) : "\u00a0"}</p>
-          </div>
+          </Link>
           <button
             onClick={logout}
             className="grid size-8 shrink-0 place-items-center rounded-control text-nav-ink-muted hover:bg-nav-hover hover:text-nav-ink"
