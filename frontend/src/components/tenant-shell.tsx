@@ -42,7 +42,7 @@ type NavItem = {
   phone: boolean;
   group: NavGroup;
   badge?: number;
-  /** "attention" (marigold) only when a customer is waiting; other counts stay quiet. */
+  /** "attention" (coral) only when a customer is waiting; other counts stay quiet. */
   badgeTone?: "attention" | "quiet";
 };
 
@@ -184,7 +184,7 @@ function SideGroups({ items, isActive }: { items: NavItem[]; isActive: (href: st
   }
   return groups.map(({ group, items: groupItems }) => (
     <div key={group ?? "top"} className="flex flex-col gap-0.5">
-      {group && <p className="px-3 pt-3 pb-1 text-xs font-medium text-nav-ink-muted/80">{GROUP_LABEL[group]}</p>}
+      {group && <p className="px-3 pt-3 pb-1 text-xs font-medium text-nav-ink-muted">{GROUP_LABEL[group]}</p>}
       {groupItems.map((item) => (
         <NavLink key={item.href} item={item} variant="side" active={isActive(item.href)} />
       ))}

@@ -35,7 +35,7 @@ function AdminNavLink({ item, active }: { item: (typeof NAV)[number]; active: bo
       aria-current={active ? "page" : undefined}
       className={cx(
         "flex items-center gap-3 rounded-control px-3 py-2.5 transition-colors",
-        active ? "bg-nav-active font-semibold text-nav-ink" : "text-nav-ink-muted hover:bg-nav-hover hover:text-nav-ink",
+        active ? "bg-admin-nav-active font-semibold text-admin-nav-ink" : "text-admin-nav-ink-muted hover:bg-admin-nav-hover hover:text-admin-nav-ink",
       )}
     >
       <Icon className="size-5" aria-hidden />
@@ -73,8 +73,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
-      {/* Darker ink-navy sidebar (--sc-admin-nav-bg) so the admin console is never mistaken for a business's app. */}
-      <aside className="flex shrink-0 flex-col bg-admin-nav text-nav-ink lg:sticky lg:top-0 lg:h-dvh lg:w-64">
+      {/* Dark navy sidebar (--sc-admin-nav-bg) so the admin console is never mistaken for a business's app. */}
+      <aside className="flex shrink-0 flex-col bg-admin-nav text-admin-nav-ink lg:sticky lg:top-0 lg:h-dvh lg:w-64">
         <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:pt-6">
           <p className="flex items-center gap-2 font-semibold">
             <BrandMark className="size-8 ring-1 ring-nav-line" />
@@ -89,7 +89,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <AdminNav role={me.data?.role} />
           </Suspense>
         </nav>
-        <div className="mt-auto hidden border-t border-nav-line px-5 py-4 lg:block">
+        <div className="mt-auto hidden border-t border-admin-nav-line px-5 py-4 lg:block">
           <p className="truncate text-sm font-medium">{me.data?.full_name ?? "\u00a0"}</p>
           <p className="truncate text-xs opacity-75">{me.data ? (ROLE_LABEL[me.data.role] ?? me.data.role) : "\u00a0"}</p>
           <button onClick={logout} className="mt-3 inline-flex items-center gap-2 text-sm opacity-80 hover:opacity-100">

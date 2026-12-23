@@ -34,7 +34,7 @@ export function AuthScreen({ children, audience = "business" }: { children: Reac
             <ol className="mt-10 grid gap-5">
               {FLOW.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex items-start gap-4">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-control bg-nav-marker text-nav">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-control bg-nav-marker text-on-attention">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <span>

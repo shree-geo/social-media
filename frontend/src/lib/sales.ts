@@ -137,7 +137,7 @@ export const STATUS_TONE: Record<string, StageTone> = {
   RETURNED: "bad",
 };
 
-/** Paid green, part paid marigold, unpaid grey, refunded red. Overdue is shown separately. */
+/** Paid green, part paid coral, unpaid grey, refunded red. Overdue is shown separately. */
 export const PAYMENT_TONE: Record<string, StageTone> = {
   UNPAID: "new",
   PARTIAL: "out",

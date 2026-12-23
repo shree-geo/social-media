@@ -1,58 +1,70 @@
 /*
- * Theme configuration — the ONE place to change colors, typography and shape.
+ * Theme configuration: the ONE place to change colors, typography and shape.
  *
- * Edit the values in section 1 (light) and section 2 (dark). Components never use
- * raw hex values or Tailwind's default palette; they use the semantic utilities
- * generated in section 4 (bg-surface, text-ink-muted, bg-primary, border-line …).
+ * Components never use raw hex values or Tailwind's default palette; they use the semantic
+ * utilities generated in section 4 (bg-surface, text-ink-muted, bg-primary, border-line ...).
  *
- * Palette story: Dhaka indigo for the brand and primary actions, marigold
- * (sayapatri) for "a customer is waiting for you", cool paper for the canvas.
- * Channel colors are functional: they only ever mean "WhatsApp" / "Messenger".
+ * Palette: "Teal, Coral and Mist". Glacier teal for the brand and primary actions, coral
+ * for "a customer is waiting for you", a pale mist-teal base for the sidebar and canvas.
+ * Channel colors are functional: they only ever mean "WhatsApp" / "Messenger" / "Instagram".
+ *
+ * To change the brand colors: edit the three seeds below, update the matching tokens in
+ * section 1 and section 2, then run `npm run check:contrast` (it fails if any text or
+ * control pair falls below WCAG 2.2 AA, or if a seed and its token drift apart) and
+ * `npm run brand:icons` (regenerates the favicon and app icons). To change the logo, see
+ * src/config/logo.json. Full steps: docs/BRANDING.md.
  */
 
 /* 1. Light theme ------------------------------------------------------------------ */
 :root {
+  /* Brand seeds: the three brand colors. The tokens below are set from them by hand
+     (so every pair can be checked); check:contrast enforces that they stay in step. */
+  --sc-brand-primary: #0b6e6e; /* teal  -> --sc-primary */
+  --sc-brand-accent: #f2704c; /* coral -> --sc-attention */
+  --sc-brand-base: #e3f1f0; /* mist  -> --sc-nav-bg */
+
   /* Canvas and surfaces */
-  --sc-paper: #f5f6fa; /* app background */
+  --sc-paper: #f2f9f8; /* app background */
   --sc-surface: #ffffff; /* panels, list rows, inputs */
-  --sc-sunken: #eceef5; /* wells: inbound chat bubbles, table headers, skeletons */
+  --sc-sunken: #e7f1f1; /* wells: inbound chat bubbles, table headers, skeletons */
 
   /* Text */
-  --sc-ink: #1a2142;
-  --sc-ink-muted: #545d80;
-  --sc-ink-subtle: #8a91ac;
-  --sc-line: #dde1ec;
-  --sc-line-strong: #c4cadb;
+  --sc-ink: #032020;
+  --sc-ink-muted: #506f6f;
+  --sc-ink-subtle: #547171; /* placeholders and timestamps: still 4.5:1 or better */
+  --sc-line: #e1e6e6;
+  --sc-line-strong: #7e9090; /* input and control borders: 3:1 or better on surface */
 
-  /* Brand: Dhaka indigo */
-  --sc-primary: #24306e;
-  --sc-primary-hover: #1a2459;
-  --sc-primary-soft: #e7eaf7;
+  /* Brand: teal */
+  --sc-primary: #0b6e6e;
+  --sc-primary-hover: #095a5a;
+  --sc-primary-soft: #e7f1f1;
   --sc-on-primary: #ffffff;
 
-  /* Attention: marigold (unread, waiting for reply, renewals due) */
-  --sc-attention: #e9a23b;
-  --sc-attention-soft: #fdf1dc;
-  --sc-attention-ink: #7a4a00;
-  --sc-on-attention: #2b1a00; /* text on a marigold badge */
+  /* Attention: coral (unread, waiting for reply, renewals due). Dark text on the fill. */
+  --sc-attention: #f2704c;
+  --sc-attention-soft: #fdebe5;
+  --sc-attention-ink: #8f2d12;
+  --sc-on-attention: #0a0a0a;
 
   /* Status */
-  --sc-success: #1d7f52;
+  --sc-success: #17704a;
   --sc-success-soft: #e2f4ea;
   --sc-danger: #b93434;
   --sc-danger-soft: #fbe7e7;
+  --sc-on-danger: #ffffff;
 
   /* Order stages: one color per step, used by chips, the pipeline and the progress line.
-     Payments reuse them: paid = done, part paid = out (marigold), unpaid = new, overdue = bad. */
-  --sc-stage-new: #5b6483;
-  --sc-stage-new-soft: #eceef4;
-  --sc-stage-confirmed: #3a4aa8;
-  --sc-stage-confirmed-soft: #e7eaf7;
-  --sc-stage-ready: #0f6f78;
-  --sc-stage-ready-soft: #dcf1f2;
-  --sc-stage-out: #8a5300;
-  --sc-stage-out-soft: #fdf1dc;
-  --sc-stage-done: #1d7f52;
+     Payments reuse them: paid = done, part paid = out (coral), unpaid = new, overdue = bad. */
+  --sc-stage-new: #4f6666;
+  --sc-stage-new-soft: #e8eeee;
+  --sc-stage-confirmed: #2f5fb3;
+  --sc-stage-confirmed-soft: #e6eefa;
+  --sc-stage-ready: #0b6e6e;
+  --sc-stage-ready-soft: #dcf0ef;
+  --sc-stage-out: #a03a17;
+  --sc-stage-out-soft: #fdebe5;
+  --sc-stage-done: #17704a;
   --sc-stage-done-soft: #e2f4ea;
   --sc-stage-bad: #b93434;
   --sc-stage-bad-soft: #fbe7e7;
@@ -63,52 +75,63 @@
   --sc-instagram: #c13584;
 
   /* Focus ring */
-  --sc-focus: #4f63d8;
+  --sc-focus: #0b6e6e;
 
-  /* Sidebar (business app): brand indigo with light text */
-  --sc-nav-bg: #24306e;
-  --sc-nav-ink: #ffffff;
-  --sc-nav-ink-muted: #c3c9ea;
-  --sc-nav-hover: rgb(255 255 255 / 0.08);
-  --sc-nav-active: rgb(255 255 255 / 0.14);
-  --sc-nav-line: rgb(255 255 255 / 0.14);
-  --sc-nav-marker: #e9a23b; /* marigold bar on the current page */
+  /* Logo mark (see src/components/brand-mark.tsx) */
+  --sc-logo-tile: var(--sc-primary);
+  --sc-logo-glyph: var(--sc-on-primary);
+  --sc-logo-accent: var(--sc-attention);
 
-  /* Sidebar (platform admin): darker ink-navy so it is never mistaken for a business's app */
-  --sc-admin-nav-bg: #141936;
+  /* Sidebar (business app): pale mist with dark text */
+  --sc-nav-bg: #e3f1f0;
+  --sc-nav-ink: #032020;
+  --sc-nav-ink-muted: #566f6f;
+  --sc-nav-hover: rgb(3 32 32 / 0.05);
+  --sc-nav-active: rgb(3 32 32 / 0.09);
+  --sc-nav-line: rgb(3 32 32 / 0.12);
+  --sc-nav-marker: #f2704c; /* coral bar on the current page */
+
+  /* Sidebar (platform admin): dark navy so it is never mistaken for a business's app */
+  --sc-admin-nav-bg: #0b2545;
+  --sc-admin-nav-ink: #ffffff;
+  --sc-admin-nav-ink-muted: #b7c4d6;
+  --sc-admin-nav-hover: rgb(255 255 255 / 0.08);
+  --sc-admin-nav-active: rgb(255 255 255 / 0.14);
+  --sc-admin-nav-line: rgb(255 255 255 / 0.14);
 }
 
 /* 2. Dark theme (follows the device setting) ------------------------------------- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --sc-paper: #10142a;
-    --sc-surface: #171c37;
-    --sc-sunken: #212748;
-    --sc-ink: #e9ebf6;
-    --sc-ink-muted: #a7adc9;
-    --sc-ink-subtle: #737a9a;
-    --sc-line: #2a3058;
-    --sc-line-strong: #3b4373;
-    --sc-primary: #8d9cf0;
-    --sc-primary-hover: #a7b3f5;
-    --sc-primary-soft: #232b55;
-    --sc-on-primary: #0f1533;
-    --sc-attention: #f2b457;
-    --sc-attention-soft: #3a2c12;
-    --sc-attention-ink: #f6c97f;
-    --sc-on-attention: #2b1a00;
+    --sc-paper: #021414;
+    --sc-surface: #032020;
+    --sc-sunken: #0b2d2d;
+    --sc-ink: #ebefef;
+    --sc-ink-muted: #a0b1b1;
+    --sc-ink-subtle: #8fa3a3;
+    --sc-line: #2b5050;
+    --sc-line-strong: #698383;
+    --sc-primary: #6da8a8;
+    --sc-primary-hover: #88baba;
+    --sc-primary-soft: #183b3b;
+    --sc-on-primary: #0a0a0a;
+    --sc-attention: #f2704c;
+    --sc-attention-soft: #3a1d14;
+    --sc-attention-ink: #f8a58c;
+    --sc-on-attention: #0a0a0a;
     --sc-success: #4cc48a;
     --sc-success-soft: #14321f;
     --sc-danger: #f07878;
     --sc-danger-soft: #3a1717;
-    --sc-stage-new: #a7adc9;
-    --sc-stage-new-soft: #262b4c;
-    --sc-stage-confirmed: #a7b3f5;
-    --sc-stage-confirmed-soft: #232b55;
-    --sc-stage-ready: #5fd0d8;
-    --sc-stage-ready-soft: #10353a;
-    --sc-stage-out: #f6c97f;
-    --sc-stage-out-soft: #3a2c12;
+    --sc-on-danger: #0a0a0a;
+    --sc-stage-new: #a0b1b1;
+    --sc-stage-new-soft: #1b3434;
+    --sc-stage-confirmed: #8db4f0;
+    --sc-stage-confirmed-soft: #1b2b4a;
+    --sc-stage-ready: #7ccfc9;
+    --sc-stage-ready-soft: #123a38;
+    --sc-stage-out: #f8a58c;
+    --sc-stage-out-soft: #3a1d14;
     --sc-stage-done: #4cc48a;
     --sc-stage-done-soft: #14321f;
     --sc-stage-bad: #f07878;
@@ -116,15 +139,15 @@
     --sc-whatsapp: #3ccf7a;
     --sc-messenger: #5b9bff;
     --sc-instagram: #e568b0;
-    --sc-focus: #a7b3f5;
-    --sc-nav-bg: #1c2454;
-    --sc-nav-ink: #f2f4ff;
-    --sc-nav-ink-muted: #a9b0d6;
+    --sc-focus: #88baba;
+    --sc-nav-bg: #031d1d;
+    --sc-nav-ink: #f5f5f5;
+    --sc-nav-ink-muted: #a8b7b7;
     --sc-nav-hover: rgb(255 255 255 / 0.06);
     --sc-nav-active: rgb(255 255 255 / 0.12);
     --sc-nav-line: rgb(255 255 255 / 0.1);
-    --sc-nav-marker: #f2b457;
-    --sc-admin-nav-bg: #0b0e22;
+    --sc-nav-marker: #f2704c;
+    --sc-admin-nav-bg: #071a33;
   }
 }
 
@@ -179,6 +202,7 @@
   --color-success-soft: var(--sc-success-soft);
   --color-danger: var(--sc-danger);
   --color-danger-soft: var(--sc-danger-soft);
+  --color-on-danger: var(--sc-on-danger);
   --color-stage-new: var(--sc-stage-new);
   --color-stage-new-soft: var(--sc-stage-new-soft);
   --color-stage-confirmed: var(--sc-stage-confirmed);
@@ -203,6 +227,11 @@
   --color-nav-line: var(--sc-nav-line);
   --color-nav-marker: var(--sc-nav-marker);
   --color-admin-nav: var(--sc-admin-nav-bg);
+  --color-admin-nav-ink: var(--sc-admin-nav-ink);
+  --color-admin-nav-ink-muted: var(--sc-admin-nav-ink-muted);
+  --color-admin-nav-hover: var(--sc-admin-nav-hover);
+  --color-admin-nav-active: var(--sc-admin-nav-active);
+  --color-admin-nav-line: var(--sc-admin-nav-line);
 
   --font-sans: var(--sc-font-sans);
 

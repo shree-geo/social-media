@@ -14,7 +14,7 @@ function cx(...parts: (string | false | null | undefined)[]): string {
 /* Buttons ---------------------------------------------------------------------------- */
 
 /** One `primary` per screen, for the next step. `secondary` for other actions,
- *  `quiet` (text only) inside panels. Marigold is never a button color. */
+ *  `quiet` (text only) inside panels. Coral is never a button color. */
 type ButtonVariant = "primary" | "secondary" | "quiet" | "ghost" | "danger";
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
@@ -22,7 +22,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken disabled:opacity-50",
   quiet: "text-primary hover:bg-primary-soft disabled:opacity-50",
   ghost: "text-ink-muted hover:bg-sunken hover:text-ink disabled:opacity-50",
-  danger: "bg-danger text-white hover:opacity-90 disabled:opacity-50",
+  danger: "bg-danger text-on-danger hover:opacity-90 disabled:opacity-50",
 };
 
 export function Button({

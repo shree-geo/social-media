@@ -1,0 +1,32 @@
+# UI/UX improvement tracker
+
+Approval: A = approved, P = proposed, - = not yet raised. Implementation and verification: Todo, Doing, Done.
+
+## Decisions so far
+
+- Brand: Teal, Coral and Mist palette; Classic Peak bubble logo; both configurable (docs/BRANDING.md). Approved 2026-12-23.
+- Component approach: Radix UI as the headless library for dialogs, tabs and similar. Approved.
+- Scope also includes: Nepali-language UI, dark-mode toggle, browser pass with screenshots.
+
+## Issues
+
+| # | Priority | Issue | Where | Approval | Implementation | Verification |
+|---|---|---|---|---|---|---|
+| 1 | Critical | Four hand-rolled modals; no Escape, focus trap or focus return; inconsistent z-index and overlay | fulfilment.tsx, channels-view, order-detail, products-view | A (Radix) | Todo | Todo |
+| 2 | High | No loading, error, not-found or global-error boundaries | all routes | P | Todo | Todo |
+| 3 | High | Low contrast: ink-subtle text and control borders | theme.css | A | Done (tokens, check:contrast) | Done (script; light and dark checked in browser on login and site pages) |
+| 4 | High | No shared Table component (nine hand-rolled tables) | activity, not-sent, order-detail, business-report, admin lists | P | Todo | Todo |
+| 5 | High | No toast system; one aria-live region in the app | app-wide | P | Todo | Todo |
+| 6 | Medium | Three money formatters; tenant-detail uses browser locale instead of en-IN | lib/sales.ts, lib/reports.ts, tenant-detail.tsx | - | Todo | Todo |
+| 7 | Medium | 59 raw `<button>` bypass Button; mixed control sizes | app-wide | - | Todo | Todo |
+| 8 | Medium | Nine arbitrary font sizes outside the type scale | site, dashboard | - | Todo | Todo |
+| 9 | Medium | No shadow, z-index or motion tokens; no shared Tabs | app-wide | - | Todo | Todo |
+| 10 | Medium | Four files over 640 lines | thread, business-report, tenant-detail, order-detail | - | Todo | Todo |
+| 11 | Low | No dark-mode toggle (follows OS only) | app-wide | A (in scope) | Todo | Todo |
+| 12 | Medium | Nepali-language UI | app-wide | A (in scope) | Todo | Todo |
+| 13 | Medium | Teal, Coral and Mist palette, configurable brand and logo | theme.css, logo.json, brand-mark | A | Done | Done (contrast, lint, typecheck, build) |
+
+## Open items
+
+- `frontend/node_modules` is root-owned and empty, so checks run in a scratch copy. Fix: `sudo chown -R kapil:kapil frontend/node_modules`.
+- Responsive and screen-reader pass still to do, once the app runs against the backend.
