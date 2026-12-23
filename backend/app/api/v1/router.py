@@ -9,6 +9,7 @@ from app.api.v1 import (
     conversations,
     customers,
     events,
+    followups,
     fulfilment,
     leads,
     meta_callbacks,
@@ -35,6 +36,7 @@ api_router.include_router(users.router)
 api_router.include_router(audit.router)
 api_router.include_router(undelivered.router)
 api_router.include_router(customers.router)
+api_router.include_router(followups.router)
 api_router.include_router(conversations.router)
 api_router.include_router(events.router)
 api_router.include_router(channels.router)

@@ -18,10 +18,21 @@ Editor = Annotated[TenantContext, Depends(require("settings.manage", write=True)
 
 class BusinessSettingsOut(BaseModel):
     orders_need_lead: bool
+    # Days before a follow-up is suggested; null = that rule is off.
+    followup_lead_days: int | None
+    followup_payment_days: int | None
+    followup_delivery_days: int | None
+
+
+Days = Annotated[int, Field(ge=1, le=60)]
 
 
 class BusinessSettingsUpdate(StrictModel):
     orders_need_lead: bool | None = None
+    # Send null to switch a rule off; leave the field out to keep it as it is.
+    followup_lead_days: Days | None = None
+    followup_payment_days: Days | None = None
+    followup_delivery_days: Days | None = None
 
 
 async def _settings(ctx: TenantContext) -> TenantSettings:
@@ -34,18 +45,36 @@ async def _settings(ctx: TenantContext) -> TenantSettings:
     return row
 
 
+_RULES = ("followup_lead_days", "followup_payment_days", "followup_delivery_days")
+
+
+def _out(row: TenantSettings) -> BusinessSettingsOut:
+    return BusinessSettingsOut(
+        orders_need_lead=row.orders_need_lead,
+        followup_lead_days=row.followup_lead_days,
+        followup_payment_days=row.followup_payment_days,
+        followup_delivery_days=row.followup_delivery_days,
+    )
+
+
 @router.get("")
 async def get_settings(ctx: Manager) -> BusinessSettingsOut:
-    row = await _settings(ctx)
-    return BusinessSettingsOut(orders_need_lead=row.orders_need_lead)
+    return _out(await _settings(ctx))
 
 
 @router.patch("")
 async def update_settings(body: BusinessSettingsUpdate, ctx: Editor) -> BusinessSettingsOut:
     row = await _settings(ctx)
-    if body.orders_need_lead is not None and body.orders_need_lead != row.orders_need_lead:
-        before = row.orders_need_lead
-        row.orders_need_lead = body.orders_need_lead
+    changes = {}
+    if body.orders_need_lead is not None:
+        changes["orders_need_lead"] = body.orders_need_lead
+    for rule in _RULES:
+        if rule in body.model_fields_set:
+            changes[rule] = getattr(body, rule)
+    before = {name: getattr(row, name) for name in changes if getattr(row, name) != changes[name]}
+    for name in before:
+        setattr(row, name, changes[name])
+    if before:
         await audit.record(
             ctx.session,
             action="SETTINGS_CHANGED",
@@ -54,11 +83,11 @@ async def update_settings(body: BusinessSettingsUpdate, ctx: Editor) -> Business
             tenant_id=ctx.tenant_id,
             resource_type="tenant_settings",
             resource_id=ctx.tenant_id,
-            before={"orders_need_lead": before},
-            after={"orders_need_lead": row.orders_need_lead},
+            before=before,
+            after={name: changes[name] for name in before},
             request=ctx.request,
         )
-    return BusinessSettingsOut(orders_need_lead=row.orders_need_lead)
+    return _out(row)
 
 
 # --- business details: the name, PAN/VAT and address printed on every new invoice ------------
