@@ -1,13 +1,22 @@
+import { Suspense } from "react";
 import { AuthScreen } from "@/components/auth-screen";
 import { LinkPasswordForm } from "@/components/password-forms";
 
 export const metadata = { title: "Choose your password · Admin" };
 
-export default async function Page({ searchParams }: PageProps<"/admin/set-password">) {
+async function Content({ searchParams }: { searchParams: PageProps<"/admin/set-password">["searchParams"] }) {
   const { token } = await searchParams;
   return (
     <AuthScreen audience="admin">
       <LinkPasswordForm realm="platform" mode="set" token={typeof token === "string" ? token : ""} />
     </AuthScreen>
+  );
+}
+
+export default function Page({ searchParams }: PageProps<"/admin/set-password">) {
+  return (
+    <Suspense>
+      <Content searchParams={searchParams} />
+    </Suspense>
   );
 }

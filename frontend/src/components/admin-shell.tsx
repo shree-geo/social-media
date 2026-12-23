@@ -52,7 +52,6 @@ const ROLE_LABEL: Record<string, string> = {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const me = useQuery({
     queryKey: ["platform-me"],
     queryFn: () => api<PlatformMe>("platform", "GET", "/api/v1/platform/auth/me"),
@@ -62,8 +61,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
     if (me.error instanceof ApiError && me.error.status === 401) router.replace("/admin/login");
     if (me.data?.must_change_password) router.replace("/admin/change-password");
     // Our team must have two-step login on before using the console.
-    else if (me.data?.mfa_required && !me.data.mfa_enabled && pathname !== "/admin/account") router.replace("/admin/account");
-  }, [me.error, me.data, router, pathname]);
+    else if (me.data?.mfa_required && !me.data.mfa_enabled && window.location.pathname !== "/admin/account") router.replace("/admin/account");
+  }, [me.error, me.data, router]);
 
   // Always render the page below (children); see TenantShell for why.
 
