@@ -107,3 +107,40 @@ class StoredObject(UUIDPrimaryKey, CreatedAt, Base):
     checksum_sha256: Mapped[str]
     purpose: Mapped[str]
     scan_status: Mapped[str] = mapped_column(server_default=text("'pending'"))
+
+
+EMAIL_STATUSES = ("queued", "sending", "sent", "failed", "dead")
+
+
+class EmailOutbox(UUIDPrimaryKey, CreatedAt, Base):
+    """Every email we send. Queued first, so a mail-server outage never loses one.
+
+    Secrets in the body (set-password links) live encrypted in ``payload_enc`` and are wiped once sent.
+    """
+
+    __tablename__ = "email_outbox"
+    __table_args__ = (
+        CheckConstraint(check_in("status", EMAIL_STATUSES), name="status"),
+        Index(
+            "email_outbox_dedupe_key_key", "dedupe_key", unique=True, postgresql_where=text("dedupe_key IS NOT NULL")
+        ),
+        Index("ix_email_outbox_created_at", "created_at"),
+        Index(
+            "ix_email_outbox_pending",
+            "status",
+            "next_attempt_at",
+            postgresql_where=text("status IN ('queued', 'sending', 'failed')"),
+        ),
+    )
+
+    kind: Mapped[str]
+    to_email: Mapped[str]
+    to_name: Mapped[str | None]
+    payload_enc: Mapped[bytes | None]
+    status: Mapped[str] = mapped_column(server_default=text("'queued'"))
+    attempts: Mapped[int] = mapped_column(server_default=text("0"))
+    next_attempt_at: Mapped[datetime | None]
+    last_error: Mapped[str | None]
+    tenant_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tenants.id", ondelete="SET NULL"))
+    dedupe_key: Mapped[str | None]
+    sent_at: Mapped[datetime | None]

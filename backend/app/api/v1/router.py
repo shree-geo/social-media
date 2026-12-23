@@ -21,6 +21,7 @@ from app.api.v1 import (
     webhooks,
 )
 from app.api.v1.platform import auth as platform_auth
+from app.api.v1.platform import emails as platform_emails
 from app.api.v1.platform import overview as platform_overview
 from app.api.v1.platform import settings as platform_settings
 from app.api.v1.platform import tenants as platform_tenants
@@ -48,6 +49,7 @@ api_router.include_router(business_settings.router)
 platform_router = APIRouter(prefix="/platform")
 platform_router.include_router(platform_auth.router)
 platform_router.include_router(platform_tenants.router)
+platform_router.include_router(platform_emails.router)
 platform_router.include_router(platform_overview.router)
 platform_router.include_router(platform_webhook_events.router)
 platform_router.include_router(platform_settings.router)

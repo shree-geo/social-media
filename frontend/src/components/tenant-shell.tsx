@@ -306,10 +306,10 @@ export function TenantShell({ children }: { children: ReactNode }) {
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-nav-active text-xs font-semibold text-nav-ink" aria-hidden>
             {initials(me.data?.full_name ?? "")}
           </span>
-          <div className="min-w-0 flex-1">
+          <Link href="/account" className="min-w-0 flex-1 rounded-control hover:opacity-90" title="My account">
             <p className="truncate text-sm font-medium text-nav-ink">{me.data?.full_name ?? "\u00a0"}</p>
             <p className="truncate text-xs text-nav-ink-muted">{me.data ? roleName(me.data.roles) : "\u00a0"}</p>
-          </div>
+          </Link>
           <button
             onClick={logout}
             className="grid size-8 shrink-0 place-items-center rounded-control text-nav-ink-muted hover:bg-nav-hover hover:text-nav-ink"

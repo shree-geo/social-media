@@ -17,6 +17,7 @@ TASK_QUEUES = {
     "messages.send": "outbound",
     "customers.fetch_profile": "default",
     "invoices.render_pdf": "pdf",
+    "emails.send": "default",
 }
 
 

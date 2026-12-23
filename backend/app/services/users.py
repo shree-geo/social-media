@@ -1,8 +1,9 @@
-"""Creating tenant users with admin-issued temporary passwords (ONBOARDING_AND_CHANNEL_SETUP.md §3).
+"""Creating tenant users: each new person gets a set-your-password link (ONBOARDING_AND_CHANNEL_SETUP.md §3).
 
 Used by the platform console (tenant Owner) and by tenant Owners/Admins (staff).
 """
 
+import secrets
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -12,10 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import platform_sessionmaker
 from app.core.exceptions import AppError, Conflict, Forbidden, NotFound
-from app.core.security import TEMP_PASSWORD_TTL, generate_temporary_password, hash_password
-from app.models import MembershipRole, RefreshToken, Role, TenantMembership, User
-from app.services import audit
+from app.core.security import hash_password
+from app.models import MembershipRole, RefreshToken, Role, Tenant, TenantMembership, User
+from app.services import account_links, audit
 from app.services.audit import ActorType, RequestInfo
+from app.services.mail import outbox
 
 
 class InvalidRole(AppError):
@@ -24,12 +26,13 @@ class InvalidRole(AppError):
 
 @dataclass(frozen=True)
 class LoginDetails:
-    """Shown once to whoever created the login; only the hash is stored."""
+    """Shown once to whoever created the login; only the link's hash is stored."""
 
     user_id: uuid.UUID
     email: str
-    temporary_password: str | None  # None when an existing account was linked
+    setup_link: str | None  # None when an existing account was linked
     expires_at: datetime | None
+    email_id: uuid.UUID | None = None  # the invite email, if one was queued (dispatch it after commit)
 
 
 async def _system_role(session: AsyncSession, code: str) -> Role:
@@ -39,9 +42,33 @@ async def _system_role(session: AsyncSession, code: str) -> Role:
     return role
 
 
-def _new_temporary_password() -> tuple[str, str, datetime]:
-    password = generate_temporary_password()
-    return password, hash_password(password), datetime.now(UTC) + TEMP_PASSWORD_TTL
+def _unusable_password_hash() -> str:
+    """Nobody knows this password: the person sets their own through the link."""
+    return hash_password(secrets.token_urlsafe(48))
+
+
+async def _invite(
+    session: AsyncSession, user: User, *, tenant_id: uuid.UUID, send_email: bool
+) -> tuple[account_links.Link, uuid.UUID | None]:
+    link = await account_links.issue(session, user, "invite", sent_by_email=send_email)
+    user.temp_password_expires_at = link.expires_at  # "set up by" date, shown to the team
+    email_id: uuid.UUID | None = None
+    if send_email:
+        tenant = await session.get(Tenant, tenant_id)
+        email_id = await outbox.queue(
+            session,
+            kind="setup_invite",
+            to_email=user.email,
+            to_name=user.full_name,
+            tenant_id=tenant_id,
+            params={
+                "name": user.full_name,
+                "business": tenant.business_name if tenant else "",
+                "link": link.url,
+                "expires": link.expires_at.strftime("%d %b %Y"),
+            },
+        )
+    return link, email_id
 
 
 async def add_tenant_user(
@@ -55,6 +82,7 @@ async def add_tenant_user(
     actor_type: ActorType,
     actor_id: uuid.UUID | None,
     request: RequestInfo,
+    send_email: bool = True,
 ) -> LoginDetails:
     role = await _system_role(session, role_code)
     user = (
@@ -63,17 +91,14 @@ async def add_tenant_user(
         )
     ).scalar_one_or_none()
 
-    temporary_password: str | None = None
-    expires_at: datetime | None = None
+    new_user = user is None
     if user is None:
-        temporary_password, password_hash, expires_at = _new_temporary_password()
         user = User(
             email=email.strip(),
             full_name=full_name,
             phone=phone,
-            password_hash=password_hash,
+            password_hash=_unusable_password_hash(),
             must_change_password=True,
-            temp_password_expires_at=expires_at,
         )
         session.add(user)
         await session.flush()
@@ -114,7 +139,10 @@ async def add_tenant_user(
         after={"user_id": user.id, "full_name": user.full_name, "role": role_code},
         request=request,
     )
-    return LoginDetails(user.id, user.email, temporary_password, expires_at)
+    if not new_user:
+        return LoginDetails(user.id, user.email, None, None)
+    link, email_id = await _invite(session, user, tenant_id=tenant_id, send_email=send_email)
+    return LoginDetails(user.id, user.email, link.url, link.expires_at, email_id)
 
 
 async def reset_login(
@@ -125,8 +153,9 @@ async def reset_login(
     actor_type: ActorType,
     actor_id: uuid.UUID | None,
     request: RequestInfo,
+    send_email: bool = True,
 ) -> LoginDetails:
-    """New temporary password; the old password and all sessions stop working immediately."""
+    """A new set-your-password link; the old password and all sessions stop working immediately."""
     member = (
         await session.execute(
             select(TenantMembership.id).where(
@@ -138,10 +167,8 @@ async def reset_login(
     if member is None or user is None or user.deleted_at is not None:
         raise NotFound()
 
-    temporary_password, password_hash, expires_at = _new_temporary_password()
-    user.password_hash = password_hash
+    user.password_hash = _unusable_password_hash()
     user.must_change_password = True
-    user.temp_password_expires_at = expires_at
     user.failed_login_count = 0
     user.locked_until = None
     await session.execute(
@@ -161,7 +188,8 @@ async def reset_login(
         resource_id=user.id,
         request=request,
     )
-    return LoginDetails(user.id, user.email, temporary_password, expires_at)
+    link, email_id = await _invite(session, user, tenant_id=tenant_id, send_email=send_email)
+    return LoginDetails(user.id, user.email, link.url, link.expires_at, email_id)
 
 
 class LastOwner(AppError):

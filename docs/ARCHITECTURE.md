@@ -284,7 +284,8 @@ No public registration endpoint in the MVP.
 - **Refresh token:** opaque random 256-bit value, cookie scoped to `/api/v1/auth/refresh`, stored **hashed** in `refresh_tokens`. Rotated on every use. Reuse of an already-rotated token revokes the whole token family (stolen-token detection).
 - **CSRF:** double-submit token (`csrf_token` cookie readable by JS + `X-CSRF-Token` header) required on all state-changing requests that use cookie auth.
 - Login lockout and rate limiting per account and per IP; failed logins are audit-logged.
-- MFA (TOTP) is **required for platform users** in the MVP and available as an option for tenant users (schema is ready).
+- MFA (TOTP) is **required for platform users** (`PLATFORM_MFA_REQUIRED`, cannot be turned off in production) and optional for tenant users. Built: QR enrolment, 10 one-time recovery codes, replay protection, lockout on wrong codes, Owner/Admin reset for staff, `python -m app.cli reset-platform-mfa <email>` for our team.
+- New accounts get a one-time **set-your-password link** (7 days) instead of a temporary password, by email and as a copyable WhatsApp message. Email goes through an `email_outbox` table (encrypted body, wiped once sent, retried with back-off, visible under Admin → Emails).
 - No tokens in `localStorage` or `sessionStorage`.
 
 ### Authorization (RBAC)

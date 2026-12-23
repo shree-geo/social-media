@@ -167,3 +167,37 @@ export type WebhookEventPage = {
   page_size: number;
   dead_total: number;
 };
+
+export type EmailItem = {
+  id: string;
+  kind: string;
+  to_email: string;
+  status: "queued" | "sending" | "sent" | "failed" | "dead";
+  attempts: number;
+  last_error: string | null;
+  created_at: string;
+  sent_at: string | null;
+  next_attempt_at: string | null;
+  business_name: string | null;
+};
+
+export type EmailPage = {
+  items: EmailItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  problem_total: number;
+  configured: boolean;
+};
+
+export const EMAIL_KIND_LABEL: Record<string, string> = {
+  setup_invite: "Set-password link",
+  password_reset: "Password reset",
+  verify_email: "Confirm email",
+  password_changed: "Password changed notice",
+  mfa_enabled: "Two-step turned on",
+  mfa_disabled: "Two-step turned off",
+  mfa_recovery_used: "Recovery code used",
+  mfa_reset: "Two-step reset",
+  renewal_reminder: "Renewal reminder",
+};

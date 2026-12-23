@@ -3,7 +3,7 @@
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from tests.integration.helpers import ClientFactory
+from tests.integration.helpers import ClientFactory, _accept_invite
 from tests.integration.test_staff_management import _add_staff, _owner
 
 pytestmark = pytest.mark.integration
@@ -68,15 +68,8 @@ async def test_our_staff_are_shown_as_the_team_not_by_name(
     assert reset.status_code == 200, reset.text
     assert (await owner.get("/api/v1/audit-logs")).status_code == 401  # the reset ended the old session
 
-    temporary = reset.json()["temporary_password"]
     owner = await make_client()
-    assert (
-        await owner.post("/api/v1/auth/login", json={"email": created["owner_email"], "password": temporary})
-    ).status_code == 200
-    changed = await owner.post(
-        "/api/v1/auth/change-password", json={"current_password": temporary, "new_password": "my own strong passphrase"}
-    )
-    assert changed.status_code == 200, changed.text
+    await _accept_invite(owner, reset.json(), created["owner_email"], "my own strong passphrase")
 
     items = (await owner.get("/api/v1/audit-logs", params={"action": "LOGIN_RESET"})).json()["items"]
     assert items

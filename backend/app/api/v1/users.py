@@ -3,18 +3,18 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 
 from app.api.deps import TenantContext, require
-from app.core.config import get_settings
-from app.core.exceptions import Conflict, Forbidden
+from app.core.exceptions import Conflict, Forbidden, NotFound
 from app.models import MembershipRole, Role, TenantMembership, User
 from app.schemas.auth import StrictModel
 from app.schemas.platform import LoginDetailsOut
-from app.services import entitlements, users
-from app.services.login_messages import share_message
+from app.services import entitlements, mfa, users
+from app.services.login_messages import login_details_out
+from app.services.mail import outbox
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -26,6 +26,7 @@ class UserCreate(StrictModel):
     email: EmailStr
     phone: str | None = Field(default=None, max_length=30)
     role: StaffRole
+    send_email: bool = True  # email the person their set-your-password link
 
 
 class UserUpdate(StrictModel):
@@ -43,6 +44,7 @@ class UserOut(BaseModel):
     roles: list[str]
     status: str
     must_change_password: bool
+    mfa_enabled: bool = False
 
 
 @router.get("")
@@ -67,6 +69,7 @@ async def list_users(ctx: Annotated[TenantContext, Depends(require("user.manage"
                 roles=[],
                 status=membership.status,
                 must_change_password=user.must_change_password,
+                mfa_enabled=user.mfa_enabled_at is not None,
             ),
         )
         if role_code:
@@ -75,25 +78,7 @@ async def list_users(ctx: Annotated[TenantContext, Depends(require("user.manage"
 
 
 def _login_out(details: users.LoginDetails, full_name: str) -> LoginDetailsOut:
-    settings = get_settings()
-    login_url = f"{settings.app_base_url}/login"
-    message = None
-    if details.temporary_password and details.expires_at:
-        message = share_message(
-            app_name=settings.app_name,
-            login_url=login_url,
-            full_name=full_name,
-            email=details.email,
-            temporary_password=details.temporary_password,
-            expires_at=details.expires_at,
-        )
-    return LoginDetailsOut(
-        login_url=login_url,
-        email=details.email,
-        temporary_password=details.temporary_password,
-        expires_at=details.expires_at,
-        share_message=message,
-    )
+    return login_details_out(details, full_name)
 
 
 @router.patch("/{user_id}", status_code=204)
@@ -123,7 +108,10 @@ async def update_user(
 
 @router.post("/{user_id}/reset-login")
 async def reset_user_login(
-    user_id: uuid.UUID, ctx: Annotated[TenantContext, Depends(require("user.manage", write=True))]
+    user_id: uuid.UUID,
+    ctx: Annotated[TenantContext, Depends(require("user.manage", write=True))],
+    background: BackgroundTasks,
+    send_email: bool = True,
 ) -> LoginDetailsOut:
     if user_id == ctx.user_id:
         raise Conflict("Use Change password to change your own password.", code="self_change")
@@ -143,14 +131,51 @@ async def reset_user_login(
         actor_type="user",
         actor_id=ctx.user_id,
         request=ctx.request,
+        send_email=send_email,
     )
+    background.add_task(outbox.dispatch, details.email_id)
     user = await ctx.session.get(User, user_id)
     return _login_out(details, user.full_name if user else details.email)
 
 
+@router.post("/{user_id}/reset-mfa", status_code=204)
+async def reset_user_mfa(
+    user_id: uuid.UUID,
+    ctx: Annotated[TenantContext, Depends(require("user.manage", write=True))],
+    background: BackgroundTasks,
+) -> None:
+    """For someone who lost their phone and recovery codes: they sign in with just a password, then set it up again."""
+    if user_id == ctx.user_id:
+        raise Conflict("Use Two-step login in your account page to change your own.", code="self_change")
+    target_roles = await users.member_roles(ctx.session, ctx.tenant_id, user_id)
+    if "OWNER" in target_roles and "OWNER" not in ctx.roles:
+        raise Forbidden("Only an Owner can reset an Owner's two-step login.")
+    if await users.belongs_to_other_business(ctx.tenant_id, user_id):
+        raise Conflict(
+            "This person also works for another business, so their two-step login can't be reset here. Contact us.",
+            code="shared_login",
+        )
+    target = await ctx.session.get(User, user_id)
+    if target is None or not target_roles:
+        raise NotFound()
+    actor = await ctx.session.get(User, ctx.user_id)
+    email_id = await mfa.admin_reset(
+        ctx.session,
+        target,
+        by_name=actor.full_name if actor else "your team",
+        actor_type="user",
+        actor_id=ctx.user_id,
+        tenant_id=ctx.tenant_id,
+        request=ctx.request,
+    )
+    background.add_task(outbox.dispatch, email_id)
+
+
 @router.post("", status_code=201)
 async def create_user(
-    body: UserCreate, ctx: Annotated[TenantContext, Depends(require("user.manage", write=True))]
+    body: UserCreate,
+    ctx: Annotated[TenantContext, Depends(require("user.manage", write=True))],
+    background: BackgroundTasks,
 ) -> LoginDetailsOut:
     if body.role == "OWNER" and "OWNER" not in ctx.roles:
         raise Forbidden("Only an Owner can add another Owner.")
@@ -167,5 +192,7 @@ async def create_user(
         actor_type="user",
         actor_id=ctx.user_id,
         request=ctx.request,
+        send_email=body.send_email,
     )
+    background.add_task(outbox.dispatch, details.email_id)
     return _login_out(details, body.full_name)

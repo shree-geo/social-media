@@ -90,6 +90,7 @@ class TenantCreate(StrictModel):
     owner_phone: str | None = Field(default=None, max_length=30)
 
     initial_payment: PaymentIn | None = None
+    send_owner_email: bool = True  # email the owner their set-your-password link
 
     @field_validator("timezone")
     @classmethod
@@ -102,13 +103,14 @@ class TenantCreate(StrictModel):
 
 
 class LoginDetailsOut(BaseModel):
-    """Returned once. ``temporary_password`` is null when an existing login was linked."""
+    """Returned once. ``setup_link`` is null when an existing login was linked to this business."""
 
     login_url: str
     email: str
-    temporary_password: str | None
+    setup_link: str | None
     expires_at: datetime | None
     share_message: str | None
+    email_sent: bool
 
 
 class SubscriptionOut(BaseModel):

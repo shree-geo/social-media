@@ -152,6 +152,37 @@ async def _connect_whatsapp(owner_email: str, waba_id: str, phone_number_id: str
     return 0
 
 
+async def _reset_platform_mfa(email: str) -> int:
+    """For platform staff who lost their phone and recovery codes. Run by someone with server access."""
+    from sqlalchemy import func, select
+
+    from app.models import PlatformUser
+    from app.services import mfa
+    from app.services.audit import RequestInfo
+    from app.services.mail import outbox
+
+    async with platform_sessionmaker()() as session, session.begin():
+        user = (
+            await session.execute(select(PlatformUser).where(func.lower(PlatformUser.email) == email.strip().lower()))
+        ).scalar_one_or_none()
+        if user is None:
+            print(f"No platform user with email {email}.", file=sys.stderr)
+            return 1
+        email_id = await mfa.admin_reset(
+            session,
+            user,
+            by_name="the server administrator",
+            actor_type="system",
+            actor_id=None,
+            tenant_id=None,
+            request=RequestInfo(ip=None, user_agent="cli", request_id=None),
+        )
+    await outbox.dispatch(email_id)
+    await dispose_engines()
+    print(f"Two-step login reset for {email}. They sign in with their password and set it up again.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -166,7 +197,11 @@ def main(argv: list[str] | None = None) -> int:
     wa.add_argument("owner_email")
     wa.add_argument("--waba-id", required=True, help="WhatsApp Business Account ID (WhatsApp → API Setup)")
     wa.add_argument("--phone-number-id", required=True, help="Phone number ID (WhatsApp → API Setup)")
+    reset = sub.add_parser("reset-platform-mfa", help="clear two-step login for a platform user who lost their phone")
+    reset.add_argument("email")
     args = parser.parse_args(argv)
+    if args.command == "reset-platform-mfa":
+        return asyncio.run(_reset_platform_mfa(args.email))
     if args.command == "seed":
         return asyncio.run(_seed())
     if args.command == "demo-inbox":

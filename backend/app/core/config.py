@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator
+from pydantic import Field, PostgresDsn, RedisDsn, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     encryption_keys: str
     cors_origins: Annotated[list[str], NoDecode] = []
     cookie_secure: bool = True
+
+    # Platform staff must use two-step login (an authenticator app). Only tests and local
+    # experiments turn this off; production refuses to start without it.
+    platform_mfa_required: bool = True
 
     meta_app_id: str = ""
     meta_app_secret: str = ""
@@ -59,6 +63,7 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_use_tls: bool = True
     email_from: str = ""
+    email_from_name: str = ""  # defaults to the app name
 
     sentry_dsn: str = ""
 
@@ -71,9 +76,23 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
+    @model_validator(mode="after")
+    def _production_must_be_safe(self) -> "Settings":
+        if self.is_production and not self.platform_mfa_required:
+            raise ValueError("PLATFORM_MFA_REQUIRED cannot be turned off in production")
+        return self
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def email_configured(self) -> bool:
+        return bool(self.smtp_host and self.email_from)
+
+    @property
+    def email_sender(self) -> str:
+        return f"{self.email_from_name or self.app_name} <{self.email_from}>"
 
 
 @lru_cache

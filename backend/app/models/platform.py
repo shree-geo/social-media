@@ -42,6 +42,7 @@ class PlatformUser(UUIDPrimaryKey, Timestamps, Base):
     password_changed_at: Mapped[datetime | None]
     mfa_secret_enc: Mapped[bytes | None]
     mfa_enabled_at: Mapped[datetime | None]
+    mfa_last_step: Mapped[int | None] = mapped_column(BigInteger)
     is_active: Mapped[bool] = mapped_column(server_default=text("true"))
     failed_login_count: Mapped[int] = mapped_column(server_default=text("0"))
     locked_until: Mapped[datetime | None]
@@ -224,3 +225,18 @@ class UsageRecord(UUIDPrimaryKey, TenantOwned, Timestamps, Base):
     period_start: Mapped[date]
     period_end: Mapped[date]
     quantity: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+
+
+class SubscriptionReminder(UUIDPrimaryKey, Base):
+    """One row per renewal reminder sent, so the daily job never repeats itself."""
+
+    __tablename__ = "subscription_reminders"
+    __table_args__ = (
+        CheckConstraint(check_in("kind", ("d15", "d7", "d3", "d1", "grace", "expired")), name="kind"),
+        UniqueConstraint("subscription_id", "kind", "expiry_date"),
+    )
+
+    subscription_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("subscriptions.id", ondelete="CASCADE"))
+    kind: Mapped[str]
+    expiry_date: Mapped[date]
+    sent_at: Mapped[datetime] = mapped_column(server_default=text("now()"))

@@ -40,7 +40,7 @@ async def test_platform_login_reset_ends_the_owner_session(
 
     reset = await admin.post(f"/api/v1/platform/tenants/{created['tenant_id']}/owner/reset-login")
     assert reset.status_code == 200, reset.text
-    assert reset.json()["temporary_password"]  # the admin console shows this once, with the copy-paste message
+    assert reset.json()["setup_link"]  # the admin console shows this once, with the copy-paste message
     assert reset.json()["share_message"]
 
     assert (await owner.get("/api/v1/auth/me")).status_code == 401

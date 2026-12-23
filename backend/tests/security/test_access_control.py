@@ -13,8 +13,11 @@ pytestmark = pytest.mark.integration
 ZERO = "00000000-0000-0000-0000-000000000000"
 
 # Routes that are open on purpose: the public website, the login steps, and provider callbacks
-# (those prove themselves with a signature instead of a cookie).
+# (those prove themselves with a signature instead of a cookie), and the emailed-link steps
+# (forgot, set and reset password, confirm email), which prove themselves with the one-time link.
+LINK_STEPS = ("forgot-password", "set-password", "reset-password", "link-info", "verify-email")
 OPEN_PREFIXES = (
+    *(f"/api/v1/{realm}/{step}" for realm in ("auth", "platform/auth") for step in LINK_STEPS),
     "/api/v1/public",
     "/api/v1/auth/login",
     "/api/v1/auth/csrf",

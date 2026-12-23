@@ -93,7 +93,7 @@ Chat → Customer → Lead → Order → Invoice → Delivery → Payment → Cu
 | Phone layout of the newest screens | Not checked (Activity, Not sent, Business details, admin Overview) |
 
 ### 2.3 Not built [Doc and Code]
-Email of any kind (login, reset, verification, expiry reminders); MFA; quotations; follow-up automation (staff get a reminder, nothing is sent automatically); AI (extraction, product matching, suggested replies); payment gateways; courier APIs; TikTok; data export and tenant deletion; installable app (PWA) and push; frontend tests; monitoring and automated backups.
+Quotations; follow-up automation (staff get a reminder, nothing is sent automatically); AI (extraction, product matching, suggested replies); payment gateways; courier APIs; TikTok; data export and tenant deletion; installable app (PWA) and push; frontend tests; monitoring and automated backups.
 
 ---
 
@@ -103,9 +103,9 @@ Email of any kind (login, reset, verification, expiry reminders); MFA; quotation
 
 | # | Gap | Status |
 |---|---|---|
-| 1 | No email, password reset or email verification | **Open.** A forgotten password still needs the platform team |
+| 1 | No email, password reset or email verification | **Closed.** Set-password links, forgot password, email confirmation, renewal reminders and security notices, all sent from a retrying outbox. Needs a real SMTP provider in production |
 | 2 | Can't disable or re-role staff | **Fixed.** Staff screen edits, role changes, turn off and reset; sessions end immediately |
-| 3 | No MFA, even for platform admins | **Open** |
+| 3 | No MFA, even for platform admins | **Closed.** Authenticator-app login: required for our team, optional for businesses, with recovery codes and admin reset |
 | 4 | Suspended owner is fully blocked | **Fixed.** Owner sees an "account paused" page with contact details. Support phone and email are not set yet in the admin console, so it says details will be published soon |
 | 5 | Invoice and order totals could drift | **Fixed.** Items and delivery fee lock once an invoice is issued; a test covers it |
 | 6 | Fiscal-year numbering is approximate | **Fixed.** Uses real 1 Shrawan start dates |
@@ -203,8 +203,8 @@ Short answer: there are two families, and this product sits between them.
 Ordered by estimated value for effort. All are **[Idea]** unless a market signal is noted. Each keeps to the core: chat to cash.
 
 **A. Remove launch blockers first (not new ideas, but they unlock sales)**
-1. Email sending, password reset, expiry reminders. **Recommended next.**
-2. ~~Staff edit, disable, role change~~ (done). MFA for platform admins is still open.
+1. ~~Email sending, password reset, expiry reminders~~ (done).
+2. ~~Staff edit, disable, role change~~ (done). MFA is done too.
 3. Monitoring, error alerts and automated backups.
 
 **B. Nepal-specific strengths (hardest for global tools to copy)**
