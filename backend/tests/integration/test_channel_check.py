@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core.ids import new_id
 from app.services import channels
-from tests.integration.helpers import ClientFactory
+from tests.integration.helpers import ClientFactory, _accept_invite
 from tests.integration.test_messenger import FakeGraph, _owner, _page, _uid, _wizard, fake_graph  # noqa: F401
 
 pytestmark = pytest.mark.integration
@@ -84,11 +84,7 @@ async def test_check_now_is_limited_to_your_own_business_and_permission(
     added = await owner_a.post("/api/v1/users", json={"full_name": "Sales", "email": email, "role": "SALES"})
     assert added.status_code == 201, added.text
     sales = await make_client()
-    temp = added.json()["temporary_password"]
-    await sales.post("/api/v1/auth/login", json={"email": email, "password": temp})
-    await sales.post(
-        "/api/v1/auth/change-password", json={"current_password": temp, "new_password": "my own strong passphrase"}
-    )
+    await _accept_invite(sales, added.json(), email, "my own strong passphrase")
     assert (await sales.post(f"/api/v1/channels/{account_id}/check")).status_code == 403
 
 

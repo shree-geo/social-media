@@ -21,6 +21,7 @@ from app.core.security import ACCESS_TOKEN_TTL, REFRESH_TOKEN_TTL, AccessClaims,
 from app.models import MembershipRole, Permission, PlatformUser, Role, RolePermission, Tenant, TenantMembership, User
 from app.services.audit import RequestInfo
 from app.services.auth import IssuedSession, session_is_live
+from app.services.mfa import MfaSetupRequired
 from app.services.subscriptions import Access, SubscriptionState, current_state, tenant_today
 
 CSRF_COOKIE = "sc_csrf"
@@ -274,6 +275,8 @@ async def _platform_context(request: Request, allow_password_change: bool) -> As
             raise Unauthorized()
         if user.must_change_password and not allow_password_change:
             raise PasswordChangeRequired()
+        if not allow_password_change and user.mfa_enabled_at is None and get_settings().platform_mfa_required:
+            raise MfaSetupRequired()
         yield PlatformContext(session, user, claims.session_id, request_info(request))
 
 

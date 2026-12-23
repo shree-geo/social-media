@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building2, LayoutDashboard, LogOut, MailWarning, Package, PlusCircle, Settings, type LucideIcon } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut, Mail, MailWarning, Package, PlusCircle, Settings, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
@@ -17,7 +17,9 @@ const NAV: { href: string; label: string; icon: LucideIcon; exact: boolean; hide
   { href: "/admin/tenants/new", label: "Add a business", icon: PlusCircle, exact: true },
   { href: "/admin/plans", label: "Packages", icon: Package, exact: false },
   { href: "/admin/deliveries", label: "Failed incoming", icon: MailWarning, exact: true, hideFor: "PLATFORM_SUPPORT" },
+  { href: "/admin/emails", label: "Emails", icon: Mail, exact: true, hideFor: "PLATFORM_SUPPORT" },
   { href: "/admin/settings", label: "Settings", icon: Settings, exact: true },
+  { href: "/admin/account", label: "My account", icon: UserRound, exact: true },
 ];
 
 function AdminNav({ role }: { role?: string }) {
@@ -58,6 +60,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (me.error instanceof ApiError && me.error.status === 401) router.replace("/admin/login");
     if (me.data?.must_change_password) router.replace("/admin/change-password");
+    // Our team must have two-step login on before using the console.
+    else if (me.data?.mfa_required && !me.data.mfa_enabled && window.location.pathname !== "/admin/account") router.replace("/admin/account");
   }, [me.error, me.data, router]);
 
   // Always render the page below (children); see TenantShell for why.

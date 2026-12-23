@@ -6,6 +6,7 @@ export type StaffMember = {
   roles: string[];
   status: "active" | "disabled";
   must_change_password: boolean;
+  mfa_enabled: boolean;
 };
 
 export const STAFF_ROLES: { code: string; label: string; hint: string }[] = [

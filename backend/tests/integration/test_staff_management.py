@@ -5,7 +5,14 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core.ids import new_id
-from tests.integration.helpers import ClientFactory, _admin_client, _create_tenant, _owner_session, _super_admin_plan
+from tests.integration.helpers import (
+    ClientFactory,
+    _accept_invite,
+    _admin_client,
+    _create_tenant,
+    _owner_session,
+    _super_admin_plan,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -19,13 +26,8 @@ async def _add_staff(
     email = f"staff-{new_id().hex[-12:]}@example.com"
     created = await owner.post("/api/v1/users", json={"full_name": "Staff Person", "email": email, "role": role})
     assert created.status_code == 201, created.text
-    temporary = created.json()["temporary_password"]
     client = await make_client()
-    assert (await client.post("/api/v1/auth/login", json={"email": email, "password": temporary})).status_code == 200
-    changed = await client.post(
-        "/api/v1/auth/change-password", json={"current_password": temporary, "new_password": PASSPHRASE}
-    )
-    assert changed.status_code == 200, changed.text
+    await _accept_invite(client, created.json(), email, PASSPHRASE)
     users = (await owner.get("/api/v1/users")).json()
     user_id = next(u["user_id"] for u in users if u["email"] == email)
     return user_id, email, client
@@ -120,7 +122,7 @@ async def test_staff_without_permission_cannot_manage(make_client: ClientFactory
     assert (await sales.post(f"/api/v1/users/{target_id}/reset-login")).status_code == 403
 
 
-async def test_reset_login_gives_a_new_temporary_password_and_ends_sessions(
+async def test_reset_login_gives_a_new_setup_link_and_ends_sessions(
     make_client: ClientFactory, platform_db: AsyncEngine
 ) -> None:
     owner, _, _ = await _owner(make_client, platform_db)
@@ -128,15 +130,13 @@ async def test_reset_login_gives_a_new_temporary_password_and_ends_sessions(
 
     reset = await owner.post(f"/api/v1/users/{user_id}/reset-login")
     assert reset.status_code == 200, reset.text
-    temporary = reset.json()["temporary_password"]
-    assert temporary and reset.json()["share_message"]
+    assert reset.json()["setup_link"] in reset.json()["share_message"]
 
     assert (await staff.get("/api/v1/auth/me")).status_code == 401
     other = await make_client()
     assert (await other.post("/api/v1/auth/login", json={"email": email, "password": PASSPHRASE})).status_code == 401
-    login = await other.post("/api/v1/auth/login", json={"email": email, "password": temporary})
-    assert login.status_code == 200
-    assert login.json()["must_change_password"] is True
+    login = await _accept_invite(other, reset.json(), email, "a brand new passphrase")
+    assert login.json()["must_change_password"] is False
 
 
 async def test_reset_is_refused_for_a_login_shared_with_another_business(

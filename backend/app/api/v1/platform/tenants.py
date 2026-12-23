@@ -3,13 +3,12 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.orm import aliased
 
 from app.api.deps import PLATFORM_ADMINS, PLATFORM_ALL, PlatformContext, require_platform_role
-from app.core.config import get_settings
 from app.core.exceptions import NotFound
 from app.models import (
     MembershipRole,
@@ -46,7 +45,8 @@ from app.schemas.platform import (
     TenantUpdate,
 )
 from app.services import onboarding, users
-from app.services.login_messages import share_message
+from app.services.login_messages import login_details_out
+from app.services.mail import outbox
 from app.services.subscriptions import effective_status, tenant_today
 from app.services.users import LoginDetails
 
@@ -74,25 +74,7 @@ def _subscription_out(sub: Subscription) -> SubscriptionOut:
 
 
 def _login_out(details: LoginDetails, full_name: str) -> LoginDetailsOut:
-    settings = get_settings()
-    login_url = f"{settings.app_base_url}/login"
-    message = None
-    if details.temporary_password and details.expires_at:
-        message = share_message(
-            app_name=settings.app_name,
-            login_url=login_url,
-            full_name=full_name,
-            email=details.email,
-            temporary_password=details.temporary_password,
-            expires_at=details.expires_at,
-        )
-    return LoginDetailsOut(
-        login_url=login_url,
-        email=details.email,
-        temporary_password=details.temporary_password,
-        expires_at=details.expires_at,
-        share_message=message,
-    )
+    return login_details_out(details, full_name)
 
 
 # --- plans -------------------------------------------------------------------------
@@ -150,7 +132,7 @@ async def create_plan(body: PlanCreate, ctx: SuperAdmin) -> PlanOut:
 
 
 @router.post("/tenants", status_code=201)
-async def create_tenant(body: TenantCreate, ctx: Admin) -> TenantCreated:
+async def create_tenant(body: TenantCreate, ctx: Admin, background: BackgroundTasks) -> TenantCreated:
     payment = body.initial_payment
     created = await onboarding.create_tenant(
         ctx.session,
@@ -184,10 +166,12 @@ async def create_tenant(body: TenantCreate, ctx: Admin) -> TenantCreated:
             )
             if payment
             else None,
+            send_owner_email=body.send_owner_email,
         ),
         actor_id=ctx.user_id,
         request=ctx.request,
     )
+    background.add_task(outbox.dispatch, created.owner_login.email_id)
     return TenantCreated(
         tenant_id=created.tenant.id,
         business_name=created.tenant.business_name,
@@ -376,7 +360,9 @@ async def update_tenant(tenant_id: uuid.UUID, body: TenantUpdate, ctx: Admin) ->
 
 
 @router.post("/tenants/{tenant_id}/owner/reset-login")
-async def reset_owner_login(tenant_id: uuid.UUID, ctx: Admin) -> LoginDetailsOut:
+async def reset_owner_login(
+    tenant_id: uuid.UUID, ctx: Admin, background: BackgroundTasks, send_email: bool = True
+) -> LoginDetailsOut:
     owner = await _owner_membership(ctx, tenant_id)
     if owner is None:
         raise NotFound()
@@ -387,7 +373,9 @@ async def reset_owner_login(tenant_id: uuid.UUID, ctx: Admin) -> LoginDetailsOut
         actor_type="platform_user",
         actor_id=ctx.user_id,
         request=ctx.request,
+        send_email=send_email,
     )
+    background.add_task(outbox.dispatch, details.email_id)
     user = await ctx.session.get(User, owner.user_id)
     return _login_out(details, user.full_name if user else "")
 

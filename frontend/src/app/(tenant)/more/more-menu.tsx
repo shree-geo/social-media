@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -50,6 +50,11 @@ export function MoreMenu() {
           })}
         </ul>
       )}
+      <Link href="/account" className="flex items-center gap-3 rounded-panel border border-line bg-surface px-4 py-4 text-ink hover:bg-sunken/70">
+        <UserRound className="size-5 text-primary" aria-hidden />
+        <span className="flex-1">My account</span>
+        <ChevronRight className="size-5 text-ink-subtle" aria-hidden />
+      </Link>
       <button
         type="button"
         onClick={logout}

@@ -21,7 +21,16 @@ const ACTION_LABEL: Record<string, string> = {
   LOGIN_RESET: "Reset a login",
   LOGIN: "Logged in",
   LOGIN_FAILED: "Failed login attempt",
-  PASSWORD_CHANGED: "Changed a password",
+  PASSWORD_CHANGED: "Set or changed a password",
+  PASSWORD_RESET: "Reset a password with an emailed link",
+  PASSWORD_RESET_REQUESTED: "Asked for a password reset email",
+  EMAIL_VERIFIED: "Confirmed an email address",
+  MFA_ENABLED: "Turned on two-step login",
+  MFA_DISABLED: "Turned off two-step login",
+  MFA_RESET: "Two-step login was reset",
+  MFA_RECOVERY_USED: "Logged in with a recovery code",
+  MFA_RECOVERY_CODES_RENEWED: "Made new recovery codes",
+  EMAIL_RETRIED: "Sent an email again",
   REFRESH_TOKEN_REUSE: "A login was used twice, so it was signed out",
   CHANNEL_CONNECTED: "Connected a channel",
   CHANNEL_DISCONNECTED: "Disconnected a channel",
@@ -65,7 +74,7 @@ export const actionLabel = (action: string) =>
 
 /** The filter list: what an owner is likely to look for, grouped by topic. */
 export const ACTION_FILTERS: { group: string; actions: string[] }[] = [
-  { group: "Logins and security", actions: ["LOGIN", "LOGIN_FAILED", "PASSWORD_CHANGED", "REFRESH_TOKEN_REUSE"] },
+  { group: "Logins and security", actions: ["LOGIN", "LOGIN_FAILED", "PASSWORD_CHANGED", "PASSWORD_RESET", "MFA_ENABLED", "MFA_DISABLED", "MFA_RESET", "REFRESH_TOKEN_REUSE"] },
   { group: "Staff and logins", actions: ["MEMBERSHIP_CREATED", "MEMBERSHIP_UPDATED", "MEMBERSHIP_DISABLED", "MEMBERSHIP_ENABLED", "LOGIN_RESET"] },
   { group: "Channels", actions: ["CHANNEL_CONNECTED", "CHANNEL_DISCONNECTED", "CHANNEL_HEALTH_CHANGED"] },
   { group: "Customers and chats", actions: ["CUSTOMER_CREATED", "CUSTOMER_UPDATED", "CUSTOMER_MERGED", "CONVERSATION_ASSIGNED"] },

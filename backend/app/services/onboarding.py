@@ -78,6 +78,7 @@ class NewTenantInput:
     owner_email: str
     owner_phone: str | None
     initial_payment: PaymentInput | None
+    send_owner_email: bool = True
 
 
 @dataclass(frozen=True)
@@ -304,6 +305,7 @@ async def create_tenant(
         actor_type="platform_user",
         actor_id=actor_id,
         request=request,
+        send_email=data.send_owner_email,
     )
     await audit.record(
         session,

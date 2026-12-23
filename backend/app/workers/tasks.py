@@ -2,7 +2,8 @@ import uuid
 
 from app.core.database import platform_sessionmaker
 from app.core.logging import get_logger
-from app.services import channels, ingestion, invoices, leads, messaging, onboarding, realtime
+from app.services import channels, ingestion, invoices, leads, messaging, onboarding, realtime, reminders
+from app.services.mail import outbox
 from app.workers.celery_app import celery_app, run_async
 from app.workers.queue import enqueue
 
@@ -29,9 +30,29 @@ def recompute_subscription_statuses() -> int:
     return changed
 
 
+async def _send_expiry_reminders() -> int:
+    async with platform_sessionmaker()() as session, session.begin():
+        email_ids = await reminders.send_due(session)
+    await outbox.dispatch(*email_ids)
+    return len(email_ids)
+
+
+@celery_app.task(name="subscriptions.send_expiry_reminders")
+def send_expiry_reminders() -> int:
+    """Daily (beat): email each business Owner before their package ends, and when it has."""
+    queued = run_async(_send_expiry_reminders())
+    log.info("expiry_reminders_queued", emails=queued)
+    return queued
+
+
 @celery_app.task(name="webhooks.process_event")
 def process_webhook_event(event_id: str) -> str:
     return run_async(ingestion.process(uuid.UUID(event_id)))
+
+
+@celery_app.task(name="emails.send")
+def send_email(email_id: str) -> str:
+    return run_async(outbox.deliver(uuid.UUID(email_id)))
 
 
 @celery_app.task(name="messages.send")
@@ -46,7 +67,15 @@ async def _sweep() -> dict[str, int]:
     queued, failed = await messaging.sweep_unsent()
     for tenant_id, message_id in queued:
         await enqueue("messages.send", tenant_id=str(tenant_id), message_id=str(message_id))
-    return {"webhook_events": len(events), "messages_requeued": len(queued), "messages_failed": failed}
+    emails = await outbox.due()
+    for email_id in emails:
+        await enqueue("emails.send", email_id=str(email_id))
+    return {
+        "webhook_events": len(events),
+        "messages_requeued": len(queued),
+        "messages_failed": failed,
+        "emails_requeued": len(emails),
+    }
 
 
 @celery_app.task(name="system.sweep")

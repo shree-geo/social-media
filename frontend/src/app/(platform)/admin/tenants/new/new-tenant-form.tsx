@@ -2,12 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check, Copy, KeyRound } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
+import { SetupLinkDetails } from "@/components/login-card";
 import { Alert, Button, Checkbox, Field, PageHeader, SelectField } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { CYCLE_LABEL, type Plan, type TenantCreated } from "@/lib/platform";
@@ -35,6 +36,7 @@ const schema = z
     owner_full_name: z.string().min(1, "Enter the owner's name"),
     owner_email: z.email("Enter the owner's email — they log in with it"),
     owner_phone: z.string().optional(),
+    send_owner_email: z.boolean(),
     record_payment: z.boolean(),
     payment_amount: z.string().optional(),
     payment_method: z.enum(["bank_transfer", "esewa", "khalti", "fonepay", "cash", "cheque", "other"]),
@@ -60,69 +62,20 @@ function Step({ number, title, description, children }: { number: number; title:
   );
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <Button
-      type="button"
-      variant={copied ? "secondary" : "primary"}
-      icon={copied ? Check : Copy}
-      onClick={async () => {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
-      }}
-    >
-      {copied ? "Copied" : label}
-    </Button>
-  );
-}
-
 function LoginDetails({ created }: { created: TenantCreated }) {
   const login = created.owner_login;
-  const expires = login.expires_at ? new Date(login.expires_at).toLocaleDateString(undefined, { dateStyle: "long" }) : "";
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
         title={`${created.business_name} is ready`}
         description={`Subscription ${created.subscription.status.toLowerCase()} until ${new Date(created.subscription.expiry_date).toLocaleDateString(undefined, { dateStyle: "long" })}${created.receipt_number ? `. Receipt ${created.receipt_number}.` : "."}`}
       />
-      {login.temporary_password ? (
-        <>
-          <Alert tone="warning" title="Send these login details now">
-            The temporary password is shown only once. It works until {expires}, and the owner must change it when they first log in.
-          </Alert>
-          <section className="rounded-panel border border-line bg-surface">
-            <dl className="divide-y divide-line">
-              {[
-                ["Login page", login.login_url],
-                ["Email", login.email],
-              ].map(([term, value]) => (
-                <div key={term} className="grid gap-1 px-5 py-3 sm:grid-cols-[10rem_1fr]">
-                  <dt className="text-sm text-ink-muted">{term}</dt>
-                  <dd className="break-all text-ink">{value}</dd>
-                </div>
-              ))}
-              <div className="grid gap-1 px-5 py-4 sm:grid-cols-[10rem_1fr]">
-                <dt className="flex items-center gap-1.5 text-sm text-ink-muted">
-                  <KeyRound className="size-4" aria-hidden />
-                  Temporary password
-                </dt>
-                <dd className="tabular text-2xl font-semibold tracking-wide text-ink">{login.temporary_password}</dd>
-              </div>
-            </dl>
-          </section>
-          {login.share_message && (
-            <section className="mt-6">
-              <h2 className="mb-2 text-base font-semibold text-ink">Message to send on WhatsApp</h2>
-              <pre className="rounded-panel bg-sunken px-4 py-3 font-sans text-sm whitespace-pre-wrap text-ink">{login.share_message}</pre>
-            </section>
-          )}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {login.share_message && <CopyButton text={login.share_message} label="Copy WhatsApp message" />}
-            <CopyButton text={login.temporary_password} label="Copy password only" />
-          </div>
-        </>
+      {login.setup_link ? (
+        <section className="rounded-panel border border-primary bg-surface px-5 py-4">
+          <h2 className="mb-1 text-base font-semibold text-ink">Owner&apos;s login</h2>
+          <p className="mb-3 text-sm text-ink-muted">Shown only this once. The owner chooses their own password; you never see it.</p>
+          <SetupLinkDetails login={login} />
+        </section>
       ) : (
         <Alert tone="info" title="The owner already has a login">
           {login.email} already uses the app for another business, so they keep their current password and will see {created.business_name} after logging in.
@@ -151,6 +104,7 @@ export function NewTenantForm() {
       billing_cycle: "yearly",
       start_date: "", // filled in after load: this page is prerendered, so reading the clock here would freeze the build date
       record_payment: true,
+      send_owner_email: true,
       payment_method: "esewa",
     },
   });
@@ -183,6 +137,7 @@ export function NewTenantForm() {
         owner_full_name: v.owner_full_name,
         owner_email: v.owner_email,
         owner_phone: v.owner_phone || null,
+        send_owner_email: v.send_owner_email,
         initial_payment: v.record_payment
           ? {
               amount: v.payment_amount,
@@ -253,7 +208,7 @@ export function NewTenantForm() {
           )}
         </Step>
 
-        <Step number={3} title="Owner's login" description="We create a temporary password for you to send them.">
+        <Step number={3} title="Owner's login" description="They get a link to choose their own password.">
           <Field label="Owner's name" error={errors.owner_full_name?.message} {...form.register("owner_full_name")} />
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Field
@@ -265,6 +220,11 @@ export function NewTenantForm() {
             />
             <Field label="Mobile (optional)" type="tel" placeholder="+977 98XXXXXXXX" {...form.register("owner_phone")} />
           </div>
+          <Checkbox
+            label="Email them the link now"
+            hint="Untick if they have no working email yet. You can still copy the link and send it on WhatsApp."
+            {...form.register("send_owner_email")}
+          />
         </Step>
 
         <Step number={4} title="Payment" description="Record money already received. You can also add it later.">

@@ -1,12 +1,12 @@
 import { AuthScreen } from "@/components/auth-screen";
-import { ChangePasswordForm } from "@/components/password-forms";
+import { ChangePasswordScreen } from "@/components/password-forms";
 
-export const metadata = { title: "Set your password" };
+export const metadata = { title: "Change password" };
 
 export default function ChangePasswordPage() {
   return (
     <AuthScreen>
-      <ChangePasswordForm realm="tenant" firstLogin />
+      <ChangePasswordScreen realm="tenant" />
     </AuthScreen>
   );
 }

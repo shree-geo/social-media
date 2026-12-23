@@ -24,6 +24,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
 if TYPE_CHECKING:
+    from email.message import EmailMessage
+
     from tests.fakes import FakeAdapter
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -129,6 +131,10 @@ def api_env(database_urls: DatabaseUrls) -> Iterator[None]:
         S3_ACCESS_KEY=os.environ.get("INTEGRATION_S3_ACCESS_KEY", "local-access-key"),
         S3_SECRET_KEY=os.environ.get("INTEGRATION_S3_SECRET_KEY", "local-secret-key-change-me"),
         S3_BUCKET="socialcommerce-test",
+        SMTP_HOST="smtp.test.invalid",
+        EMAIL_FROM="no-reply@test.invalid",
+        # Most tests log in as platform staff without a phone; the MFA tests turn this on themselves.
+        PLATFORM_MFA_REQUIRED="false",
     )
     get_settings.cache_clear()
     database._runtime_engine = database._platform_engine = None
@@ -165,6 +171,76 @@ async def make_client(api_env: None) -> AsyncIterator[Callable[[], Awaitable[htt
     await dispose_engines()
 
 
+# --- email fixtures -----------------------------------------------------------------
+
+
+class Mailbox:
+    """Stands in for the mail server: records what would have been sent."""
+
+    def __init__(self) -> None:
+        self.sent: list[EmailMessage] = []
+        self.fail_next: list[Exception] = []
+
+    async def send(self, message: "EmailMessage") -> None:
+        if self.fail_next:
+            raise self.fail_next.pop(0)
+        self.sent.append(message)
+
+    async def flush(self) -> None:
+        """Send everything waiting in the outbox now (a worker would do this)."""
+        from sqlalchemy import select
+
+        from app.core.database import platform_sessionmaker
+        from app.models import EmailOutbox
+        from app.services.mail import outbox
+
+        async with platform_sessionmaker()() as session:
+            ids = list(
+                (await session.execute(select(EmailOutbox.id).where(EmailOutbox.status.in_(("queued", "failed")))))
+                .scalars()
+                .all()
+            )
+        for email_id in ids:
+            await outbox.deliver(email_id)
+
+    def to(self, address: str, kind: str | None = None) -> list["EmailMessage"]:
+        return [
+            m
+            for m in self.sent
+            if address.lower() in str(m["To"]).lower() and (kind is None or m["X-Email-Kind"] == kind)
+        ]
+
+    def link(self, address: str, kind: str) -> str:
+        """The button link in the newest email of this kind to this address."""
+        import re
+
+        found = self.to(address, kind)
+        assert found, f"no {kind!r} email was sent to {address}"
+        body = found[-1].get_body(preferencelist=("plain",))
+        assert body is not None
+        match = re.search(r"https?://\S+", body.get_content())
+        assert match, "no link in the email"
+        return match.group(0)
+
+
+@pytest.fixture(autouse=True)
+def mailbox(monkeypatch: pytest.MonkeyPatch) -> Iterator[Mailbox]:
+    """Every integration test gets a fake mail server and no real background queue."""
+    from app.services.mail import transport
+    from app.workers import queue
+
+    box = Mailbox()
+    previous = transport.get_transport()
+    transport.set_transport(box)
+
+    async def nobody(name: str, kwargs: dict[str, object], countdown: float | None) -> None:
+        return None
+
+    monkeypatch.setattr(queue, "dispatcher", nobody)  # the `jobs` fixture replaces this when a test wants it
+    yield box
+    transport.set_transport(previous)
+
+
 # --- inbox fixtures -----------------------------------------------------------------
 
 
@@ -186,6 +262,10 @@ class Jobs:
                 results.append(
                     await messaging.send(uuid.UUID(str(kwargs["tenant_id"])), uuid.UUID(str(kwargs["message_id"])))
                 )
+            elif name == "emails.send":
+                from app.services.mail import outbox
+
+                results.append(await outbox.deliver(uuid.UUID(str(kwargs["email_id"]))))
             elif name == "customers.fetch_profile":
                 found = await channels.fetch_profile(
                     uuid.UUID(str(kwargs["tenant_id"])),
@@ -205,6 +285,8 @@ def jobs(monkeypatch: pytest.MonkeyPatch) -> Jobs:
     captured = Jobs(queued=[])
 
     async def capture(name: str, kwargs: dict[str, object], countdown: float | None) -> None:
+        if name == "emails.send":  # emails are checked through the `mailbox` fixture, not here
+            return
         captured.queued.append((name, kwargs, countdown))
 
     monkeypatch.setattr(queue, "dispatcher", capture)

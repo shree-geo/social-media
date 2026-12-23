@@ -1,12 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Pencil, Plus, UserCheck, UserCog, UserX } from "lucide-react";
+import { KeyRound, Pencil, Plus, ShieldOff, UserCheck, UserCog, UserX } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { LoginCard } from "@/components/login-card";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, EmptyState, Field, PageHeader, Panel, Pill, SelectField, Spinner } from "@/components/ui";
+import { Alert, Button, Checkbox, EmptyState, Field, PageHeader, Panel, Pill, SelectField, Spinner } from "@/components/ui";
 import { ApiError, api, type LoginDetails } from "@/lib/api";
 import { STAFF_ROLES, roleLabel, type StaffMember } from "@/lib/staff";
 
@@ -31,9 +31,10 @@ function AddStaff({ canGrantOwner, onAdded }: { canGrantOwner: boolean; onAdded:
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState("SALES");
+  const [sendEmail, setSendEmail] = useState(true);
   const add = useMutation({
     mutationFn: () =>
-      api<LoginDetails>("tenant", "POST", "/api/v1/users", { full_name: name.trim(), email: email.trim(), phone: phone.trim() || null, role }),
+      api<LoginDetails>("tenant", "POST", "/api/v1/users", { full_name: name.trim(), email: email.trim(), phone: phone.trim() || null, role, send_email: sendEmail }),
     onSuccess: (login) => {
       onAdded(name.trim(), login);
       setOpen(false);
@@ -65,6 +66,14 @@ function AddStaff({ canGrantOwner, onAdded }: { canGrantOwner: boolean; onAdded:
         <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required hint="They log in with this." />
         <Field label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
         <RoleSelect value={role} onChange={setRole} canGrantOwner={canGrantOwner} />
+        <div className="sm:col-span-2">
+          <Checkbox
+            label="Email them a link to choose their password"
+            hint="Untick for someone without a working email (a rider, for example). You'll get a link to send on WhatsApp either way."
+            checked={sendEmail}
+            onChange={(e) => setSendEmail(e.target.checked)}
+          />
+        </div>
         {add.isError && (
           <div className="sm:col-span-2">
             <Alert>{message(add.error)}</Alert>
@@ -124,7 +133,7 @@ function EditStaff({ member, canGrantOwner, onDone }: { member: StaffMember; can
   );
 }
 
-type Confirm = "disable" | "reset" | null;
+type Confirm = "disable" | "reset" | "mfa" | null;
 
 function StaffRow({
   member,
@@ -159,7 +168,14 @@ function StaffRow({
       refresh();
     },
   });
-  const error = setStatus.error ?? reset.error;
+  const resetMfa = useMutation({
+    mutationFn: () => api<void>("tenant", "POST", `/api/v1/users/${member.user_id}/reset-mfa`),
+    onSuccess: () => {
+      setConfirm(null);
+      refresh();
+    },
+  });
+  const error = setStatus.error ?? reset.error ?? resetMfa.error;
 
   return (
     <li className="border-b border-line last:border-b-0">
@@ -185,6 +201,11 @@ function StaffRow({
                 <Button size="sm" variant="ghost" icon={KeyRound} onClick={() => setConfirm("reset")}>
                   Reset login
                 </Button>
+                {member.mfa_enabled && (
+                  <Button size="sm" variant="ghost" icon={ShieldOff} onClick={() => setConfirm("mfa")}>
+                    Reset two-step
+                  </Button>
+                )}
                 {disabled ? (
                   <Button size="sm" variant="ghost" icon={UserCheck} loading={setStatus.isPending} onClick={() => setStatus.mutate("active")}>
                     Enable
@@ -207,9 +228,20 @@ function StaffRow({
                 </Button>
               </>
             )}
+            {confirm === "mfa" && (
+              <>
+                <span className="self-center text-sm text-ink-muted">For someone who lost their phone. They log in with just a password, then set it up again.</span>
+                <Button size="sm" variant="danger" loading={resetMfa.isPending} onClick={() => resetMfa.mutate()}>
+                  Yes, reset
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirm(null)}>
+                  Cancel
+                </Button>
+              </>
+            )}
             {confirm === "reset" && (
               <>
-                <span className="self-center text-sm text-ink-muted">Their old password stops working.</span>
+                <span className="self-center text-sm text-ink-muted">Their old password stops working. We email them a new link.</span>
                 <Button size="sm" variant="danger" loading={reset.isPending} onClick={() => reset.mutate()}>
                   Yes, reset
                 </Button>
