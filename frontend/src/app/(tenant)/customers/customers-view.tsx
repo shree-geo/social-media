@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
@@ -9,6 +9,7 @@ import { Avatar, ChannelTag } from "@/components/atoms/avatar";
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { FilterBar, SearchBox } from "@/components/molecules/filter-bar";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
@@ -130,20 +131,9 @@ export function CustomersView() {
     <PageFrame width="wide">
       <PageHeader title="Customers" description="Everyone who has messaged you, on any channel." />
       {canMerge && <Duplicates />}
-      <div className="relative mb-4">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink-subtle" aria-hidden />
-        <label htmlFor="search" className="sr-only">
-          Search customers
-        </label>
-        <input
-          id="search"
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search by name, phone or email"
-          className="w-full rounded-control border border-line-strong bg-surface py-2.5 pr-3 pl-10 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
-        />
-      </div>
+      <FilterBar>
+        <SearchBox label="Search customers" placeholder="Search by name, phone or email" value={q} onChange={setQ} />
+      </FilterBar>
       {customers.isPending ? null : customers.data?.items.length === 0 ? (
         <div className="rounded-panel border border-line bg-surface">
           <EmptyState icon={Users} title={search ? `No one matches "${search}"` : "No customers yet"}>

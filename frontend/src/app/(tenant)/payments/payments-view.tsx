@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/molecules/empty-state";
+import { FilterBar, FilterSelect } from "@/components/molecules/filter-bar";
 import { Checkbox } from "@/components/molecules/form-fields";
 import { LoadMore } from "@/components/molecules/load-more";
 import { PageFrame } from "@/components/molecules/page-frame";
@@ -36,24 +37,19 @@ export function PaymentsView() {
   return (
     <PageFrame width="wide">
       <PageHeader title="Payments" description="Money received and returned, as recorded on each order." />
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <select
-          aria-label="Method"
-          value={method}
-          onChange={(e) => setMethod(e.target.value)}
-          className="rounded-control border border-line-strong bg-surface px-3 py-2 text-sm"
-        >
+      <FilterBar className="gap-x-4">
+        <FilterSelect label="Method" value={method} onChange={(e) => setMethod(e.target.value)}>
           <option value="">Any method</option>
           {Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
         <div className="-mb-5">
           <Checkbox label="Show voided" checked={voided} onChange={(e) => setVoided(e.target.checked)} />
         </div>
-      </div>
+      </FilterBar>
 
       {payments.isPending ? null : items.length === 0 ? (
         <div className="rounded-panel border border-line bg-surface">

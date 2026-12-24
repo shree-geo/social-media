@@ -1,13 +1,14 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Plus, Search, ShoppingBag } from "lucide-react";
+import { Plus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
 import { buttonClass } from "@/components/atoms/button";
 import { Pill } from "@/components/atoms/pill";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { FilterBar, FilterSelect, SearchBox } from "@/components/molecules/filter-bar";
 import { LoadMore } from "@/components/molecules/load-more";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
@@ -60,7 +61,7 @@ export function OrdersView() {
         }
       />
       <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
-        <div className="mb-4 flex flex-wrap items-center gap-2">
+        <FilterBar>
           <TabList label="Show">
             {VIEWS.map((v) => (
               <Tab key={v.key} value={v.key}>
@@ -68,31 +69,16 @@ export function OrdersView() {
               </Tab>
             ))}
           </TabList>
-          <select
-            aria-label="Status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className="rounded-control border border-line-strong bg-surface px-3 py-2 text-sm"
-          >
+          <FilterSelect label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">Any status</option>
             {Object.entries(STATUS_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
-          <div className="relative min-w-48 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Order number or customer"
-              aria-label="Search orders"
-              className="w-full rounded-control border border-line-strong bg-surface py-2 pr-3 pl-9 text-sm"
-            />
-          </div>
-        </div>
+          </FilterSelect>
+          <SearchBox label="Search orders" placeholder="Order number or customer" value={q} onChange={setQ} />
+        </FilterBar>
 
         <TabPanel value={view}>
           {orders.isPending ? null : items.length === 0 ? (

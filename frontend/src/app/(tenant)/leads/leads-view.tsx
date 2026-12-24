@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Columns3, List, Plus, Search, Target } from "lucide-react";
+import { CalendarClock, Columns3, List, Plus, Target } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState, type DragEvent } from "react";
@@ -13,6 +13,7 @@ import { LostDialog, leadErrorText, useLeadRefresh } from "@/components/lead-act
 import { LeadSheet } from "@/components/lead-sheet";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { FilterBar, FilterSelect, SearchBox } from "@/components/molecules/filter-bar";
 import { LoadMore } from "@/components/molecules/load-more";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
@@ -341,33 +342,24 @@ export function LeadsView() {
 
         <TabPanel value={tab}>
           {tab === "list" && (
-            <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-              <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-                <input
-                  className="w-full rounded-control border border-line-strong bg-surface py-2 pr-3 pl-9 text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
-                  placeholder="Search name or lead number"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  aria-label="Search leads"
-                />
-              </div>
-              <select className="rounded-control border border-line-strong bg-surface px-3 py-2 text-ink" value={stage} onChange={(e) => setStage(e.target.value)} aria-label="Stage">
+            <FilterBar>
+              <SearchBox label="Search leads" placeholder="Search name or lead number" value={q} onChange={setQ} />
+              <FilterSelect label="Stage" value={stage} onChange={(e) => setStage(e.target.value)}>
                 {STAGE_FILTERS.map((s) => (
                   <option key={s.key} value={s.key}>
                     {s.label}
                   </option>
                 ))}
-              </select>
-              <select className="rounded-control border border-line-strong bg-surface px-3 py-2 text-ink" value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="Channel">
+              </FilterSelect>
+              <FilterSelect label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)}>
                 <option value="">All channels</option>
                 {Object.entries(SOURCE_LABEL).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
                 ))}
-              </select>
-            </div>
+              </FilterSelect>
+            </FilterBar>
           )}
 
           {tab === "followups" && <ListView who={whoNow} stage="" channel="" search="" due />}

@@ -30,6 +30,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 16 | Low | No dark-mode toggle (follows OS only) | theme.css, shells, site | A | Done (Stage 6a: Light, Dark, Same as device; saved in the browser; no flash on load) | Yes in Chrome on public site, admin and business app; phone width not checked |
 | 17 | Medium | Every page invented its own wrapper, width and header; detail pages hand-built theirs (Stage 7a, option A) | 28 views | A (option A) | Done (PageFrame, PageHeader with breadcrumbs, status and primary button) | Yes in Chrome on tenant and admin pages; phone width not checked |
 | 18 | Medium | Order detail showed eight equal cards with no hint what to do next; three detail pages used three column splits (Stage 7b) | order, lead, customer | A (option A) | Done for orders and the column layout; lead Next step waits for a decision | Yes in Chrome (QA owner); phone width not checked |
+| 19 | Low | Search boxes and dropdowns above lists differed in height, spacing and focus ring on every page (Stage 7c) | orders, leads, customers, payments | A (option A) | Done (FilterBar, SearchBox, FilterSelect) | Yes in Chrome (QA owner); phone width not checked |
 
 ## Open items
 
