@@ -1,6 +1,7 @@
 "use client";
 
 import { BarChart3, Table2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button, Chip } from "@/components/atoms/button";
@@ -12,11 +13,12 @@ import type { ReportQuery } from "./report-parts";
 import { SalesChart, SalesTable } from "./sales-chart";
 
 export function PeriodPicker({ period, onChange }: { period: Period; onChange: (p: Period) => void }) {
+  const t = useTranslations("Dashboard");
   return (
-    <div className="flex w-full min-w-0 gap-1.5 overflow-x-auto sm:w-auto" role="group" aria-label="Period">
+    <div className="flex w-full min-w-0 gap-1.5 overflow-x-auto sm:w-auto" role="group" aria-label={t("periodGroup")}>
       {PERIODS.map((p) => (
         <Chip key={p.key} selected={period === p.key} onClick={() => onChange(p.key)} className="shrink-0">
-          {p.label}
+          {t(`period_${p.key}`)}
         </Chip>
       ))}
     </div>

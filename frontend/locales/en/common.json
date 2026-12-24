@@ -1,0 +1,36 @@
+{
+  "Common": {
+    "language": "Language",
+    "theme": "Theme",
+    "logOut": "Log out",
+    "myAccount": "My account",
+    "dismiss": "Dismiss"
+  },
+  "States": {
+    "loading": "Loading",
+    "showMore": "Show more",
+    "close": "Close",
+    "pages": "Pages",
+    "showing": "Showing {from}–{to} of {total}",
+    "rows": "Rows",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "breadcrumb": "Breadcrumb",
+    "themeGroup": "Colour theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "Same as device"
+  },
+  "Roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MANAGER": "Manager",
+    "SALES": "Sales",
+    "ACCOUNTANT": "Accountant",
+    "DELIVERY": "Delivery",
+    "SUPPORT": "Support",
+    "VIEWER": "Viewer"
+  }
+}

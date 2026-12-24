@@ -1,0 +1,36 @@
+{
+  "Common": {
+    "language": "भाषा",
+    "theme": "थिम",
+    "logOut": "लग आउट",
+    "myAccount": "मेरो खाता",
+    "dismiss": "हटाउनुहोस्"
+  },
+  "States": {
+    "loading": "लोड हुँदैछ",
+    "showMore": "थप देखाउनुहोस्",
+    "close": "बन्द गर्नुहोस्",
+    "pages": "पृष्ठहरू",
+    "showing": "जम्मा {total} मध्ये {from}–{to} देखाइँदै",
+    "rows": "पङ्क्ति",
+    "prevPage": "अघिल्लो पृष्ठ",
+    "nextPage": "अर्को पृष्ठ",
+    "showPassword": "पासवर्ड देखाउनुहोस्",
+    "hidePassword": "पासवर्ड लुकाउनुहोस्",
+    "breadcrumb": "तपाईं कहाँ हुनुहुन्छ",
+    "themeGroup": "रङ थिम",
+    "themeLight": "उज्यालो",
+    "themeDark": "अँध्यारो",
+    "themeSystem": "उपकरण अनुसार"
+  },
+  "Roles": {
+    "OWNER": "मालिक",
+    "ADMIN": "एडमिन",
+    "MANAGER": "व्यवस्थापक",
+    "SALES": "बिक्री",
+    "ACCOUNTANT": "लेखापाल",
+    "DELIVERY": "डेलिभरी",
+    "SUPPORT": "सहयोग",
+    "VIEWER": "हेर्ने मात्र"
+  }
+}

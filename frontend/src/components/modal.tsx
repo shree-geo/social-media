@@ -2,6 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
@@ -33,6 +34,7 @@ export function Modal({
   const content = useRef<HTMLDivElement>(null);
   // Radix only returns focus to a Dialog.Trigger. Dialogs here are opened from state, so remember
   // what had focus when this one mounted and give it back on close.
+  const t = useTranslations("States");
   const [opener] = useState<HTMLElement | null>(() =>
     typeof document !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null,
   );
@@ -64,7 +66,7 @@ export function Modal({
         >
           <div className="mb-4 flex items-start justify-between gap-3">
             <Dialog.Title className="text-lg font-semibold text-ink">{title}</Dialog.Title>
-            <Dialog.Close className="grid size-10 shrink-0 place-items-center rounded-control text-ink-muted hover:bg-sunken hover:text-ink" aria-label="Close">
+            <Dialog.Close className="grid size-10 shrink-0 place-items-center rounded-control text-ink-muted hover:bg-sunken hover:text-ink" aria-label={t("close")}>
               <X className="size-4" aria-hidden />
             </Dialog.Close>
           </div>

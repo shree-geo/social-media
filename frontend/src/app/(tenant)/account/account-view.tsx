@@ -9,7 +9,7 @@ import { Alert } from "@/components/molecules/alert";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { SecurityPanel } from "@/components/security-panel";
-import { roleName, useMe } from "@/components/tenant-shell";
+import { useMe, useRoleName } from "@/components/tenant-shell";
 import { ApiError, api } from "@/lib/api";
 
 function VerifyEmail({ email }: { email: string }) {
@@ -40,6 +40,7 @@ function VerifyEmail({ email }: { email: string }) {
 
 export function AccountView() {
   const me = useMe();
+  const roleName = useRoleName();
   const user = me.data;
   return (
     <PageFrame width="form" className="grid gap-5">

@@ -1,0 +1,5 @@
+/**
+ * The features that have their own message files: `locales/<language>/<name>.json`.
+ * A new feature means one file per language and one name here.
+ */
+export const NAMESPACES = ["common", "nav", "auth", "dashboard"] as const;
