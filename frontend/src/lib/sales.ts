@@ -119,18 +119,6 @@ export function formatQty(value: string | null | undefined): string {
   return String(Number(value));
 }
 
-export const STATUS_LABEL: Record<string, string> = {
-  NEW: "New",
-  CONFIRMED: "Confirmed",
-  PROCESSING: "Processing",
-  READY_FOR_DELIVERY: "Ready for delivery",
-  OUT_FOR_DELIVERY: "Out for delivery",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-  REJECTED: "Rejected",
-  RETURNED: "Returned",
-};
-
 export const STATUS_TONE: Record<string, StageTone> = {
   NEW: "new",
   CONFIRMED: "confirmed",
@@ -167,13 +155,6 @@ export const LEAD_LABEL: Record<string, string> = {
   referral: "Someone referred them",
   walk_in: "Saw the shop",
   other: "Other",
-};
-
-export const PAYMENT_LABEL: Record<string, string> = {
-  UNPAID: "Unpaid",
-  PARTIAL: "Part paid",
-  PAID: "Paid",
-  REFUNDED: "Refunded",
 };
 
 export type Person = { id: string; name: string };

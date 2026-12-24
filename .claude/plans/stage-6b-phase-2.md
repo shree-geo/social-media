@@ -51,3 +51,8 @@ Deliveries, payments, products, channels, staff, settings, activity, account (ph
 - `locales/*/orders.json` (`Orders`); `labels.json` gained payment status, status action (button wording), delivery status, delivery method, payment method. `useLabels` has `paymentStatus`, `statusAction`, `deliveryStatus`, `deliveryMethod`, `paymentMethod`.
 - `lib/next-step.ts` removed (its text is `Orders.nextStep_*`); `STATUS_ACTION` removed from `lib/sales.ts`. `NextStep` card label is `States.nextStep`.
 - Still English until phase 3: the delivery, payment and void dialogs inside `components/fulfilment.tsx`, the `pcs` unit and other data typed by the business.
+
+## 2e as built
+- `locales/*/customers.json` (`Customers`), added to `NAMESPACES`. Duplicate reasons are `reason_<code>` messages with the code shown as-is when unknown.
+- Customer page uses `useLabels()` for stage, order status and payment status. `STAGE_LABEL`, `STATUS_LABEL` and `PAYMENT_LABEL` removed from `lib/`.
+- Checked in Chrome in both languages; no console errors. Phase 2 is complete once this is committed.

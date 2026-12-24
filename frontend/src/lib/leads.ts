@@ -8,15 +8,6 @@ export type LeadStage = "NEW" | "CONTACTED" | "INTERESTED" | "NEGOTIATING" | "WO
 export const OPEN_STAGES: LeadStage[] = ["NEW", "CONTACTED", "INTERESTED", "NEGOTIATING"];
 export const ALL_STAGES: LeadStage[] = [...OPEN_STAGES, "WON", "LOST"];
 
-export const STAGE_LABEL: Record<string, string> = {
-  NEW: "New",
-  CONTACTED: "Contacted",
-  INTERESTED: "Interested",
-  NEGOTIATING: "Negotiating",
-  WON: "Won",
-  LOST: "Lost",
-};
-
 export const STAGE_TONE: Record<string, StageTone> = {
   NEW: "new",
   CONTACTED: "confirmed",

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
@@ -25,25 +26,19 @@ type Duplicate = {
   customer_b: CustomerListItem;
 };
 
-const REASON: Record<string, string> = {
-  same_phone: "They have the same phone number.",
-  same_email: "They have the same email address.",
-  phone_in_message: "One of them typed the other's phone number in a chat.",
-  same_name: "They have the same full name, on different chats. Check before merging: names can be shared.",
-};
-
 function DuplicateCard({ d, onMerge, onDismiss, busy }: {
   d: Duplicate;
   onMerge: (source: string, target: string) => void;
   onDismiss: () => void;
   busy: boolean;
 }) {
+  const t = useTranslations("Customers");
   const person = (c: CustomerListItem) => (
     <div className="flex min-w-0 items-center gap-3">
       <Avatar name={c.display_name} channel={c.channels[0]} size="sm" />
       <div className="min-w-0">
         <p className="truncate font-medium text-ink">{c.display_name}</p>
-        <p className="truncate text-sm text-ink-muted">{formatPhone(c.phone_e164) || c.email || "No contact details"}</p>
+        <p className="truncate text-sm text-ink-muted">{formatPhone(c.phone_e164) || c.email || t("noContact")}</p>
       </div>
     </div>
   );
@@ -53,16 +48,16 @@ function DuplicateCard({ d, onMerge, onDismiss, busy }: {
         {person(d.customer_a)}
         {person(d.customer_b)}
       </div>
-      <p className="mt-3 text-sm text-ink-muted">{d.reasons.map((r) => REASON[r] ?? r).join(" ")}</p>
+      <p className="mt-3 text-sm text-ink-muted">{d.reasons.map((r) => (t.has(`reason_${r}`) ? t(`reason_${r}`) : r)).join(" ")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => onMerge(d.customer_b.id, d.customer_a.id)}>
-          Keep {d.customer_a.display_name}
+          {t("keep", { name: d.customer_a.display_name })}
         </Button>
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => onMerge(d.customer_a.id, d.customer_b.id)}>
-          Keep {d.customer_b.display_name}
+          {t("keep", { name: d.customer_b.display_name })}
         </Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={onDismiss}>
-          They&apos;re different people
+          {t("different")}
         </Button>
       </div>
     </li>
@@ -70,6 +65,7 @@ function DuplicateCard({ d, onMerge, onDismiss, busy }: {
 }
 
 function Duplicates() {
+  const t = useTranslations("Customers");
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const duplicates = useQuery({
@@ -85,7 +81,7 @@ function Duplicates() {
     mutationFn: (v: { source: string; target: string }) =>
       api("tenant", "POST", "/api/v1/customers/merge", { source_customer_id: v.source, target_customer_id: v.target }),
     onSuccess: refresh,
-    onError: (e) => setError(e instanceof ApiError ? e.message : "Couldn't merge these customers."),
+    onError: (e) => setError(e instanceof ApiError ? e.message : t("couldntMerge")),
   });
   const dismiss = useMutation({
     mutationFn: (id: string) => api("tenant", "POST", `/api/v1/customers/duplicates/${id}/dismiss`),
@@ -96,10 +92,10 @@ function Duplicates() {
   return (
     <section className="mb-8">
       <h2 className="text-lg font-semibold text-ink">
-        {duplicates.data.length === 1 ? "1 customer may be listed twice" : `${duplicates.data.length} customers may be listed twice`}
+        {t("listedTwice", { count: duplicates.data.length })}
       </h2>
       <p className="mt-0.5 mb-3 text-sm text-ink-muted">
-        Keeping one moves all chats, notes and addresses onto it. You can undo this later.
+        {t("mergeHelp")}
       </p>
       {error && <Alert tone="error">{error}</Alert>}
       <ul className="grid gap-3">
@@ -118,6 +114,7 @@ function Duplicates() {
 }
 
 export function CustomersView() {
+  const t = useTranslations("Customers");
   const time = useTimeText();
   const me = useMe();
   const [q, setQ] = useState("");
@@ -131,15 +128,15 @@ export function CustomersView() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader title="Customers" description="Everyone who has messaged you, on any channel." />
+      <PageHeader title={t("title")} description={t("description")} />
       {canMerge && <Duplicates />}
       <FilterBar>
-        <SearchBox label="Search customers" placeholder="Search by name, phone or email" value={q} onChange={setQ} />
+        <SearchBox label={t("searchLabel")} placeholder={t("searchPlaceholder")} value={q} onChange={setQ} />
       </FilterBar>
       {customers.isPending ? null : customers.data?.items.length === 0 ? (
         <div className="rounded-panel border border-line bg-surface">
-          <EmptyState icon={Users} title={search ? `No one matches "${search}"` : "No customers yet"}>
-            {search ? "Try a phone number or part of the name." : "Customers are added automatically when they message you."}
+          <EmptyState icon={Users} title={search ? t("noMatch", { search }) : t("noCustomers")}>
+            {search ? t("tryPhone") : t("addedAuto")}
           </EmptyState>
         </div>
       ) : (

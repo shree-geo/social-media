@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Mail, MessagesSquare, Phone, Plus, ShoppingBag, StickyNote } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -18,14 +19,17 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { useDates } from "@/hooks/use-dates";
+import { useLabels } from "@/hooks/use-labels";
 import { useTimeText } from "@/hooks/use-time-text";
 import { ApiError, api } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { formatPhone, type Customer360 } from "@/lib/inbox";
-import { STAGE_LABEL, STAGE_TONE, type LeadPage } from "@/lib/leads";
-import { PAYMENT_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney } from "@/lib/sales";
+import { STAGE_TONE, type LeadPage } from "@/lib/leads";
+import { STATUS_TONE, formatMoney } from "@/lib/sales";
 
 function CustomerLeads({ customer, conversationId }: { customer: { id: string; display_name: string }; conversationId: string | null }) {
+  const t = useTranslations("Customers");
+  const labels = useLabels();
   const me = useMe();
   const canWrite = me.data?.permissions.includes("lead.write") ?? false;
   const [creating, setCreating] = useState(false);
@@ -36,17 +40,17 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
   const items = leads.data?.items ?? [];
   return (
     <Panel
-      title="Leads"
+      title={t("leads")}
       actions={
         canWrite && (
           <Button size="sm" variant="secondary" icon={Plus} onClick={() => setCreating(true)}>
-            New lead
+            {t("newLead")}
           </Button>
         )
       }
     >
       {items.length === 0 ? (
-        <p className="text-sm text-ink-muted">{leads.isPending ? "Loading…" : "No leads yet."}</p>
+        <p className="text-sm text-ink-muted">{leads.isPending ? t("loading") : t("noLeadsYet")}</p>
       ) : (
         <ul className="-mx-5 -my-4 divide-y divide-line">
           {items.map((l) => (
@@ -55,7 +59,7 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="tabular font-medium text-ink">{l.lead_number}</span>
-                    <Pill tone={STAGE_TONE[l.stage]}>{STAGE_LABEL[l.stage]}</Pill>
+                    <Pill tone={STAGE_TONE[l.stage]}>{labels.stage(l.stage)}</Pill>
                   </span>
                   <span className="block truncate text-sm text-ink-muted">{l.item_summary}</span>
                 </span>
@@ -77,6 +81,8 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
 }
 
 export function CustomerProfile() {
+  const t = useTranslations("Customers");
+  const labels = useLabels();
   const time = useTimeText();
   const d = useDates();
   const { id } = useParams<{ id: string }>();
@@ -95,14 +101,14 @@ export function CustomerProfile() {
       setError(null);
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : "Couldn't save the note."),
+    onError: (e) => setError(e instanceof ApiError ? e.message : t("couldntSaveNote")),
   });
 
   if (customer.error) {
     return (
       <main className="flex flex-1 items-center justify-center">
-        <EmptyState icon={AlertCircle} title="This customer isn't available">
-          They may have been merged into another customer record.
+        <EmptyState icon={AlertCircle} title={t("notAvailable")}>
+          {t("notAvailableBody")}
         </EmptyState>
       </main>
     );
@@ -117,7 +123,7 @@ export function CustomerProfile() {
   return (
     <PageFrame width="wide">
       <PageHeader
-        breadcrumbs={[{ label: "Customers", href: "/customers" }, { label: c.display_name }]}
+        breadcrumbs={[{ label: t("title"), href: "/customers" }, { label: c.display_name }]}
         leading={<Avatar name={c.display_name} size="lg" />}
         title={c.display_name}
         description={
@@ -139,22 +145,28 @@ export function CustomerProfile() {
                 <ChannelTag key={ch} channel={ch} />
               ))}
             </div>
-            <p className="mt-1 text-sm text-ink-subtle">Customer since {d.bsDate(c.first_seen_at)}</p>
+            <p className="mt-1 text-sm text-ink-subtle">{t("customerSince", { date: d.bsDate(c.first_seen_at) })}</p>
           </>
         }
         primary={
           c.conversations[0] && (
             <Link href={`/inbox/${c.conversations[0].id}`} className={buttonClass("primary")}>
               <MessagesSquare className="size-4" aria-hidden />
-              Open chat
+              {t("openChat")}
             </Link>
           )
         }
       />
 
       {c.open_duplicates > 0 && (
-        <Alert tone="warning" title="This customer may be listed twice">
-          Review it on the <Link href="/customers" className="font-medium underline">Customers</Link> page to keep one record.
+        <Alert tone="warning" title={t("twiceTitle")}>
+          {t.rich("twiceBody", {
+            link: (chunks) => (
+              <Link href="/customers" className="font-medium underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </Alert>
       )}
 
@@ -164,7 +176,7 @@ export function CustomerProfile() {
             <CustomerLeads customer={{ id: c.id, display_name: c.display_name }} conversationId={c.conversations[0]?.id ?? null} />
           )}
           <Panel
-            title="Orders"
+            title={t("orders")}
             actions={
               canOrder && (
                 <Link
@@ -172,7 +184,7 @@ export function CustomerProfile() {
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line-strong px-3 text-sm font-medium text-ink hover:bg-sunken"
                 >
                   <Plus className="size-4" aria-hidden />
-                  New order
+                  {t("newOrder")}
                 </Link>
               )
             }
@@ -180,21 +192,21 @@ export function CustomerProfile() {
             {c.sales.orders === 0 ? (
               <div className="flex items-start gap-3 text-sm text-ink-muted">
                 <ShoppingBag className="mt-0.5 size-5 shrink-0 text-ink-subtle" aria-hidden />
-                <p>No orders from {c.display_name.split(" ")[0]} yet.</p>
+                <p>{t("noOrdersFrom", { name: c.display_name.split(" ")[0] })}</p>
               </div>
             ) : (
               <>
                 <dl className="mb-4 grid grid-cols-3 gap-3 text-center">
                   <div className="rounded-control bg-sunken px-2 py-3">
-                    <dt className="text-xs text-ink-muted">Orders</dt>
+                    <dt className="text-xs text-ink-muted">{t("orders")}</dt>
                     <dd className="figure text-xl text-ink">{c.sales.orders}</dd>
                   </div>
                   <div className="rounded-control bg-sunken px-2 py-3">
-                    <dt className="text-xs text-ink-muted">Bought</dt>
+                    <dt className="text-xs text-ink-muted">{t("bought")}</dt>
                     <dd className="figure text-xl text-ink">{formatMoney(c.sales.total_sales, "NPR")}</dd>
                   </div>
                   <div className="rounded-control bg-sunken px-2 py-3">
-                    <dt className="text-xs text-ink-muted">To collect</dt>
+                    <dt className="text-xs text-ink-muted">{t("toCollect")}</dt>
                     <dd className={cx("figure text-xl", Number(c.sales.outstanding) > 0 ? "text-attention-ink" : "text-ink")}>{formatMoney(c.sales.outstanding, "NPR")}</dd>
                   </div>
                 </dl>
@@ -205,13 +217,13 @@ export function CustomerProfile() {
                         <span className="min-w-0">
                           <span className="flex flex-wrap items-center gap-2">
                             <span className="tabular font-medium text-ink">{o.order_number}</span>
-                            <Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>
+                            <Pill tone={STATUS_TONE[o.status]}>{labels.status(o.status)}</Pill>
                           </span>
                           <span className="block text-xs text-ink-subtle">{time.listTime(o.created_at)}</span>
                         </span>
                         <span className="text-right">
                           <span className="tabular block font-medium text-ink">{formatMoney(o.grand_total, "NPR")}</span>
-                          <span className="block text-xs text-ink-subtle">{PAYMENT_LABEL[o.payment_status]}</span>
+                          <span className="block text-xs text-ink-subtle">{labels.paymentStatus(o.payment_status)}</span>
                         </span>
                       </Link>
                     </li>
@@ -221,9 +233,9 @@ export function CustomerProfile() {
             )}
           </Panel>
 
-          <Panel title="Chats">
+          <Panel title={t("chats")}>
             {c.conversations.length === 0 ? (
-              <p className="text-sm text-ink-muted">No chats yet. This customer was added by hand.</p>
+              <p className="text-sm text-ink-muted">{t("noChats")}</p>
             ) : (
               <ul className="-my-2">
                 {c.conversations.map((cv) => (
@@ -243,7 +255,7 @@ export function CustomerProfile() {
         </DetailMain>
 
         <DetailSide>
-          <Panel title="Notes" description="Only your team can see these.">
+          <Panel title={t("notes")} description={t("notesHelp")}>
             {canWrite && (
               <form
                 className="mb-4"
@@ -253,18 +265,18 @@ export function CustomerProfile() {
                 }}
               >
                 <label htmlFor="note" className="sr-only">
-                  New note
+                  {t("newNote")}
                 </label>
                 <textarea
                   id="note"
                   rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Prefers delivery after 5 pm, pays by eSewa…"
+                  placeholder={t("notePlaceholder")}
                   className="w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
                 />
                 <Button type="submit" size="sm" className="mt-2" loading={addNote.isPending} disabled={!note.trim()}>
-                  Save note
+                  {t("saveNote")}
                 </Button>
               </form>
             )}
@@ -272,7 +284,7 @@ export function CustomerProfile() {
             {c.notes.length === 0 ? (
               <p className="flex items-center gap-2 text-sm text-ink-muted">
                 <StickyNote className="size-4 text-ink-subtle" aria-hidden />
-                No notes yet.
+                {t("noNotes")}
               </p>
             ) : (
               <ul className="grid gap-3">
