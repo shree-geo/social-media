@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ExternalLink, FileText, RefreshCw, SendHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/atoms/button";
@@ -12,8 +13,6 @@ import { cx } from "@/lib/cx";
 import type { MessageItem, TemplateItem, TemplateList } from "@/lib/inbox";
 
 const WHATSAPP_MANAGER = "https://business.facebook.com/wa/manage/message-templates/";
-
-const CATEGORY: Record<string, string> = { UTILITY: "Update", MARKETING: "Marketing", AUTHENTICATION: "Login code" };
 
 /** "order_update" → "Order update" */
 function title(name: string): string {
@@ -85,6 +84,8 @@ export function TemplateComposer({
   customerName: string;
   picker: ReactNode;
 }) {
+  const t = useTranslations("Inbox");
+  const categoryLabel = (c: string) => (t.has(`tplCategory${c}`) ? t(`tplCategory${c}`) : c);
   const queryClient = useQueryClient();
   const keyRef = useRef<string>(crypto.randomUUID());
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -102,9 +103,9 @@ export function TemplateComposer({
   });
 
   const items = list.data?.items ?? [];
-  const sendable = items.filter((t) => t.sendable);
-  const blocked = items.filter((t) => !t.sendable);
-  const chosen = sendable.find((t) => t.id === chosenId) ?? null;
+  const sendable = items.filter((tpl) => tpl.sendable);
+  const blocked = items.filter((tpl) => !tpl.sendable);
+  const chosen = sendable.find((tpl) => tpl.id === chosenId) ?? null;
 
   const send = useMutation({
     mutationFn: (template: TemplateItem) =>
@@ -125,7 +126,7 @@ export function TemplateComposer({
       queryClient.invalidateQueries({ queryKey: ["conversation"] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     },
-    onError: (err) => setError(err instanceof ApiError ? err.message : "Couldn't send. Check your connection and try again."),
+    onError: (err) => setError(err instanceof ApiError ? err.message : t("couldntSend")),
   });
 
   const pick = (id: string | null) => {
@@ -141,16 +142,15 @@ export function TemplateComposer({
     <div className="border-t border-line bg-surface px-3 pt-2 pb-3 sm:px-4">
       {picker}
       <div className="mb-2 rounded-control bg-attention-soft px-3 py-2 text-sm text-attention-ink">
-        <strong className="font-semibold">More than 24 hours since {customerName} last wrote.</strong> WhatsApp only lets you send a
-        template Meta has approved. When they reply, you can chat normally again.
+        <strong className="font-semibold">{t("tplOver24Bold", { name: customerName })}</strong> {t("tplOver24Rest")}
       </div>
 
       {list.isPending ? (
-        <Spinner label="Loading templates" />
+        <Spinner label={t("tplLoading")} />
       ) : list.isError ? (
         <p role="alert" className="flex items-center gap-1.5 py-2 text-sm text-danger">
           <AlertCircle className="size-4" aria-hidden />
-          {list.error instanceof ApiError ? list.error.message : "Couldn't load templates."}
+          {list.error instanceof ApiError ? list.error.message : t("tplLoadFailed")}
         </p>
       ) : (
         <>
@@ -163,26 +163,25 @@ export function TemplateComposer({
           {sendable.length === 0 ? (
             <div className="py-2 text-sm text-ink-muted">
               <p>
-                <strong className="font-semibold text-ink">No approved templates yet.</strong> Write one in WhatsApp Manager, for example
-                &ldquo;Namaste {"{{1}}"}, your order is ready.&rdquo; Meta usually reviews it within a day.
+                <strong className="font-semibold text-ink">{t("tplNoneBold")}</strong> {t("tplNoneRest", { example: "{{1}}" })}
               </p>
             </div>
           ) : !chosen ? (
-            <ul className="-mx-1 flex max-h-56 flex-col gap-1 overflow-y-auto px-1" aria-label="Approved templates">
-              {sendable.map((t) => (
-                <li key={t.id}>
+            <ul className="-mx-1 flex max-h-56 flex-col gap-1 overflow-y-auto px-1" aria-label={t("tplApproved")}>
+              {sendable.map((tpl) => (
+                <li key={tpl.id}>
                   <button
                     type="button"
-                    onClick={() => pick(t.id)}
+                    onClick={() => pick(tpl.id)}
                     className="w-full rounded-control border border-line px-3 py-2 text-left transition-colors hover:border-primary hover:bg-primary-soft/40"
                   >
                     <span className="flex items-center gap-2">
                       <FileText className="size-4 shrink-0 text-primary" aria-hidden />
-                      <span className="font-medium text-ink">{title(t.name)}</span>
-                      <span className="text-xs text-ink-subtle">{t.language}</span>
-                      {t.category && <Pill tone={t.category === "MARKETING" ? "attention" : "neutral"}>{CATEGORY[t.category] ?? t.category}</Pill>}
+                      <span className="font-medium text-ink">{title(tpl.name)}</span>
+                      <span className="text-xs text-ink-subtle">{tpl.language}</span>
+                      {tpl.category && <Pill tone={tpl.category === "MARKETING" ? "attention" : "neutral"}>{categoryLabel(tpl.category)}</Pill>}
                     </span>
-                    <span className="mt-0.5 line-clamp-2 block text-sm text-ink-muted">{t.body}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-sm text-ink-muted">{tpl.body}</span>
                   </button>
                 </li>
               ))}
@@ -197,7 +196,7 @@ export function TemplateComposer({
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-sm font-medium text-ink">{title(chosen.name)}</p>
                 <Button type="button" variant="ghost" size="sm" onClick={() => pick(null)}>
-                  Pick another
+                  {t("tplPickAnother")}
                 </Button>
               </div>
               <Preview template={chosen} values={values} />
@@ -206,12 +205,12 @@ export function TemplateComposer({
                   {chosen.variables.map((v) => (
                     <label key={v.key} className="block text-sm">
                       <span className="mb-0.5 block text-xs font-medium text-ink-muted">
-                        {v.component === "header" ? "Title" : "Blank"} {v.name}
+                        {v.component === "header" ? t("tplTitleHeader") : t("tplBlank")} {v.name}
                       </span>
                       <input
                         value={values[v.key] ?? ""}
                         onChange={(e) => setValues((cur) => ({ ...cur, [v.key]: e.target.value }))}
-                        placeholder={v.example ? `e.g. ${v.example}` : undefined}
+                        placeholder={v.example ? t("tplExample", { example: v.example }) : undefined}
                         maxLength={v.component === "header" ? 60 : 1024}
                         className="w-full rounded-control border border-line-strong bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
                       />
@@ -227,12 +226,10 @@ export function TemplateComposer({
               )}
               <div className="mt-2 flex items-center justify-between gap-3">
                 <p className="text-xs text-ink-subtle">
-                  {chosen.category === "MARKETING"
-                    ? "Meta charges for each marketing template, and may hold it back if this person gets many."
-                    : "Meta may charge for template messages."}
+                  {chosen.category === "MARKETING" ? t("tplChargeMarketing") : t("tplChargeOther")}
                 </p>
                 <Button type="submit" icon={SendHorizontal} loading={send.isPending} disabled={missing}>
-                  Send template
+                  {t("tplSend")}
                 </Button>
               </div>
             </form>
@@ -242,7 +239,7 @@ export function TemplateComposer({
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
               <span className="flex items-center gap-3">
                 <a href={WHATSAPP_MANAGER} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-                  Manage templates in WhatsApp Manager
+                  {t("tplManage")}
                   <ExternalLink className="size-3" aria-hidden />
                 </a>
                 <button
@@ -252,18 +249,18 @@ export function TemplateComposer({
                   className="inline-flex items-center gap-1 font-medium hover:text-ink disabled:opacity-50"
                 >
                   <RefreshCw className={cx("size-3", refresh.isPending && "animate-spin")} aria-hidden />
-                  Refresh
+                  {t("tplRefresh")}
                 </button>
               </span>
               {blocked.length > 0 && (
                 <details className="w-full">
                   <summary className="cursor-pointer">
-                    {blocked.length} template{blocked.length === 1 ? "" : "s"} can&apos;t be sent from here
+                    {t("tplBlocked", { count: blocked.length })}
                   </summary>
                   <ul className="mt-1 space-y-0.5 pl-4">
-                    {blocked.map((t) => (
-                      <li key={t.id}>
-                        <span className="font-medium text-ink">{title(t.name)}</span> ({t.language}): {t.unsupported_reason}
+                    {blocked.map((tpl) => (
+                      <li key={tpl.id}>
+                        <span className="font-medium text-ink">{title(tpl.name)}</span> ({tpl.language}): {tpl.unsupported_reason}
                       </li>
                     ))}
                   </ul>

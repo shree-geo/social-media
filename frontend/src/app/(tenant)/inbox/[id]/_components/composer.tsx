@@ -2,16 +2,19 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Check, Lock, MapPin, Package, Phone, SendHorizontal, ShoppingBag } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { IconButton } from "@/components/atoms/button";
 import { Modal } from "@/components/modal";
 import { ProductPicker } from "@/components/pickers";
+import { useLabels } from "@/hooks/use-labels";
+import { useTimeText } from "@/hooks/use-time-text";
 import { api, ApiError } from "@/lib/api";
-import { CHANNEL_LABEL, maxTextBytes } from "@/lib/channel-meta";
-import { type ConversationItem, type MessageItem, windowRemaining } from "@/lib/inbox";
-import { ASK_ADDRESS, ASK_PHONE, defaultTarget, lastWrote, productText, THANKS, windowHours } from "@/lib/inbox-thread";
+import { maxTextBytes } from "@/lib/channel-meta";
+import { type ConversationItem, type MessageItem } from "@/lib/inbox";
+import { defaultTarget, productText, windowHours } from "@/lib/inbox-thread";
 import { formatCount } from "@/lib/sales";
 
 import { QuickChip } from "./quick-chip";
@@ -19,6 +22,9 @@ import { ReplyVia } from "./reply-via";
 import { TemplateComposer } from "./template-composer";
 
 export function Composer({ conversation, orderHref }: { conversation: ConversationItem; orderHref: string | null }) {
+  const t = useTranslations("Inbox");
+  const labels = useLabels();
+  const { windowRemaining, lastWrote } = useTimeText();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +32,7 @@ export function Composer({ conversation, orderHref }: { conversation: Conversati
   const keyRef = useRef<string>(crypto.randomUUID());
   const threads = conversation.channels;
   const [picked, setPicked] = useState<string | null>(null);
-  const target = threads.find((t) => t.id === picked) ?? defaultTarget(conversation);
+  const target = threads.find((th) => th.id === picked) ?? defaultTarget(conversation);
   const remaining = target ? windowRemaining(target.reply_until) : null;
   const [picking, setPicking] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -53,7 +59,7 @@ export function Composer({ conversation, orderHref }: { conversation: Conversati
       queryClient.invalidateQueries({ queryKey: ["conversation"] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     },
-    onError: (err) => setError(err instanceof ApiError ? err.message : "Couldn't send. Check your connection and try again."),
+    onError: (err) => setError(err instanceof ApiError ? err.message : t("couldntSend")),
   });
 
   const picker =
@@ -74,7 +80,7 @@ export function Composer({ conversation, orderHref }: { conversation: Conversati
   }
 
   if (!target || !target.channel_connected || target.reply_mode === "closed" || !remaining) {
-    const channel = target ? (CHANNEL_LABEL[target.provider] ?? target.provider) : "This channel";
+    const channel = target ? labels.channel(target.provider) : t("channelDisconnected");
     return (
       <div className="border-t border-line bg-attention-soft px-4 pt-2 pb-3 text-sm text-attention-ink">
         {picker}
@@ -82,13 +88,17 @@ export function Composer({ conversation, orderHref }: { conversation: Conversati
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
           {target && !target.channel_connected ? (
             <p>
-              <strong className="font-semibold">{channel} is disconnected.</strong> Reconnect it on the Channels page to reply here.
+              <strong className="font-semibold">{t("disconnectedBold", { channel })}</strong> {t("disconnectedRest")}
             </p>
           ) : (
             <p>
-              <strong className="font-semibold">Reply window closed.</strong> {conversation.customer.display_name.split(" ")[0]} last wrote on{" "}
-              {channel} {lastWrote(target?.last_inbound_at ?? null)}. {channel} allows replies for {target ? windowHours(target) : 24} hours after a
-              customer&apos;s message, so you can reply again as soon as they write.
+              <strong className="font-semibold">{t("windowClosedBold")}</strong>{" "}
+              {t("windowClosedRest", {
+                name: conversation.customer.display_name.split(" ")[0],
+                channel,
+                ago: lastWrote(target?.last_inbound_at ?? null),
+                hours: target ? windowHours(target) : 24,
+              })}
             </p>
           )}
         </div>
@@ -118,16 +128,16 @@ export function Composer({ conversation, orderHref }: { conversation: Conversati
           {error}
         </p>
       )}
-      <div className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5" aria-label="Quick replies">
+      <div className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5" aria-label={t("quickReplies")}>
         <QuickChip icon={Package} onClick={() => setPicking(true)}>
-          Send product
+          {t("sendProduct")}
         </QuickChip>
-        <QuickChip icon={MapPin} onClick={() => insert(ASK_ADDRESS)}>
-          Ask for address
+        <QuickChip icon={MapPin} onClick={() => insert(t("quickAddress"))}>
+          {t("askAddress")}
         </QuickChip>
         {!conversation.customer.phone_e164 && (
-          <QuickChip icon={Phone} onClick={() => insert(ASK_PHONE)}>
-            Ask for phone
+          <QuickChip icon={Phone} onClick={() => insert(t("quickPhone"))}>
+            {t("askPhone")}
           </QuickChip>
         )}
         {orderHref && (
@@ -136,16 +146,16 @@ export function Composer({ conversation, orderHref }: { conversation: Conversati
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-sm font-medium whitespace-nowrap text-primary hover:bg-primary hover:text-on-primary"
           >
             <ShoppingBag className="size-3.5" aria-hidden />
-            Create order
+            {t("createOrder")}
           </Link>
         )}
-        <QuickChip icon={Check} onClick={() => insert(THANKS)}>
-          Order confirmed
+        <QuickChip icon={Check} onClick={() => insert(t("quickThanks"))}>
+          {t("orderConfirmed")}
         </QuickChip>
       </div>
       <div className="flex items-end gap-2">
         <label htmlFor="reply" className="sr-only">
-          Write a reply
+          {t("writeReply")}
         </label>
         <textarea
           ref={box}
@@ -159,35 +169,34 @@ export function Composer({ conversation, orderHref }: { conversation: Conversati
               submit();
             }
           }}
-          placeholder="Write a reply"
+          placeholder={t("writeReply")}
           maxLength={4096}
           className="max-h-40 min-h-11 flex-1 resize-none rounded-bubble border border-line-strong bg-paper px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
         />
-        <IconButton type="submit" icon={SendHorizontal} label="Send" variant="primary" size="touch" className="rounded-full" disabled={send.isPending || !text.trim() || tooLong} />
+        <IconButton type="submit" icon={SendHorizontal} label={t("send")} variant="primary" size="touch" className="rounded-full" disabled={send.isPending || !text.trim() || tooLong} />
       </div>
       {tooLong && (
         <p role="alert" className="mt-1.5 px-1 text-xs font-medium text-danger">
-          Too long for {CHANNEL_LABEL[target.provider]}: {formatCount(bytes)} of {formatCount(byteLimit ?? 0)} bytes (Nepali letters
-          count as 3). Shorten it or send it in two parts.
+          {t("tooLong", { channel: labels.channel(target.provider), bytes: formatCount(bytes), limit: formatCount(byteLimit ?? 0) })}
         </p>
       )}
       {target.reply_mode === "human_agent" ? (
         <p className="mt-1.5 px-1 text-xs text-attention-ink">
-          <strong className="font-semibold">The 24-hour window has closed.</strong> {CHANNEL_LABEL[target.provider] ?? target.provider} lets a
-          person on your team keep replying for {remaining} more. Answer the customer yourself; no automatic or promotional messages.
+          <strong className="font-semibold">{t("humanAgentBold")}</strong>{" "}
+          {t("humanAgentRest", { channel: labels.channel(target.provider), remaining })}
         </p>
       ) : (
         <p className="mt-1.5 px-1 text-xs text-ink-subtle">
-          You can reply on {CHANNEL_LABEL[target.provider] ?? target.provider} for {remaining} more.
-          <span className="hidden sm:inline"> Enter sends, Shift+Enter adds a line.</span>
+          {t("canReply", { channel: labels.channel(target.provider), remaining })}
+          <span className="hidden sm:inline"> {t("enterSends")}</span>
         </p>
       )}
       {picking && (
-        <Modal title="Send a product" onClose={() => setPicking(false)}>
-          <p className="mb-3 text-sm text-ink-muted">Adds the name, price and link to your reply. You can edit it before sending.</p>
+        <Modal title={t("sendAProduct")} onClose={() => setPicking(false)}>
+          <p className="mb-3 text-sm text-ink-muted">{t("sendProductHelp")}</p>
           <ProductPicker
             onPick={(p, v) => {
-              insert(productText(p, v));
+              insert(productText(p, v, t("productOutOfStock")));
               setPicking(false);
             }}
           />

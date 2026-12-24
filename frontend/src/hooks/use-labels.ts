@@ -18,6 +18,7 @@ export function useLabels() {
       channel: pick("Channel"),
       leadSource: pick("LeadSource"),
       lostReason: pick("LostReason"),
+      classification: pick("Classification"),
     };
   }, [t]);
 }

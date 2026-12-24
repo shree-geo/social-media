@@ -11,12 +11,13 @@ import { Checkbox } from "@/components/molecules/form-fields";
 import { LoadMore } from "@/components/molecules/load-more";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
+import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
-import { formatTime } from "@/lib/inbox";
 import { PAYMENT_METHOD_LABEL, formatMoney, type Payment } from "@/lib/sales";
 
 export function PaymentsView() {
+  const time = useTimeText();
   const [method, setMethod] = useState("");
   const [voided, setVoided] = useState(false);
 
@@ -80,7 +81,7 @@ export function PaymentsView() {
                     {p.type === "refund" ? "− " : ""}
                     {formatMoney(p.amount, p.currency)}
                   </span>
-                  <span className="block text-xs text-ink-subtle">{formatTime(p.paid_at)}</span>
+                  <span className="block text-xs text-ink-subtle">{time.listTime(p.paid_at)}</span>
                 </span>
               </Link>
             </li>

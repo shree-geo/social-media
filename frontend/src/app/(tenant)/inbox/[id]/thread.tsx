@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Target, UserRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -13,8 +14,10 @@ import { LeadSheet } from "@/components/lead-sheet";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { LoadMore } from "@/components/molecules/load-more";
 import { useMe } from "@/components/tenant-shell";
+import { useLabels } from "@/hooks/use-labels";
+import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
-import { type ConversationItem, dayLabel, type MessageItem, type MessagePage } from "@/lib/inbox";
+import { type ConversationItem, type MessageItem, type MessagePage } from "@/lib/inbox";
 import { threadLabel } from "@/lib/inbox-thread";
 
 import { Composer } from "./_components/composer";
@@ -24,6 +27,9 @@ import { Bubble } from "./_components/message-bubble";
 import { SortControl } from "./_components/sort-control";
 
 export function Thread() {
+  const t = useTranslations("Inbox");
+  const labels = useLabels();
+  const { dayLabel } = useTimeText();
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const me = useMe();
@@ -55,7 +61,7 @@ export function Thread() {
     enabled: !!conversation.data,
   });
 
-  const unread = multi ? threads.reduce((sum, t) => sum + t.unread_count, 0) : (conversation.data?.unread_count ?? 0);
+  const unread = multi ? threads.reduce((sum, th) => sum + th.unread_count, 0) : (conversation.data?.unread_count ?? 0);
   useEffect(() => {
     if (unread > 0) {
       api("tenant", "POST", `/api/v1/conversations/${id}/read${multi ? "?all_channels=true" : ""}`)
@@ -76,8 +82,8 @@ export function Thread() {
   if (conversation.error) {
     return (
       <section className="flex flex-1 items-center justify-center">
-        <EmptyState icon={AlertCircle} title="This chat isn't available">
-          It may have been removed, or you may not have access to it.
+        <EmptyState icon={AlertCircle} title={t("chatUnavailable")}>
+          {t("chatUnavailableBody")}
         </EmptyState>
       </section>
     );
@@ -88,24 +94,24 @@ export function Thread() {
   // API returns newest first; show oldest at the top.
   const ordered = (messages.data?.pages.flatMap((p) => p.items) ?? []).slice().reverse();
   const channelOf = (m: MessageItem) => {
-    const t = multi ? threads.find((x) => x.id === m.conversation_id) : undefined;
-    return t ? { label: threadLabel(t, threads), provider: t.provider } : undefined;
+    const th = multi ? threads.find((x) => x.id === m.conversation_id) : undefined;
+    return th ? { label: threadLabel(th, threads, labels.channel), provider: th.provider } : undefined;
   };
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-paper" aria-label={`Chat with ${c.customer.display_name}`}>
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-paper" aria-label={t("chatWith", { name: c.customer.display_name })}>
         <header className="flex items-center gap-3 border-b border-line bg-surface px-3 py-2.5 sm:px-4">
-          <Link href="/inbox" className="grid size-10 place-items-center rounded-control text-ink-muted md:hidden" aria-label="Back to inbox">
+          <Link href="/inbox" className="grid size-10 place-items-center rounded-control text-ink-muted md:hidden" aria-label={t("backToInbox")}>
             <ArrowLeft className="size-5" aria-hidden />
           </Link>
-          <Link href={`/customers/${c.customer.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-control" title="Customer profile">
+          <Link href={`/customers/${c.customer.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-control" title={t("customerProfile")}>
             <Avatar name={c.customer.display_name} channel={c.provider} />
             <span className="min-w-0">
               <span className="block truncate text-base font-semibold text-ink">{c.customer.display_name}</span>
               <span className="flex flex-wrap gap-x-3">
                 {multi ? (
-                  [...new Set(threads.map((t) => t.provider))].map((p) => <ChannelTag key={p} channel={p} />)
+                  [...new Set(threads.map((th) => th.provider))].map((p) => <ChannelTag key={p} channel={p} />)
                 ) : (
                   <ChannelTag channel={c.provider} />
                 )}
@@ -115,8 +121,8 @@ export function Thread() {
           {canLead && (!c.open_lead || canReadLeads) && <SortControl conversation={c} />}
           {canLead && !c.open_lead && c.classification === "lead" && (
             <Button size="sm" icon={Target} onClick={() => setLeadSheet({})}>
-              <span className="hidden sm:inline">Create lead</span>
-              <span className="sr-only sm:hidden">Create lead</span>
+              <span className="hidden sm:inline">{t("createLead")}</span>
+              <span className="sr-only sm:hidden">{t("createLead")}</span>
             </Button>
           )}
           <Link
@@ -124,14 +130,14 @@ export function Thread() {
             className="hidden items-center gap-1.5 rounded-control border border-line px-3 py-2 text-sm text-ink-muted hover:border-line-strong hover:text-ink lg:inline-flex xl:hidden"
           >
             <UserRound className="size-4" aria-hidden />
-            Profile
+            {t("profile")}
           </Link>
         </header>
         {c.open_lead && canReadLeads && <LeadStrip leadId={c.open_lead.id} canWrite={canLead} canOrder={canOrder} />}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
           {messages.hasNextPage && (
-            <LoadMore className="mb-2" onClick={() => messages.fetchNextPage()}>Show earlier messages</LoadMore>
+            <LoadMore className="mb-2" onClick={() => messages.fetchNextPage()}>{t("showEarlier")}</LoadMore>
           )}
           <ol className="mx-auto max-w-3xl">
             {ordered.map((m, i) => {

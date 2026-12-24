@@ -2,7 +2,6 @@ import { useSyncExternalStore } from "react";
 
 import { type StageTone } from "@/components/atoms/pill";
 
-import { shortDay } from "./dates";
 
 export type LeadStage = "NEW" | "CONTACTED" | "INTERESTED" | "NEGOTIATING" | "WON" | "LOST";
 
@@ -45,8 +44,6 @@ export const LOST_REASON_LABEL: Record<string, string> = {
   not_serious: "Just asking",
   other: "Other",
 };
-
-export const LABEL_TEXT: Record<string, string> = { lead: "Lead", support: "Support", spam: "Spam" };
 
 export type Person = { id: string; full_name: string };
 
@@ -104,23 +101,6 @@ export type OpenLeadRef = {
 
 export function isOpen(stage: string): boolean {
   return (OPEN_STAGES as string[]).includes(stage);
-}
-
-/** "Today 4:30 PM", "Tomorrow 10:00 AM", "Fri 2:00 PM", "11 Kartik", plus whether it's overdue. */
-export function followupText(iso: string | null): { text: string; overdue: boolean; today: boolean } | null {
-  if (!iso) return null;
-  const at = new Date(iso);
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const dayDiff = Math.round((new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime() - startOfToday.getTime()) / 86_400_000);
-  const time = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  let text: string;
-  if (dayDiff === 0) text = `Today ${time}`;
-  else if (dayDiff === 1) text = `Tomorrow ${time}`;
-  else if (dayDiff === -1) text = `Yesterday ${time}`;
-  else if (dayDiff > 1 && dayDiff < 7) text = `${at.toLocaleDateString([], { weekday: "short" })} ${time}`;
-  else text = shortDay(at);
-  return { text, overdue: at.getTime() < now.getTime(), today: dayDiff === 0 };
 }
 
 /** Quick follow-up choices, as ISO strings computed from "now" in the browser's timezone. */

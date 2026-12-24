@@ -14,8 +14,8 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
+import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
-import { formatTime } from "@/lib/inbox";
 import { PAYMENT_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney, type OrderSummary } from "@/lib/sales";
 
 const VIEWS = [
@@ -24,6 +24,7 @@ const VIEWS = [
 ] as const;
 
 export function OrdersView() {
+  const time = useTimeText();
   const me = useMe();
   const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("open");
   const [status, setStatus] = useState("");
@@ -115,7 +116,7 @@ export function OrdersView() {
                       <span className="block truncate text-sm text-ink-muted md:hidden">
                         {o.customer.display_name} · {SOURCE_LABEL[o.source_channel] ?? o.source_channel}
                       </span>
-                      <span className="hidden text-sm text-ink-subtle md:block">{formatTime(o.created_at)}</span>
+                      <span className="hidden text-sm text-ink-subtle md:block">{time.listTime(o.created_at)}</span>
                     </span>
                     <span className="hidden min-w-0 md:block">
                       <span className="block truncate text-ink">{o.customer.display_name}</span>
@@ -130,7 +131,7 @@ export function OrdersView() {
                     <span className="text-right">
                       <span className="tabular block font-semibold text-ink">{formatMoney(o.grand_total, o.currency)}</span>
                       <span className="block text-xs text-ink-subtle md:hidden">
-                        {PAYMENT_LABEL[o.payment_status]} · {formatTime(o.created_at)}
+                        {PAYMENT_LABEL[o.payment_status]} · {time.listTime(o.created_at)}
                       </span>
                     </span>
                   </Link>

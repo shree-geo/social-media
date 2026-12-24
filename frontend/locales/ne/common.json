@@ -64,5 +64,38 @@
     ],
     "today": "आज",
     "yesterday": "हिजो"
+  },
+  "Time": {
+    "now": "अहिले",
+    "minutesShort": "{n} मि",
+    "hoursShort": "{n} घ",
+    "weekdays": [
+      "आइतबार",
+      "सोमबार",
+      "मंगलबार",
+      "बुधबार",
+      "बिहीबार",
+      "शुक्रबार",
+      "शनिबार"
+    ],
+    "weekdaysShort": [
+      "आइत",
+      "सोम",
+      "मंगल",
+      "बुध",
+      "बिही",
+      "शुक्र",
+      "शनि"
+    ],
+    "followToday": "आज {time}",
+    "followTomorrow": "भोलि {time}",
+    "followYesterday": "हिजो {time}",
+    "followWeekday": "{day} {time}",
+    "remMinutes": "{count, plural, one {# मिनेट} other {# मिनेट}}",
+    "remHours": "{count, plural, one {# घण्टा} other {# घण्टा}}",
+    "remDays": "{count, plural, one {# दिन} other {# दिन}}",
+    "wroteNever": "कहिल्यै होइन",
+    "wroteHours": "{count, plural, one {# घण्टा अघि} other {# घण्टा अघि}}",
+    "wroteDays": "{count, plural, one {# दिन अघि} other {# दिन अघि}}"
   }
 }

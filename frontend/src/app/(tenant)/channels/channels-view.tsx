@@ -12,10 +12,10 @@ import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
+import { useTimeText } from "@/hooks/use-time-text";
 import { ApiError, api } from "@/lib/api";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
 import { cx } from "@/lib/cx";
-import { formatTime } from "@/lib/inbox";
 
 const HEALTH = {
   healthy: { label: "Working", icon: CheckCircle2, className: "text-success" },
@@ -71,6 +71,7 @@ function DisconnectDialog({ channel, onClose }: { channel: ChannelCard; onClose:
 }
 
 function ChannelRow({ channel, onDisconnect }: { channel: ChannelCard; onDisconnect: () => void }) {
+  const time = useTimeText();
   const check = useCheckChannel();
   const health = HEALTH[channel.health_status] ?? HEALTH.healthy;
   const Icon = health.icon;
@@ -101,7 +102,7 @@ function ChannelRow({ channel, onDisconnect }: { channel: ChannelCard; onDisconn
           <dt className="text-ink-subtle">Messages today</dt>
           <dt className="text-ink-subtle">Last message</dt>
           <dd className="font-medium text-ink">{channel.messages_today}</dd>
-          <dd className="font-medium text-ink">{channel.last_webhook_at ? formatTime(channel.last_webhook_at) : "None yet"}</dd>
+          <dd className="font-medium text-ink">{channel.last_webhook_at ? time.listTime(channel.last_webhook_at) : "None yet"}</dd>
         </dl>
       )}
       <div className="ml-auto flex flex-wrap gap-2">

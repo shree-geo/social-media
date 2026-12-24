@@ -1,19 +1,21 @@
 "use client";
 
 import { AlertCircle, Check, CheckCheck, Clock, Paperclip, Target } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { CHANNEL_DOT } from "@/lib/channel-meta";
 import { cx } from "@/lib/cx";
 import { clockTime, type MessageItem } from "@/lib/inbox";
 
 export function DeliveryStatus({ status }: { status: string }) {
+  const t = useTranslations("Inbox");
   const map: Record<string, { icon: typeof Check; label: string; className?: string }> = {
-    queued: { icon: Clock, label: "Sending" },
-    sending: { icon: Clock, label: "Sending" },
-    sent: { icon: Check, label: "Sent" },
-    delivered: { icon: CheckCheck, label: "Delivered" },
-    read: { icon: CheckCheck, label: "Read", className: "text-attention" },
-    failed: { icon: AlertCircle, label: "Not sent" },
+    queued: { icon: Clock, label: t("statusSending") },
+    sending: { icon: Clock, label: t("statusSending") },
+    sent: { icon: Check, label: t("statusSent") },
+    delivered: { icon: CheckCheck, label: t("statusDelivered") },
+    read: { icon: CheckCheck, label: t("statusRead"), className: "text-attention" },
+    failed: { icon: AlertCircle, label: t("statusFailed") },
   };
   const entry = map[status] ?? map.sent;
   const Icon = entry.icon;
@@ -37,6 +39,7 @@ export function Bubble({
   channel?: { label: string; provider: string };
   onMakeLead?: (text: string) => void;
 }) {
+  const t = useTranslations("Inbox");
   const mine = message.direction === "outbound";
   const failed = message.status === "failed";
   return (
@@ -53,7 +56,7 @@ export function Bubble({
           {message.body ? (
             <p className="text-base break-words whitespace-pre-wrap">{message.body}</p>
           ) : (
-            <p className="italic opacity-80">Sent a {message.message_type}</p>
+            <p className="italic opacity-80">{t("sentA", { type: message.message_type })}</p>
           )}
           {message.buttons && message.buttons.length > 0 && (
             <div className={cx("mt-2 flex flex-wrap gap-1.5 border-t pt-2", mine ? "border-on-primary/25" : "border-line")}>
@@ -67,7 +70,7 @@ export function Bubble({
           {message.attachments.map((a) => (
             <p key={a.id} className="mt-1 flex items-center gap-1.5 text-sm opacity-90">
               <Paperclip className="size-4" aria-hidden />
-              {a.filename ?? a.mime_type ?? "Attachment"}
+              {a.filename ?? a.mime_type ?? t("attachment")}
               {a.caption && <span className="opacity-80">{a.caption}</span>}
             </p>
           ))}
@@ -83,8 +86,8 @@ export function Bubble({
                 {channel.label}
               </span>
             )}
-            {message.sender_type === "external_app" && <span>From phone app</span>}
-            {message.message_type === "template" && <span title={message.template_name ?? undefined}>Template</span>}
+            {message.sender_type === "external_app" && <span>{t("fromPhoneApp")}</span>}
+            {message.message_type === "template" && <span title={message.template_name ?? undefined}>{t("template")}</span>}
             <time dateTime={message.timestamp}>{clockTime(message.timestamp)}</time>
             {mine && <DeliveryStatus status={message.status} />}
           </p>
@@ -96,13 +99,13 @@ export function Bubble({
             className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 hover:bg-primary-soft focus-visible:opacity-100 [@media(hover:none)]:hidden"
           >
             <Target className="size-3.5" aria-hidden />
-            Add to lead
+            {t("addToLead")}
           </button>
         )}
         {failed && (
           <p className="mt-1 flex items-start justify-end gap-1 text-right text-xs text-danger">
             <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            Not sent{message.error_message ? `: ${message.error_message}` : ""}
+            {message.error_message ? t("notSentWhy", { why: message.error_message }) : t("notSent")}
           </p>
         )}
       </div>

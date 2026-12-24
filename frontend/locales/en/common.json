@@ -64,5 +64,38 @@
     ],
     "today": "Today",
     "yesterday": "Yesterday"
+  },
+  "Time": {
+    "now": "now",
+    "minutesShort": "{n}m",
+    "hoursShort": "{n}h",
+    "weekdays": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "weekdaysShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "followToday": "Today {time}",
+    "followTomorrow": "Tomorrow {time}",
+    "followYesterday": "Yesterday {time}",
+    "followWeekday": "{day} {time}",
+    "remMinutes": "{count, plural, one {# minute} other {# minutes}}",
+    "remHours": "{count, plural, one {# hour} other {# hours}}",
+    "remDays": "{count, plural, one {# day} other {# days}}",
+    "wroteNever": "never",
+    "wroteHours": "{count, plural, one {# hour ago} other {# hours ago}}",
+    "wroteDays": "{count, plural, one {# day ago} other {# days ago}}"
   }
 }

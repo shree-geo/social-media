@@ -43,6 +43,11 @@
       "NEGOTIATING": "Negotiating",
       "WON": "Won",
       "LOST": "Lost"
+    },
+    "Classification": {
+      "lead": "Lead",
+      "support": "Support",
+      "spam": "Spam"
     }
   }
 }

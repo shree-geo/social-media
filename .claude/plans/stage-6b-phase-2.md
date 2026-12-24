@@ -34,3 +34,9 @@ Deliveries, payments, products, channels, staff, settings, activity, account (ph
 - `locales/*/labels.json` holds the words for status, stage, channel, lead source and lost reason; `hooks/use-labels.ts` reads them. The lists in `lib/sales.ts` and `lib/leads.ts` stay for pages not yet translated.
 - `locales/*/reports.json` holds the report cards; `hooks/use-report-format.ts` gives money (lakh/crore), counts, reply times and chart labels.
 - Money keeps the `Rs.` prefix in both languages (matches invoices and `formatMoney`): on the user's wording list.
+
+## 2b as built
+- `locales/*/inbox.json` (`Inbox`), `Time` section in `common.json`, `Classification` words in `labels.json`.
+- `hooks/use-time-text.ts` replaces `formatTime`, `dayLabel`, `windowRemaining`, `lastWrote` and `followupText` (removed from `lib/`). Six other pages now use it for their times (orders, payments, customers, customer 360, channels, leads).
+- The quick replies sent to customers (address, phone, order confirmed) follow the chosen language; the agent can edit before sending.
+- Still English on purpose: the stage drop-down (`StageSelect`, `LeadSheet` in 2c), the product picker (2d), server error text, page titles in the browser tab.

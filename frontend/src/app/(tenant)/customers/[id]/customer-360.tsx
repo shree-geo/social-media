@@ -18,9 +18,10 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { useDates } from "@/hooks/use-dates";
+import { useTimeText } from "@/hooks/use-time-text";
 import { ApiError, api } from "@/lib/api";
 import { cx } from "@/lib/cx";
-import { formatPhone, formatTime, type Customer360 } from "@/lib/inbox";
+import { formatPhone, type Customer360 } from "@/lib/inbox";
 import { STAGE_LABEL, STAGE_TONE, type LeadPage } from "@/lib/leads";
 import { PAYMENT_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney } from "@/lib/sales";
 
@@ -76,6 +77,7 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
 }
 
 export function CustomerProfile() {
+  const time = useTimeText();
   const d = useDates();
   const { id } = useParams<{ id: string }>();
   const me = useMe();
@@ -205,7 +207,7 @@ export function CustomerProfile() {
                             <span className="tabular font-medium text-ink">{o.order_number}</span>
                             <Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>
                           </span>
-                          <span className="block text-xs text-ink-subtle">{formatTime(o.created_at)}</span>
+                          <span className="block text-xs text-ink-subtle">{time.listTime(o.created_at)}</span>
                         </span>
                         <span className="text-right">
                           <span className="tabular block font-medium text-ink">{formatMoney(o.grand_total, "NPR")}</span>
@@ -231,7 +233,7 @@ export function CustomerProfile() {
                         <ChannelTag channel={cv.provider} />
                         <span className="block truncate text-ink">{cv.last_message_preview}</span>
                       </span>
-                      <span className="tabular shrink-0 text-xs text-ink-subtle">{formatTime(cv.last_message_at)}</span>
+                      <span className="tabular shrink-0 text-xs text-ink-subtle">{time.listTime(cv.last_message_at)}</span>
                     </Link>
                   </li>
                 ))}

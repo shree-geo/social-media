@@ -34,6 +34,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 20 | Medium | Order progress labels cut off on a phone; intermittent hydration mismatch on pages that wait for the signed-in user (Stage 7d) | order detail, all tenant pages | A (option A) | Done | Yes at 432px in Chrome (QA owner); admin pages at phone width not checked |
 | 21 | High | The app was English only (Stage 6b phase 1: language switch, shell and navigation, login screens, shared states, dashboard top half in Nepali) | shell, auth, dashboard | next-intl, cookie | Done for phase 1 (messages split per feature in `frontend/locales/`, `npm run check:locales`); rest of the pages are phase 2 | Yes in Chrome (both languages); Nepali wording awaiting the user's review |
 | 22 | High | Dates and the dashboard report were English only (Stage 6b step 2a: Nepali month names, Today/Yesterday, report cards, chart labels, status and channel words from locale files) | dashboard, all pages with dates | next-intl, `useDates`, `useLabels`, `useReportFormat` | Done, awaiting commit |
+| 23 | High | The inbox was English only (Stage 6b step 2b: list, filters, chat, composer, WhatsApp templates, customer panel; times and follow-ups in one `useTimeText` hook) | inbox, plus time text on orders, payments, customers, channels, leads | next-intl, `locales/*/inbox.json` | Done, awaiting commit |
 
 ## Open items
 

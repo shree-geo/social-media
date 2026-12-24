@@ -9,14 +9,16 @@ import { Alert } from "@/components/molecules/alert";
 import { Panel } from "@/components/molecules/panel";
 import { INPUT } from "@/components/pickers";
 import { usePatch } from "@/hooks/use-lead-patch";
+import { useTimeText } from "@/hooks/use-time-text";
 import { cx } from "@/lib/cx";
-import { followupPresets, followupText, fromLocalInput, isOpen, type Lead, toLocalInput } from "@/lib/leads";
+import { followupPresets, fromLocalInput, isOpen, type Lead, toLocalInput } from "@/lib/leads";
 
 export function FollowupPanel({ lead, canWrite }: { lead: Lead; canWrite: boolean }) {
+  const time = useTimeText();
   const patch = usePatch(lead);
   const [custom, setCustom] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const due = followupText(lead.next_followup_at);
+  const due = time.followup(lead.next_followup_at);
   const open = isOpen(lead.stage);
   return (
     <Panel title="Next follow-up">

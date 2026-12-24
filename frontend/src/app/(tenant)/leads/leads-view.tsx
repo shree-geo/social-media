@@ -19,6 +19,7 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
+import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import {
@@ -27,7 +28,6 @@ import {
   STAGE_HINT,
   STAGE_LABEL,
   STAGE_TONE,
-  followupText,
   type LeadPage,
   type LeadStage,
   type LeadSummary,
@@ -51,7 +51,8 @@ const STAGE_FILTERS = [
 ];
 
 export function FollowupBadge({ at }: { at: string | null }) {
-  const due = followupText(at);
+  const time = useTimeText();
+  const due = time.followup(at);
   if (!due) return null;
   return (
     <span

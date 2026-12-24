@@ -13,8 +13,9 @@ import { FilterBar, SearchBox } from "@/components/molecules/filter-bar";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
+import { useTimeText } from "@/hooks/use-time-text";
 import { ApiError, api } from "@/lib/api";
-import { formatPhone, formatTime, type CustomerListItem } from "@/lib/inbox";
+import { formatPhone, type CustomerListItem } from "@/lib/inbox";
 
 type Duplicate = {
   id: string;
@@ -117,6 +118,7 @@ function Duplicates() {
 }
 
 export function CustomersView() {
+  const time = useTimeText();
   const me = useMe();
   const [q, setQ] = useState("");
   const search = useDeferredValue(q.trim());
@@ -155,7 +157,7 @@ export function CustomersView() {
                     ))}
                   </span>
                 </span>
-                <span className="tabular shrink-0 text-xs text-ink-subtle">{formatTime(c.last_interaction_at)}</span>
+                <span className="tabular shrink-0 text-xs text-ink-subtle">{time.listTime(c.last_interaction_at)}</span>
               </Link>
             </li>
           ))}
