@@ -4,6 +4,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Search, UserPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
@@ -22,6 +23,7 @@ export const INPUT_BASE =
 export const INPUT = "w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none";
 
 export function CustomerPicker({ onPick }: { onPick: (c: { id: string; display_name: string }) => void }) {
+  const t = useTranslations("Pickers");
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -40,7 +42,7 @@ export function CustomerPicker({ onPick }: { onPick: (c: { id: string; display_n
       const created = await api<{ id: string; display_name: string }>("tenant", "POST", "/api/v1/customers", { display_name: name, phone: phone || null });
       onPick(created);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't add the customer.");
+      setError(err instanceof ApiError ? err.message : t("couldntAddCustomer"));
     }
   }
 
@@ -49,15 +51,15 @@ export function CustomerPicker({ onPick }: { onPick: (c: { id: string; display_n
       <div className="rounded-control border border-line p-4">
         {error && <Alert tone="error">{error}</Alert>}
         <div className="grid gap-3 sm:grid-cols-2">
-          <input className={INPUT} placeholder="Customer name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Customer name" />
-          <input className={INPUT} placeholder="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" aria-label="Phone" />
+          <input className={INPUT} placeholder={t("customerName")} value={name} onChange={(e) => setName(e.target.value)} aria-label={t("customerName")} />
+          <input className={INPUT} placeholder={t("phoneOptional")} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" aria-label={t("phone")} />
         </div>
         <div className="mt-3 flex gap-2">
           <Button type="button" size="sm" onClick={create} disabled={!name.trim()}>
-            Add customer
+            {t("addCustomer")}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setAdding(false)}>
-            Back to search
+            {t("backToSearch")}
           </Button>
         </div>
       </div>
@@ -67,7 +69,7 @@ export function CustomerPicker({ onPick }: { onPick: (c: { id: string; display_n
     <div>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-        <input className={cx(INPUT, "pl-9")} placeholder="Search by name or phone" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find customer" />
+        <input className={cx(INPUT, "pl-9")} placeholder={t("searchCustomerPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("findCustomer")} />
       </div>
       {search && (
         <ul className="mt-2 overflow-hidden rounded-control border border-line">
@@ -80,17 +82,18 @@ export function CustomerPicker({ onPick }: { onPick: (c: { id: string; display_n
               </button>
             </li>
           ))}
-          {results.data?.items.length === 0 && <li className="px-3 py-2 text-sm text-ink-muted">No one found.</li>}
+          {results.data?.items.length === 0 && <li className="px-3 py-2 text-sm text-ink-muted">{t("noOneFound")}</li>}
         </ul>
       )}
       <Button variant="quiet" size="sm" icon={UserPlus} onClick={() => setAdding(true)} className="mt-2">
-        New customer (phone or walk-in)
+        {t("newCustomer")}
       </Button>
     </div>
   );
 }
 
 export function ProductPicker({ onPick }: { onPick: (p: Product, v: Variant) => void }) {
+  const t = useTranslations("Pickers");
   const [q, setQ] = useState("");
   const search = useDeferredValue(q.trim());
   const products = useQuery({
@@ -101,7 +104,7 @@ export function ProductPicker({ onPick }: { onPick: (p: Product, v: Variant) => 
     <div>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-        <input className={cx(INPUT, "pl-9")} placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find product" />
+        <input className={cx(INPUT, "pl-9")} placeholder={t("searchProducts")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("findProduct")} />
       </div>
       <ul className="mt-2 max-h-64 overflow-y-auto rounded-control border border-line">
         {products.data?.items.flatMap((p) =>
@@ -115,7 +118,7 @@ export function ProductPicker({ onPick }: { onPick: (p: Product, v: Variant) => 
                       {p.name}
                       {p.variants.length > 1 ? ` (${v.name})` : ""}
                     </span>
-                    {v.stock !== null && <span className="text-xs text-ink-subtle">{Number(v.stock)} in stock</span>}
+                    {v.stock !== null && <span className="text-xs text-ink-subtle">{t("inStock", { count: Number(v.stock) })}</span>}
                   </span>
                   <span className="tabular text-sm text-ink">{formatMoney(v.price, "NPR")}</span>
                 </button>
@@ -124,7 +127,13 @@ export function ProductPicker({ onPick }: { onPick: (p: Product, v: Variant) => 
         )}
         {products.data?.items.length === 0 && (
           <li className="px-3 py-2 text-sm text-ink-muted">
-            No products found. <Link href="/products" className="text-primary underline">Add products</Link> first.
+            {t.rich("noProducts", {
+              link: (chunks) => (
+                <Link href="/products" className="text-primary underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </li>
         )}
       </ul>

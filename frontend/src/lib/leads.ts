@@ -17,15 +17,6 @@ export const STAGE_LABEL: Record<string, string> = {
   LOST: "Lost",
 };
 
-export const STAGE_HINT: Record<string, string> = {
-  NEW: "Just came in",
-  CONTACTED: "We replied or called",
-  INTERESTED: "Wants it, asking details",
-  NEGOTIATING: "Talking price or delivery",
-  WON: "Became an order",
-  LOST: "Didn't buy",
-};
-
 export const STAGE_TONE: Record<string, StageTone> = {
   NEW: "new",
   CONTACTED: "confirmed",
@@ -33,16 +24,6 @@ export const STAGE_TONE: Record<string, StageTone> = {
   NEGOTIATING: "out",
   WON: "done",
   LOST: "bad",
-};
-
-export const LOST_REASON_LABEL: Record<string, string> = {
-  price: "Price too high",
-  out_of_stock: "Out of stock",
-  no_reply: "Stopped replying",
-  bought_elsewhere: "Bought elsewhere",
-  delivery_area: "We don't deliver there",
-  not_serious: "Just asking",
-  other: "Other",
 };
 
 export type Person = { id: string; full_name: string };
@@ -104,16 +85,18 @@ export function isOpen(stage: string): boolean {
 }
 
 /** Quick follow-up choices, as ISO strings computed from "now" in the browser's timezone. */
-export function followupPresets(now = new Date()): { label: string; value: string }[] {
+export type FollowupPreset = "evening" | "tomorrow" | "in3days" | "nextWeek";
+
+export function followupPresets(now = new Date()): { key: FollowupPreset; value: string }[] {
   const at = (days: number, hour: number) => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour, 0, 0);
     return d.toISOString();
   };
-  const presets: { label: string; value: string }[] = [];
-  if (now.getHours() < 17) presets.push({ label: "This evening", value: at(0, 18) });
-  presets.push({ label: "Tomorrow", value: at(1, 10) });
-  presets.push({ label: "In 3 days", value: at(3, 10) });
-  presets.push({ label: "Next week", value: at(7, 10) });
+  const presets: { key: FollowupPreset; value: string }[] = [];
+  if (now.getHours() < 17) presets.push({ key: "evening", value: at(0, 18) });
+  presets.push({ key: "tomorrow", value: at(1, 10) });
+  presets.push({ key: "in3days", value: at(3, 10) });
+  presets.push({ key: "nextWeek", value: at(7, 10) });
   return presets;
 }
 

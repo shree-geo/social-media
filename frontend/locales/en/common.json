@@ -4,7 +4,12 @@
     "theme": "Theme",
     "logOut": "Log out",
     "myAccount": "My account",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "cancel": "Cancel",
+    "save": "Save",
+    "add": "Add",
+    "edit": "Edit",
+    "clear": "Clear"
   },
   "States": {
     "loading": "Loading",

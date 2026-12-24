@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, Columns3, List, Plus, Target } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState, type DragEvent } from "react";
@@ -9,7 +10,7 @@ import { useDeferredValue, useState, type DragEvent } from "react";
 import { Avatar } from "@/components/atoms/avatar";
 import { Button, Chip } from "@/components/atoms/button";
 import { Pill } from "@/components/atoms/pill";
-import { LostDialog, leadErrorText, useLeadRefresh } from "@/components/lead-actions";
+import { LostDialog, useLeadError, useLeadRefresh } from "@/components/lead-actions";
 import { LeadSheet } from "@/components/lead-sheet";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -19,38 +20,34 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
+import { useLabels } from "@/hooks/use-labels";
 import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import {
   ALL_STAGES,
   OPEN_STAGES,
-  STAGE_HINT,
-  STAGE_LABEL,
   STAGE_TONE,
   type LeadPage,
   type LeadStage,
   type LeadSummary,
   useHydrated,
 } from "@/lib/leads";
-import { SOURCE_LABEL, formatMoney } from "@/lib/sales";
+import { formatMoney } from "@/lib/sales";
 
 type LeadsTab = "followups" | "list" | "board";
 type Who = "mine" | "all" | "unassigned";
 
-const WHO: { key: Who; label: string }[] = [
-  { key: "mine", label: "Mine" },
-  { key: "all", label: "Everyone" },
-  { key: "unassigned", label: "No owner" },
+const WHO: { key: Who; text: "whoMine" | "whoAll" | "whoUnassigned" }[] = [
+  { key: "mine", text: "whoMine" },
+  { key: "all", text: "whoAll" },
+  { key: "unassigned", text: "whoUnassigned" },
 ];
 
-const STAGE_FILTERS = [
-  { key: "open", label: "Open" },
-  ...ALL_STAGES.map((s) => ({ key: s, label: STAGE_LABEL[s] })),
-  { key: "", label: "All" },
-];
+const CHANNEL_FILTERS = ["whatsapp", "messenger", "instagram", "phone", "walk_in", "other"];
 
 export function FollowupBadge({ at }: { at: string | null }) {
+  const t = useTranslations("Leads");
   const time = useTimeText();
   const due = time.followup(at);
   if (!due) return null;
@@ -62,12 +59,14 @@ export function FollowupBadge({ at }: { at: string | null }) {
       )}
     >
       <CalendarClock className="size-3.5" aria-hidden />
-      {due.overdue ? `Overdue · ${due.text}` : due.text}
+      {due.overdue ? t("overdue", { text: due.text }) : due.text}
     </span>
   );
 }
 
 function LeadRow({ lead }: { lead: LeadSummary }) {
+  const t = useTranslations("Leads");
+  const labels = useLabels();
   return (
     <li>
       <Link href={`/leads/${lead.id}`} className="flex gap-3 px-4 py-3.5 hover:bg-sunken/70">
@@ -75,13 +74,13 @@ function LeadRow({ lead }: { lead: LeadSummary }) {
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className="truncate font-medium text-ink">{lead.customer.display_name}</span>
-            <Pill tone={STAGE_TONE[lead.stage]}>{STAGE_LABEL[lead.stage]}</Pill>
+            <Pill tone={STAGE_TONE[lead.stage]}>{labels.stage(lead.stage)}</Pill>
           </span>
           <span className="mt-0.5 block truncate text-sm text-ink-muted">{lead.item_summary}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-subtle">
             <span className="tabular">{lead.lead_number}</span>
             {Number(lead.expected_value) > 0 && <span className="tabular text-ink-muted">{formatMoney(lead.expected_value, lead.currency)}</span>}
-            <span>{lead.assigned_to?.full_name ?? "No owner"}</span>
+            <span>{lead.assigned_to?.full_name ?? t("noOwner")}</span>
             <FollowupBadge at={lead.next_followup_at} />
           </span>
         </span>
@@ -91,6 +90,7 @@ function LeadRow({ lead }: { lead: LeadSummary }) {
 }
 
 function ListView({ who, stage, channel, search, due }: { who: Who; stage: string; channel: string; search: string; due: boolean }) {
+  const t = useTranslations("Leads");
   const leads = useInfiniteQuery({
     queryKey: ["leads", "list", who, stage, channel, search, due],
     queryFn: ({ pageParam }) => {
@@ -122,12 +122,12 @@ function ListView({ who, stage, channel, search, due }: { who: Who; stage: strin
         {!leads.isPending && items.length === 0 && (
           <li>
             {due ? (
-              <EmptyState icon={CalendarClock} title="No follow-ups due">
-                Nothing overdue or due today. Nice work.
+              <EmptyState icon={CalendarClock} title={t("emptyDueTitle")}>
+                {t("emptyDueBody")}
               </EmptyState>
             ) : (
-              <EmptyState icon={Target} title="No leads here">
-                Turn a chat into a lead with <strong>Create lead</strong>, or add one for a phone call or walk-in.
+              <EmptyState icon={Target} title={t("emptyTitle")}>
+                {t.rich("emptyBody", { b: (chunks) => <strong>{chunks}</strong> })}
               </EmptyState>
             )}
           </li>
@@ -148,6 +148,9 @@ function ListView({ who, stage, channel, search, due }: { who: Who; stage: strin
 type BoardData = { columns: Record<string, LeadSummary[]> };
 
 function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
+  const t = useTranslations("Leads");
+  const labels = useLabels();
+  const errorText = useLeadError();
   const router = useRouter();
   const queryClient = useQueryClient();
   const refresh = useLeadRefresh();
@@ -166,7 +169,7 @@ function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
     if (to === lead.stage) return;
     if (to === "WON") return router.push(`/orders/new?lead=${lead.id}`);
     if (to === "LOST") return setLosing(lead);
-    if (lead.stage === "WON") return setError("A won lead already became an order.");
+    if (lead.stage === "WON") return setError(t("wonAlready"));
     // Move it on screen right away; put it back if the server says no.
     const previous = queryClient.getQueryData<BoardData>(key);
     if (previous) {
@@ -178,7 +181,7 @@ function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
       await api("tenant", "POST", `/api/v1/leads/${lead.id}/stage`, { stage: to, version: lead.version });
     } catch (err) {
       if (previous) queryClient.setQueryData(key, previous);
-      setError(leadErrorText(err));
+      setError(errorText(err));
     } finally {
       refresh(lead);
     }
@@ -198,7 +201,7 @@ function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
           return (
             <section
               key={stage}
-              aria-label={STAGE_LABEL[stage]}
+              aria-label={labels.stage(stage)}
               onDragOver={(e: DragEvent) => {
                 if (droppable) {
                   e.preventDefault();
@@ -219,11 +222,11 @@ function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
             >
               <header className="border-b border-line px-3 py-2.5">
                 <p className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-ink">{STAGE_LABEL[stage]}</span>
+                  <span className="font-semibold text-ink">{labels.stage(stage)}</span>
                   <span className="tabular text-sm text-ink-muted">{cards.length}</span>
                 </p>
                 <p className="text-xs text-ink-subtle">
-                  {stage === "WON" || stage === "LOST" ? "Last 30 days" : STAGE_HINT[stage]}
+                  {stage === "WON" || stage === "LOST" ? t("last30") : t(`stageHint_${stage}`)}
                   {total > 0 && <span className="tabular"> · {formatMoney(total, "NPR")}</span>}
                 </p>
               </header>
@@ -258,17 +261,17 @@ function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
                       <FollowupBadge at={lead.next_followup_at} />
                     </div>
                     <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-ink-subtle">
-                      <span className="truncate">{lead.assigned_to?.full_name ?? "No owner"}</span>
+                      <span className="truncate">{lead.assigned_to?.full_name ?? t("noOwner")}</span>
                       {canWrite && lead.stage !== "WON" && (
                         <select
                           className="rounded border border-line bg-surface px-1 py-0.5 text-xs text-ink-muted"
                           value={lead.stage}
-                          aria-label={`Move ${lead.lead_number}`}
+                          aria-label={t("moveLead", { number: lead.lead_number })}
                           onChange={(e) => void move(lead, e.target.value as LeadStage)}
                         >
                           {[...OPEN_STAGES, "WON", "LOST"].map((s) => (
                             <option key={s} value={s}>
-                              {s === "WON" ? "Won (make order)…" : s === "LOST" ? "Lost…" : STAGE_LABEL[s]}
+                              {s === "WON" ? t("wonMakeOrder") : s === "LOST" ? t("lostEllipsis") : labels.stage(s)}
                             </option>
                           ))}
                         </select>
@@ -276,7 +279,7 @@ function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
                     </p>
                   </li>
                 ))}
-                {cards.length === 0 && <li className="px-1 py-6 text-center text-sm text-ink-subtle">{board.isPending ? "Loading…" : "Nothing here"}</li>}
+                {cards.length === 0 && <li className="px-1 py-6 text-center text-sm text-ink-subtle">{board.isPending ? t("loading") : t("nothingHere")}</li>}
               </ul>
             </section>
           );
@@ -288,6 +291,8 @@ function BoardView({ who, canWrite }: { who: Who; canWrite: boolean }) {
 }
 
 export function LeadsView() {
+  const t = useTranslations("Leads");
+  const labels = useLabels();
   const me = useMe();
   const router = useRouter();
   const params = useSearchParams();
@@ -305,20 +310,25 @@ export function LeadsView() {
   const whoNow: Who = who ?? (isSales ? "mine" : "all");
 
   const tabs: { key: LeadsTab; label: string; icon: typeof List; desktopOnly?: boolean }[] = [
-    { key: "followups", label: "Follow up", icon: CalendarClock },
-    { key: "list", label: "List", icon: List },
-    { key: "board", label: "Board", icon: Columns3, desktopOnly: true },
+    { key: "followups", label: t("tabFollowups"), icon: CalendarClock },
+    { key: "list", label: t("tabList"), icon: List },
+    { key: "board", label: t("tabBoard"), icon: Columns3, desktopOnly: true },
+  ];
+  const stageFilters = [
+    { key: "open", label: t("stageOpen") },
+    ...ALL_STAGES.map((s) => ({ key: s, label: labels.stage(s) })),
+    { key: "", label: t("stageAll") },
   ];
 
   return (
     <PageFrame width={tab === "board" ? "full" : "wide"}>
       <PageHeader
-        title="Leads"
-        description="People who are interested in buying. Follow up until they order, or note why they didn't."
+        title={t("title")}
+        description={t("description")}
         actions={
           canWrite && (
             <Button icon={Plus} onClick={() => setCreating(true)}>
-              New lead
+              {t("newLead")}
             </Button>
           )
         }
@@ -326,17 +336,17 @@ export function LeadsView() {
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <TabList label="Show as">
-            {tabs.map((t) => (
-              <Tab key={t.key} value={t.key} hideBelowMd={t.desktopOnly}>
-                <t.icon className="size-4" aria-hidden />
-                {t.label}
+          <TabList label={t("showAs")}>
+            {tabs.map((tab_) => (
+              <Tab key={tab_.key} value={tab_.key} hideBelowMd={tab_.desktopOnly}>
+                <tab_.icon className="size-4" aria-hidden />
+                {tab_.label}
               </Tab>
             ))}
           </TabList>
-          <div className="flex gap-1.5" aria-label="Whose leads">
+          <div className="flex gap-1.5" aria-label={t("whoseLeads")}>
             {WHO.map((w) => (
-              <Chip key={w.key} onClick={() => setWho(w.key)} selected={whoNow === w.key}>{w.label}</Chip>
+              <Chip key={w.key} onClick={() => setWho(w.key)} selected={whoNow === w.key}>{t(w.text)}</Chip>
             ))}
           </div>
         </div>
@@ -344,19 +354,19 @@ export function LeadsView() {
         <TabPanel value={tab}>
           {tab === "list" && (
             <FilterBar>
-              <SearchBox label="Search leads" placeholder="Search name or lead number" value={q} onChange={setQ} />
-              <FilterSelect label="Stage" value={stage} onChange={(e) => setStage(e.target.value)}>
-                {STAGE_FILTERS.map((s) => (
+              <SearchBox label={t("searchLabel")} placeholder={t("searchPlaceholder")} value={q} onChange={setQ} />
+              <FilterSelect label={t("filterStage")} value={stage} onChange={(e) => setStage(e.target.value)}>
+                {stageFilters.map((s) => (
                   <option key={s.key} value={s.key}>
                     {s.label}
                   </option>
                 ))}
               </FilterSelect>
-              <FilterSelect label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)}>
-                <option value="">All channels</option>
-                {Object.entries(SOURCE_LABEL).map(([value, label]) => (
+              <FilterSelect label={t("filterChannel")} value={channel} onChange={(e) => setChannel(e.target.value)}>
+                <option value="">{t("allChannels")}</option>
+                {CHANNEL_FILTERS.map((value) => (
                   <option key={value} value={value}>
-                    {label}
+                    {labels.channel(value)}
                   </option>
                 ))}
               </FilterSelect>

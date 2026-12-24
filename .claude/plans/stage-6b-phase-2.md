@@ -40,3 +40,9 @@ Deliveries, payments, products, channels, staff, settings, activity, account (ph
 - `hooks/use-time-text.ts` replaces `formatTime`, `dayLabel`, `windowRemaining`, `lastWrote` and `followupText` (removed from `lib/`). Six other pages now use it for their times (orders, payments, customers, customer 360, channels, leads).
 - The quick replies sent to customers (address, phone, order confirmed) follow the chosen language; the agent can edit before sending.
 - Still English on purpose: the stage drop-down (`StageSelect`, `LeadSheet` in 2c), the product picker (2d), server error text, page titles in the browser tab.
+
+## 2c as built
+- `locales/*/leads.json` (`Leads`) and `locales/*/pickers.json` (`Pickers`, shared by the lead sheet, order form and inbox composer, so the order form's pickers are already in Nepali). `Common` gained cancel, save, add, edit, clear.
+- `leadErrorText` became the `useLeadError()` hook; `describe()` became `useDescribe()`; follow-up presets return keys (`evening`, `tomorrow`, `in3days`, `nextWeek`).
+- `STAGE_HINT` and `LOST_REASON_LABEL` removed from `lib/leads.ts`. `STAGE_LABEL` stays until `customer-360.tsx` moves in 2e.
+- Notes people type, staff names and server error text stay as written.
