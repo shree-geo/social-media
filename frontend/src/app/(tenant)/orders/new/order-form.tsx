@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Link2, Target, Trash2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
@@ -14,11 +15,12 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { CustomerPicker, INPUT, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
+import { useLabels } from "@/hooks/use-labels";
 import { ApiError, api } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import type { ConversationItem } from "@/lib/inbox";
 import { isOpen, type Lead, type LeadItem } from "@/lib/leads";
-import { LEAD_LABEL, SOURCE_LABEL, formatMoney, formatQty, type Order, type Product, type Variant } from "@/lib/sales";
+import { formatMoney, formatQty, type Order, type Product, type Variant } from "@/lib/sales";
 
 type Line = { key: string; variant_id: string; name: string; sku: string | null; quantity: string; unit_price: string; discount: string };
 
@@ -28,20 +30,21 @@ function variantName(product: Product, variant: Variant): string {
 
 /** A free-text line from the lead ("blue sofa like the photo") that needs a real product before saving. */
 function UnmatchedLine({ item, onMatch, onSkip }: { item: LeadItem; onMatch: (p: Product, v: Variant) => void; onSkip: () => void }) {
+  const t = useTranslations("Orders");
   const [open, setOpen] = useState(false);
   return (
     <li className="p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-ink">
           <span className="tabular font-medium">{formatQty(item.quantity)} ×</span> {item.description}
-          {Number(item.unit_price) > 0 && <span className="text-ink-muted"> · quoted {formatMoney(item.unit_price, "NPR")}</span>}
+          {Number(item.unit_price) > 0 && <span className="text-ink-muted">{t("quoted", { price: formatMoney(item.unit_price, "NPR") })}</span>}
         </p>
         <div className="flex gap-2">
           <Button type="button" size="sm" variant="secondary" icon={Link2} onClick={() => setOpen((o) => !o)}>
-            Pick product
+            {t("pickProduct")}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={onSkip}>
-            Leave out
+            {t("leaveOut")}
           </Button>
         </div>
       </div>
@@ -55,6 +58,7 @@ function UnmatchedLine({ item, onMatch, onSkip }: { item: LeadItem; onMatch: (p:
 }
 
 export function OrderForm() {
+  const t = useTranslations("Orders");
   const me = useMe();
   const params = useSearchParams();
   const leadId = params.get("lead");
@@ -67,10 +71,10 @@ export function OrderForm() {
   if (me.data && !me.data.permissions.includes("order.write")) {
     return (
       <PageFrame width="form">
-        <PageHeader title="New order" />
-        <Alert tone="info">You don&apos;t have permission to create orders. Ask your business owner if you need it.</Alert>
+        <PageHeader title={t("formTitle")} />
+        <Alert tone="info">{t("noPermission")}</Alert>
         <Link href="/orders" className="text-sm font-medium text-primary hover:underline">
-          Back to orders
+          {t("backToOrders")}
         </Link>
       </PageFrame>
     );
@@ -78,7 +82,7 @@ export function OrderForm() {
   if (leadId && !lead.data) {
     return (
       <PageFrame width="form">
-        {lead.isError ? <Alert tone="error">This lead isn&apos;t available.</Alert> : <Spinner />}
+        {lead.isError ? <Alert tone="error">{t("leadUnavailable")}</Alert> : <Spinner />}
       </PageFrame>
     );
   }
@@ -101,6 +105,8 @@ function leadLines(lead: Lead | null): Line[] {
 }
 
 function OrderFormBody({ lead }: { lead: Lead | null }) {
+  const t = useTranslations("Orders");
+  const labels = useLabels();
   const router = useRouter();
   const params = useSearchParams();
   const leadId = lead?.id ?? null;
@@ -161,9 +167,9 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (!customer) return setError("Choose the customer.");
-    if (unmatched.length > 0) return setError("Pick a product for each item the customer asked about, or leave it out.");
-    if (lines.length === 0) return setError("Add at least one product.");
+    if (!customer) return setError(t("chooseCustomer"));
+    if (unmatched.length > 0) return setError(t("pickForEach"));
+    if (lines.length === 0) return setError(t("addOneProduct"));
     setSaving(true);
     try {
       const who = leadId
@@ -192,7 +198,7 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
       );
       router.replace(`/orders/${order.id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save the order. Check your connection and try again.");
+      setError(err instanceof ApiError ? err.message : t("couldntSave"));
       setSaving(false);
     }
   }
@@ -210,34 +216,36 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
     <PageFrame width="form">
       <PageHeader
         breadcrumbs={[
-          { label: leadId ? "Lead" : conversationId ? "Chat" : presetCustomerId ? "Customer" : "Orders", href: back },
-          { label: "New order" },
+          { label: leadId ? t("crumbLead") : conversationId ? t("crumbChat") : presetCustomerId ? t("crumbCustomer") : t("title"), href: back },
+          { label: t("formTitle") },
         ]}
-        title={lead ? `Order from lead ${lead.lead_number}` : "New order"}
+        title={lead ? t("formFromLead", { number: lead.lead_number }) : t("formTitle")}
       />
       {lead && !leadClosed && (
-        <Alert tone="info" title="Converting a lead">
-          Check the products and prices with the customer. Saving creates the order and marks {lead.lead_number} as won.
+        <Alert tone="info" title={t("convertingTitle")}>
+          {t("convertingBody", { number: lead.lead_number })}
         </Alert>
       )}
       {needsLead && (
-        <Alert tone="warning" title="Create a lead first">
-          This business takes chat orders (WhatsApp, Messenger, Instagram) through leads.{" "}
-          <Link href={`/inbox/${conversationId}`} className="font-medium underline">
-            Go back to the chat
-          </Link>{" "}
-          and mark it as a lead, then use Convert to order once the customer confirms.
+        <Alert tone="warning" title={t("needsLeadTitle")}>
+          {t.rich("needsLeadBody", {
+            link: (chunks) => (
+              <Link href={`/inbox/${conversationId}`} className="font-medium underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </Alert>
       )}
       {leadClosed && (
-        <Alert tone="warning" title="This lead is already closed">
-          {lead?.won_order ? `It became order ${lead.won_order.order_number}.` : "Reopen it first if the customer is buying after all."}
+        <Alert tone="warning" title={t("leadClosedTitle")}>
+          {lead?.won_order ? t("leadClosedBecame", { number: lead.won_order.order_number ?? "" }) : t("leadClosedReopen")}
         </Alert>
       )}
       {error && <Alert tone="error">{error}</Alert>}
       <form onSubmit={submit} noValidate className="grid gap-6">
         <section className="rounded-panel border border-line bg-surface p-5">
-          <h2 className="mb-3 text-lg font-semibold text-ink">Customer</h2>
+          <h2 className="mb-3 text-lg font-semibold text-ink">{t("customerHeading")}</h2>
           {customer ? (
             <div className="flex items-center gap-3">
               <Avatar name={customer.display_name} channel={conversation.data?.provider} />
@@ -246,34 +254,34 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
                 {conversation.data && <ChannelTag channel={conversation.data.provider} />}
               </div>
               {!fixedCustomer && (
-                <IconButton icon={X} label="Change customer" size="sm" onClick={() => setPicked(null)} />
+                <IconButton icon={X} label={t("changeCustomer")} size="sm" onClick={() => setPicked(null)} />
               )}
             </div>
           ) : leadId ? (
-            <p className="text-ink-muted">Loading…</p>
+            <p className="text-ink-muted">{t("loading")}</p>
           ) : (
             <CustomerPicker onPick={setPicked} />
           )}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {!conversationId && (
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-ink">Order came by</span>
+                <span className="mb-1 block font-medium text-ink">{t("cameBy")}</span>
                 <select className={INPUT} value={source} onChange={(e) => setSource(e.target.value)}>
                   {["phone", "walk_in", "other"].map((s) => (
                     <option key={s} value={s}>
-                      {SOURCE_LABEL[s]}
+                      {labels.channel(s)}
                     </option>
                   ))}
                 </select>
               </label>
             )}
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-ink">How did they find you? (optional)</span>
+              <span className="mb-1 block font-medium text-ink">{t("howFound")}</span>
               <select className={INPUT} value={leadSource} onChange={(e) => setLeadSource(e.target.value)}>
-                <option value="">Don&apos;t know</option>
-                {Object.entries(LEAD_LABEL).map(([value, label]) => (
+                <option value="">{t("dontKnow")}</option>
+                {["tiktok", "facebook_post", "instagram", "referral", "walk_in", "other"].map((value) => (
                   <option key={value} value={value}>
-                    {label}
+                    {labels.leadSource(value)}
                   </option>
                 ))}
               </select>
@@ -282,12 +290,12 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
         </section>
 
         <section className="rounded-panel border border-line bg-surface p-5">
-          <h2 className="mb-3 text-lg font-semibold text-ink">Products</h2>
+          <h2 className="mb-3 text-lg font-semibold text-ink">{t("productsHeading")}</h2>
           {unmatched.length > 0 && (
             <div className="mb-4 rounded-control border border-attention/40 bg-attention-soft/40">
               <p className="flex items-center gap-2 px-3 pt-3 text-sm font-medium text-attention-ink">
                 <Target className="size-4" aria-hidden />
-                Not in your products yet: pick the matching product for each
+                {t("unmatchedTitle")}
               </p>
               <ul className="divide-y divide-line">
                 {unmatched.map((item) => (
@@ -310,21 +318,21 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
                 <li key={l.key} className="grid grid-cols-[1fr_auto] gap-3 p-3 sm:grid-cols-[1fr_5rem_7rem_6rem_auto] sm:items-end">
                   <div className="col-span-2 sm:col-span-1">
                     <p className="font-medium text-ink">{l.name}</p>
-                    {l.sku && <p className="text-xs text-ink-subtle">Code {l.sku}</p>}
+                    {l.sku && <p className="text-xs text-ink-subtle">{t("code", { sku: l.sku })}</p>}
                   </div>
                   <label className="text-xs text-ink-muted">
-                    Qty
+                    {t("qty")}
                     <input className={cx(INPUT, "tabular mt-1 px-2 py-1.5")} inputMode="decimal" value={l.quantity} onChange={(e) => update(l.key, { quantity: e.target.value })} />
                   </label>
                   <label className="text-xs text-ink-muted">
-                    Price (Rs.)
+                    {t("priceRs")}
                     <input className={cx(INPUT, "tabular mt-1 px-2 py-1.5")} inputMode="decimal" value={l.unit_price} onChange={(e) => update(l.key, { unit_price: e.target.value })} />
                   </label>
                   <label className="text-xs text-ink-muted">
-                    Discount
+                    {t("discount")}
                     <input className={cx(INPUT, "tabular mt-1 px-2 py-1.5")} inputMode="decimal" placeholder="0" value={l.discount} onChange={(e) => update(l.key, { discount: e.target.value })} />
                   </label>
-                  <IconButton icon={Trash2} label={`Remove ${l.name}`} size="sm" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="self-end" />
+                  <IconButton icon={Trash2} label={t("removeItem", { name: l.name })} size="sm" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="self-end" />
                 </li>
               ))}
             </ul>
@@ -333,19 +341,19 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
         </section>
 
         <section className="rounded-panel border border-line bg-surface p-5">
-          <h2 className="mb-3 text-lg font-semibold text-ink">Delivery and notes</h2>
+          <h2 className="mb-3 text-lg font-semibold text-ink">{t("deliveryNotes")}</h2>
           <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-ink">Delivery address (optional)</span>
-              <input className={INPUT} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Itahari-6, near Bus Park" />
+              <span className="mb-1 block font-medium text-ink">{t("deliveryAddress")}</span>
+              <input className={INPUT} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("addressPlaceholder")} />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-ink">Delivery charge</span>
+              <span className="mb-1 block font-medium text-ink">{t("deliveryCharge")}</span>
               <input className={cx(INPUT, "tabular")} inputMode="decimal" value={shipping} onChange={(e) => setShipping(e.target.value)} placeholder="0" />
             </label>
           </div>
           <label className="mt-3 block text-sm">
-            <span className="mb-1 block font-medium text-ink">Notes for your team (optional)</span>
+            <span className="mb-1 block font-medium text-ink">{t("notesForTeam")}</span>
             <textarea className={cx(INPUT, "min-h-20")} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </label>
         </section>
@@ -353,10 +361,10 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
         <div className="sticky bottom-16 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface p-4 shadow-lg md:bottom-4">
           <div>
             <p className="tabular text-lg font-semibold text-ink">{formatMoney(subtotal + Number(shipping || 0), "NPR")}</p>
-            <p className="text-xs text-ink-muted">VAT, if any, is added when you save.</p>
+            <p className="text-xs text-ink-muted">{t("vatNote")}</p>
           </div>
           <Button type="submit" loading={saving} disabled={!customer || lines.length === 0 || unmatched.length > 0 || leadClosed || needsLead}>
-            {lead ? "Save order and mark won" : "Save order"}
+            {lead ? t("saveOrderWon") : t("saveOrder")}
           </Button>
         </div>
       </form>

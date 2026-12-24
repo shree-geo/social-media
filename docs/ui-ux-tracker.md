@@ -36,6 +36,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 22 | High | Dates and the dashboard report were English only (Stage 6b step 2a: Nepali month names, Today/Yesterday, report cards, chart labels, status and channel words from locale files) | dashboard, all pages with dates | next-intl, `useDates`, `useLabels`, `useReportFormat` | Done, awaiting commit |
 | 23 | High | The inbox was English only (Stage 6b step 2b: list, filters, chat, composer, WhatsApp templates, customer panel; times and follow-ups in one `useTimeText` hook) | inbox, plus time text on orders, payments, customers, channels, leads | next-intl, `locales/*/inbox.json` | Done, awaiting commit |
 | 24 | High | Leads were English only (Stage 6b step 2c: list, follow-ups, board, lead page, New lead sheet, lost dialog, customer and product pickers) | leads, lead page, lead sheet (also opened from inbox and customers), order form pickers | next-intl, `locales/*/leads.json`, `locales/*/pickers.json` | Done, awaiting commit |
+| 25 | High | Orders were English only (Stage 6b step 2d: list, order page, payment and delivery summary, invoice box, history, progress, new-order form, next-step card) | orders, order page, new order | next-intl, `locales/*/orders.json`, delivery/payment words in `labels.json` | Done, awaiting commit |
 
 ## Open items
 

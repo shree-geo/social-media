@@ -151,18 +151,6 @@ export const PAYMENT_TONE: Record<string, StageTone> = {
   REFUNDED: "bad",
 };
 
-/** Button wording for each next status (verbs, not states). */
-export const STATUS_ACTION: Record<string, string> = {
-  CONFIRMED: "Confirm order",
-  PROCESSING: "Start preparing",
-  READY_FOR_DELIVERY: "Mark ready for delivery",
-  OUT_FOR_DELIVERY: "Mark out for delivery",
-  DELIVERED: "Mark delivered",
-  CANCELLED: "Cancel order",
-  REJECTED: "Reject order",
-  RETURNED: "Mark returned",
-};
-
 export const NEEDS_REASON = new Set(["CANCELLED", "REJECTED", "RETURNED"]);
 
 export const SOURCE_LABEL: Record<string, string> = {

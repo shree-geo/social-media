@@ -48,6 +48,47 @@
       "lead": "सम्भावित ग्राहक",
       "support": "सहयोग",
       "spam": "स्प्याम"
+    },
+    "PaymentStatus": {
+      "UNPAID": "भुक्तानी बाँकी",
+      "PARTIAL": "आंशिक भुक्तानी",
+      "PAID": "भुक्तानी भयो",
+      "REFUNDED": "फिर्ता गरियो"
+    },
+    "StatusAction": {
+      "CONFIRMED": "अर्डर पुष्टि गर्नुहोस्",
+      "PROCESSING": "तयारी सुरु गर्नुहोस्",
+      "READY_FOR_DELIVERY": "डेलिभरीका लागि तयार भनी चिनो लगाउनुहोस्",
+      "OUT_FOR_DELIVERY": "डेलिभरीमा निस्कियो भनी चिनो लगाउनुहोस्",
+      "DELIVERED": "डेलिभर भयो भनी चिनो लगाउनुहोस्",
+      "CANCELLED": "अर्डर रद्द गर्नुहोस्",
+      "REJECTED": "अर्डर अस्वीकार गर्नुहोस्",
+      "RETURNED": "फिर्ता भयो भनी चिनो लगाउनुहोस्"
+    },
+    "DeliveryStatus": {
+      "PENDING": "तोकिएको छैन",
+      "ASSIGNED": "तोकिएको",
+      "PICKED_UP": "उठाइयो",
+      "OUT_FOR_DELIVERY": "बाटोमा",
+      "DELIVERED": "डेलिभर भयो",
+      "FAILED": "असफल",
+      "RETURNED": "फिर्ता भयो",
+      "CANCELLED": "रद्द भयो"
+    },
+    "DeliveryMethod": {
+      "own_staff": "हाम्रो कर्मचारी",
+      "courier": "कुरियर",
+      "customer_pickup": "ग्राहक आफैँ लिन आउँछन्"
+    },
+    "PaymentMethod": {
+      "cash": "नगद",
+      "cod": "डेलिभरीमा नगद",
+      "esewa": "eSewa",
+      "khalti": "Khalti",
+      "fonepay": "Fonepay / QR",
+      "bank_transfer": "बैंक ट्रान्सफर",
+      "cheque": "चेक",
+      "other": "अन्य"
     }
   }
 }

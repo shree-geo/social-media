@@ -46,3 +46,8 @@ Deliveries, payments, products, channels, staff, settings, activity, account (ph
 - `leadErrorText` became the `useLeadError()` hook; `describe()` became `useDescribe()`; follow-up presets return keys (`evening`, `tomorrow`, `in3days`, `nextWeek`).
 - `STAGE_HINT` and `LOST_REASON_LABEL` removed from `lib/leads.ts`. `STAGE_LABEL` stays until `customer-360.tsx` moves in 2e.
 - Notes people type, staff names and server error text stay as written.
+
+## 2d as built
+- `locales/*/orders.json` (`Orders`); `labels.json` gained payment status, status action (button wording), delivery status, delivery method, payment method. `useLabels` has `paymentStatus`, `statusAction`, `deliveryStatus`, `deliveryMethod`, `paymentMethod`.
+- `lib/next-step.ts` removed (its text is `Orders.nextStep_*`); `STATUS_ACTION` removed from `lib/sales.ts`. `NextStep` card label is `States.nextStep`.
+- Still English until phase 3: the delivery, payment and void dialogs inside `components/fulfilment.tsx`, the `pcs` unit and other data typed by the business.

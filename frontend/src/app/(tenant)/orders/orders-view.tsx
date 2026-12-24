@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Plus, ShoppingBag } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
@@ -14,19 +15,20 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
+import { useLabels } from "@/hooks/use-labels";
 import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
-import { PAYMENT_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney, type OrderSummary } from "@/lib/sales";
+import { PAYMENT_TONE, STATUS_TONE, formatMoney, type OrderSummary } from "@/lib/sales";
 
-const VIEWS = [
-  { key: "open", label: "Open" },
-  { key: "all", label: "All" },
-] as const;
+const VIEWS = ["open", "all"] as const;
+const STATUSES = ["NEW", "CONFIRMED", "PROCESSING", "READY_FOR_DELIVERY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "REJECTED", "RETURNED"];
 
 export function OrdersView() {
+  const t = useTranslations("Orders");
+  const labels = useLabels();
   const time = useTimeText();
   const me = useMe();
-  const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("open");
+  const [view, setView] = useState<(typeof VIEWS)[number]>("open");
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
   const search = useDeferredValue(q.trim());
@@ -50,42 +52,42 @@ export function OrdersView() {
   return (
     <PageFrame width="wide">
       <PageHeader
-        title="Orders"
-        description="Orders taken in chats, on the phone or in the shop."
+        title={t("title")}
+        description={t("description")}
         actions={
           canCreate && (
             <Link href="/orders/new" className={buttonClass("primary")}>
               <Plus className="size-4" aria-hidden />
-              New order
+              {t("newOrder")}
             </Link>
           )
         }
       />
       <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
         <FilterBar>
-          <TabList label="Show">
+          <TabList label={t("show")}>
             {VIEWS.map((v) => (
-              <Tab key={v.key} value={v.key}>
-                {v.label}
+              <Tab key={v} value={v}>
+                {v === "open" ? t("viewOpen") : t("viewAll")}
               </Tab>
             ))}
           </TabList>
-          <FilterSelect label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Any status</option>
-            {Object.entries(STATUS_LABEL).map(([value, label]) => (
+          <FilterSelect label={t("status")} value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">{t("anyStatus")}</option>
+            {STATUSES.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {labels.status(value)}
               </option>
             ))}
           </FilterSelect>
-          <SearchBox label="Search orders" placeholder="Order number or customer" value={q} onChange={setQ} />
+          <SearchBox label={t("searchLabel")} placeholder={t("searchPlaceholder")} value={q} onChange={setQ} />
         </FilterBar>
 
         <TabPanel value={view}>
           {orders.isPending ? null : items.length === 0 ? (
             <div className="rounded-panel border border-line bg-surface">
-              <EmptyState icon={ShoppingBag} title={view === "open" ? "No open orders" : "No orders yet"}>
-                Create one from a chat with the <strong>Create order</strong> button, or use <strong>New order</strong> for phone and walk-in customers.
+              <EmptyState icon={ShoppingBag} title={view === "open" ? t("emptyOpenTitle") : t("emptyAllTitle")}>
+                {t.rich("emptyBody", { b: (chunks) => <strong>{chunks}</strong> })}
               </EmptyState>
             </div>
           ) : (
@@ -94,11 +96,11 @@ export function OrdersView() {
                 aria-hidden
                 className="hidden grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_9.5rem_7rem_8rem] gap-4 border-b border-line bg-sunken/60 px-4 py-2 text-xs font-semibold text-ink-muted md:grid"
               >
-                <span>Order</span>
-                <span>Customer</span>
-                <span>Status</span>
-                <span>Payment</span>
-                <span className="text-right">Amount</span>
+                <span>{t("colOrder")}</span>
+                <span>{t("colCustomer")}</span>
+                <span>{t("colStatus")}</span>
+                <span>{t("colPayment")}</span>
+                <span className="text-right">{t("colAmount")}</span>
               </li>
               {items.map((o) => (
                 <li key={o.id} className="border-b border-line last:border-b-0">
@@ -110,28 +112,28 @@ export function OrdersView() {
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="tabular font-medium text-ink">{o.order_number}</span>
                         <span className="md:hidden">
-                          <Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>
+                          <Pill tone={STATUS_TONE[o.status]}>{labels.status(o.status)}</Pill>
                         </span>
                       </span>
                       <span className="block truncate text-sm text-ink-muted md:hidden">
-                        {o.customer.display_name} · {SOURCE_LABEL[o.source_channel] ?? o.source_channel}
+                        {o.customer.display_name} · {labels.channel(o.source_channel)}
                       </span>
                       <span className="hidden text-sm text-ink-subtle md:block">{time.listTime(o.created_at)}</span>
                     </span>
                     <span className="hidden min-w-0 md:block">
                       <span className="block truncate text-ink">{o.customer.display_name}</span>
-                      <span className="block text-sm text-ink-muted">{SOURCE_LABEL[o.source_channel] ?? o.source_channel}</span>
+                      <span className="block text-sm text-ink-muted">{labels.channel(o.source_channel)}</span>
                     </span>
                     <span className="hidden md:block">
-                      <Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>
+                      <Pill tone={STATUS_TONE[o.status]}>{labels.status(o.status)}</Pill>
                     </span>
                     <span className="hidden md:block">
-                      <Pill tone={PAYMENT_TONE[o.payment_status] ?? "new"}>{PAYMENT_LABEL[o.payment_status] ?? o.payment_status}</Pill>
+                      <Pill tone={PAYMENT_TONE[o.payment_status] ?? "new"}>{labels.paymentStatus(o.payment_status)}</Pill>
                     </span>
                     <span className="text-right">
                       <span className="tabular block font-semibold text-ink">{formatMoney(o.grand_total, o.currency)}</span>
                       <span className="block text-xs text-ink-subtle md:hidden">
-                        {PAYMENT_LABEL[o.payment_status]} · {time.listTime(o.created_at)}
+                        {labels.paymentStatus(o.payment_status)} · {time.listTime(o.created_at)}
                       </span>
                     </span>
                   </Link>

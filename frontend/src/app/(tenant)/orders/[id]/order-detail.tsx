@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, MessageCircle, Plus, ReceiptText, Truck, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -18,10 +19,10 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { useDates } from "@/hooks/use-dates";
+import { useLabels } from "@/hooks/use-labels";
 import { api, ApiError } from "@/lib/api";
 import { cx } from "@/lib/cx";
-import { ORDER_NEXT_STEP_TEXT } from "@/lib/next-step";
-import { addressText, DELIVERY_METHOD_LABEL, DELIVERY_STATUS_LABEL, DELIVERY_TONE, formatMoney, LEAD_LABEL, NEEDS_REASON, type Order, type Payment, PAYMENT_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_ACTION, STATUS_LABEL, STATUS_TONE } from "@/lib/sales";
+import { addressText, DELIVERY_TONE, formatMoney, NEEDS_REASON, type Order, type Payment, PAYMENT_TONE, STATUS_TONE } from "@/lib/sales";
 
 import { MoreMenu } from "./_components/more-menu";
 import { OrderHistory } from "./_components/order-history";
@@ -31,6 +32,8 @@ import { ReasonDialog } from "./_components/reason-dialog";
 import { SideBox } from "./_components/side-box";
 
 export function OrderDetail() {
+  const t = useTranslations("Orders");
+  const labels = useLabels();
   const dates = useDates();
   const { id } = useParams<{ id: string }>();
   const me = useMe();
@@ -42,7 +45,7 @@ export function OrderDetail() {
 
   const order = useQuery({ queryKey: ["order", id], queryFn: () => api<Order>("tenant", "GET", `/api/v1/orders/${id}`) });
 
-  const onError = (err: unknown) => setError(err instanceof ApiError ? err.message : "That didn't work. Check your connection and try again.");
+  const onError = (err: unknown) => setError(err instanceof ApiError ? err.message : t("failed"));
   const refresh = () => {
     setError(null);
     setAsking(null);
@@ -71,13 +74,13 @@ export function OrderDetail() {
   if (order.isError) {
     return (
       <PageFrame width="wide">
-        <Alert tone="error">We couldn&apos;t open this order.</Alert>
+        <Alert tone="error">{t("couldntOpen")}</Alert>
       </PageFrame>
     );
   }
 
   const o = order.data;
-  const t = o.totals;
+  const tot = o.totals;
   const forward = o.allowed_next.filter((s) => !NEEDS_REASON.has(s));
   // A delivered order is returned from its delivery card, which keeps both records in step.
   const delivered = o.deliveries.some((d) => d.status === "DELIVERED");
@@ -86,9 +89,9 @@ export function OrderDetail() {
   const canInvoice = can("invoice.write") && !liveInvoice && !["NEW", "CANCELLED", "REJECTED"].includes(o.status);
   const openDelivery = o.deliveries.find((d) => !["DELIVERED", "FAILED", "RETURNED", "CANCELLED"].includes(d.status));
   const address = o.delivery_address ? Object.values(o.delivery_address).filter(Boolean).join(", ") : null;
-  const due = Number(t.amount_due);
-  const paid = Number(t.amount_paid);
-  const total = Number(t.grand_total);
+  const due = Number(tot.amount_due);
+  const paid = Number(tot.amount_paid);
+  const total = Number(tot.grand_total);
   const stopped = ["CANCELLED", "REJECTED", "RETURNED"].includes(o.status);
   const canSendDelivery =
     can("delivery.write") && !openDelivery && ["CONFIRMED", "PROCESSING", "READY_FOR_DELIVERY"].includes(o.status);
@@ -98,33 +101,33 @@ export function OrderDetail() {
   const ranked = [...forward].sort((x, y) => STEP_RANK[x] - STEP_RANK[y]);
   const primary: { key: string; label: string; icon?: typeof Truck; run: () => void; busy?: boolean } | null = !can("order.write")
     ? canSendDelivery
-      ? { key: "delivery", label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
+      ? { key: "delivery", label: t("sendForDelivery"), icon: Truck, run: () => setSheet("delivery") }
       : null
     : o.status === "READY_FOR_DELIVERY" && canSendDelivery
-      ? { key: "delivery", label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
+      ? { key: "delivery", label: t("sendForDelivery"), icon: Truck, run: () => setSheet("delivery") }
       : ranked[0]
         ? {
             key: ranked[0],
-            label: STATUS_ACTION[ranked[0]] ?? STATUS_LABEL[ranked[0]],
+            label: labels.statusAction(ranked[0]),
             run: () => move.mutate({ status: ranked[0] }),
             busy: move.isPending && move.variables?.status === ranked[0],
           }
         : canSendDelivery
-          ? { key: "delivery", label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
+          ? { key: "delivery", label: t("sendForDelivery"), icon: Truck, run: () => setSheet("delivery") }
           : null;
   const moreActions = [
-    ...(can("order.write") ? ranked.filter((s) => primary?.label !== (STATUS_ACTION[s] ?? STATUS_LABEL[s])) : []).map((s) => ({
+    ...(can("order.write") ? ranked.filter((s) => primary?.key !== s) : []).map((s) => ({
       key: s,
-      label: STATUS_ACTION[s] ?? STATUS_LABEL[s],
+      label: labels.statusAction(s),
       danger: false,
       run: () => move.mutate({ status: s }),
     })),
-    ...(canSendDelivery && primary?.label !== "Send for delivery"
-      ? [{ key: "delivery", label: "Send for delivery", danger: false, run: () => setSheet("delivery") }]
+    ...(canSendDelivery && primary?.key !== "delivery"
+      ? [{ key: "delivery", label: t("sendForDelivery"), danger: false, run: () => setSheet("delivery") }]
       : []),
     ...(can("order.write") ? stops : []).map((s) => ({
       key: s,
-      label: STATUS_ACTION[s] ?? STATUS_LABEL[s],
+      label: labels.statusAction(s),
       danger: true,
       run: () => setAsking({ kind: "status", status: s }),
     })),
@@ -134,25 +137,25 @@ export function OrderDetail() {
   return (
     <PageFrame width="wide">
       <PageHeader
-        breadcrumbs={[{ label: "Orders", href: "/orders" }, { label: o.order_number }]}
+        breadcrumbs={[{ label: t("title"), href: "/orders" }, { label: o.order_number }]}
         title={o.order_number}
         titleClassName="tabular"
-        status={<Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>}
+        status={<Pill tone={STATUS_TONE[o.status]}>{labels.status(o.status)}</Pill>}
         description={
           <p>
             <Link href={`/customers/${o.customer.id}`} className="font-medium text-ink hover:underline">
               {o.customer.display_name}
             </Link>
-            , {SOURCE_LABEL[o.source_channel] ?? o.source_channel}
-            {placedAt && <>. Ordered {dates.shortDay(placedAt)}</>}
-            {o.lead_source && <>. Found you via {LEAD_LABEL[o.lead_source] ?? o.lead_source}</>}
+            , {labels.channel(o.source_channel)}
+            {placedAt && t("orderedOn", { when: dates.shortDay(placedAt) })}
+            {o.lead_source && t("foundVia", { source: labels.leadSource(o.lead_source) })}
           </p>
         }
         actions={
           o.source_conversation_id && (
             <Link href={`/inbox/${o.source_conversation_id}`} className={buttonClass("secondary")}>
               <MessageCircle className="size-4" aria-hidden />
-              Open chat
+              {t("openChat")}
             </Link>
           )
         }
@@ -173,7 +176,7 @@ export function OrderDetail() {
               </Button>
             }
           >
-            {ORDER_NEXT_STEP_TEXT[primary.key] ?? ""}
+            {t.has(`nextStep_${primary.key}`) ? t(`nextStep_${primary.key}`) : ""}
           </NextStep>
         </div>
       )}
@@ -183,7 +186,7 @@ export function OrderDetail() {
           <OrderItems order={o} />
 
           {o.notes && (
-            <Panel title="Notes">
+            <Panel title={t("notes")}>
               <p className="whitespace-pre-wrap text-sm text-ink-muted">{o.notes}</p>
             </Panel>
           )}
@@ -203,27 +206,27 @@ export function OrderDetail() {
               <div className="grid gap-3 px-5 py-4">
                 <div className="flex items-center justify-between gap-3">
                   <h2 id="payment-title" className="font-semibold text-ink">
-                    Payment
+                    {t("payment")}
                   </h2>
-                  <Pill tone={PAYMENT_TONE[t.payment_status] ?? "new"}>{PAYMENT_LABEL[t.payment_status] ?? t.payment_status}</Pill>
+                  <Pill tone={PAYMENT_TONE[tot.payment_status] ?? "new"}>{labels.paymentStatus(tot.payment_status)}</Pill>
                 </div>
                 <p className="figure text-2xl text-ink">
-                  {due > 0 ? `${formatMoney(due, t.currency)} due` : paid > 0 ? "Paid in full" : formatMoney(total, t.currency)}
+                  {due > 0 ? t("dueAmount", { amount: formatMoney(due, tot.currency) }) : paid > 0 ? t("paidInFull") : formatMoney(total, tot.currency)}
                 </p>
                 <div className="h-1.5 overflow-hidden rounded-full bg-sunken" aria-hidden>
                   <div className="h-full rounded-full bg-stage-done" style={{ width: `${total > 0 ? Math.min(100, (paid / total) * 100) : 0}%` }} />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
-                  <span>{paid > 0 ? `${formatMoney(paid, t.currency)} received of ${formatMoney(total, t.currency)}` : "Nothing received yet"}</span>
+                  <span>{paid > 0 ? t("receivedOf", { paid: formatMoney(paid, tot.currency), total: formatMoney(total, tot.currency) }) : t("nothingReceived")}</span>
                   <span className="flex gap-1">
                     {can("payment.write") && paid > 0 && (
                       <Button size="sm" variant="quiet" icon={Undo2} onClick={() => setSheet("refund")}>
-                        Refund
+                        {t("refund")}
                       </Button>
                     )}
                     {canRecordPayment && (
                       <Button size="sm" variant="secondary" icon={Plus} onClick={() => setSheet("payment")}>
-                        Record payment
+                        {t("recordPayment")}
                       </Button>
                     )}
                   </span>
@@ -240,17 +243,17 @@ export function OrderDetail() {
                             {formatMoney(p.amount, p.currency)}
                           </span>{" "}
                           <span className="font-normal text-ink-muted">
-                            {p.type === "refund" ? "refunded" : "by"} {PAYMENT_METHOD_LABEL[p.method] ?? p.method}
+                            {p.type === "refund" ? t("refunded") : t("by")} {labels.paymentMethod(p.method)}
                           </span>
                         </p>
                         <p className="text-xs text-ink-subtle">
-                          {[p.payment_number, dates.shortDay(p.paid_at), p.reference && `Ref ${p.reference}`, p.recorded_by?.name].filter(Boolean).join(". ")}
+                          {[p.payment_number, dates.shortDay(p.paid_at), p.reference && t("ref", { ref: p.reference }), p.recorded_by?.name].filter(Boolean).join(". ")}
                         </p>
-                        {p.status === "voided" && <p className="text-xs text-danger">Voided: {p.void_reason}</p>}
+                        {p.status === "voided" && <p className="text-xs text-danger">{t("voided", { reason: p.void_reason ?? "" })}</p>}
                       </div>
                       {p.status === "recorded" && can("payment.write") && (
                         <Button size="sm" variant="ghost" onClick={() => setSheet({ void: p })}>
-                          Void
+                          {t("void")}
                         </Button>
                       )}
                     </li>
@@ -262,20 +265,20 @@ export function OrderDetail() {
 
           {can("delivery.read") && (
             <SideBox
-              title="Delivery"
+              title={t("delivery")}
               action={
                 canSendDelivery &&
-                primary?.label !== "Send for delivery" && (
+                primary?.key !== "delivery" && (
                   <Button size="sm" variant="quiet" icon={Truck} onClick={() => setSheet("delivery")}>
-                    Send
+                    {t("send")}
                   </Button>
                 )
               }
             >
               {o.deliveries.length === 0 ? (
                 <p className="text-sm text-ink-muted">
-                  {address ? `To: ${address}` : "No address yet. Ask the customer in the chat, or add it when you send the delivery."}
-                  {o.status === "NEW" && " Confirm the order to send it for delivery."}
+                  {address ? t("toAddress", { address }) : t("noAddressYet")}
+                  {o.status === "NEW" && ` ${t("confirmToSend")}`}
                 </p>
               ) : (
                 <ul className="-mx-5 -mb-4 divide-y divide-line border-t border-line">
@@ -283,11 +286,11 @@ export function OrderDetail() {
                     <li key={d.id} className="grid gap-2 px-5 py-4">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="tabular font-medium text-ink">{d.delivery_number}</span>
-                        <Pill tone={DELIVERY_TONE[d.status]}>{DELIVERY_STATUS_LABEL[d.status] ?? d.status}</Pill>
+                        <Pill tone={DELIVERY_TONE[d.status]}>{labels.deliveryStatus(d.status)}</Pill>
                       </div>
                       <p className="text-sm text-ink-muted">
                         {[
-                          d.method === "courier" ? d.courier_name : DELIVERY_METHOD_LABEL[d.method],
+                          d.method === "courier" ? d.courier_name : labels.deliveryMethod(d.method),
                           d.assigned_to?.name,
                           d.scheduled_date && dates.bsDay(d.scheduled_date),
                         ]
@@ -295,11 +298,11 @@ export function OrderDetail() {
                           .join(". ")}
                       </p>
                       <p className="text-sm text-ink-muted">
-                        {addressText(d.delivery_address) || "No address"}
+                        {addressText(d.delivery_address) || t("noAddress")}
                         {Number(d.cod_amount) > 0 && d.allowed_next.some((n) => n === "DELIVERED") && (
-                          <span className="tabular font-medium text-attention-ink"> Collect {formatMoney(d.cod_amount, d.order.currency)}</span>
+                          <span className="tabular font-medium text-attention-ink"> {t("collect", { amount: formatMoney(d.cod_amount, d.order.currency) })}</span>
                         )}
-                        {d.tracking_reference && `. Tracking ${d.tracking_reference}`}
+                        {d.tracking_reference && `. ${t("tracking", { ref: d.tracking_reference })}`}
                       </p>
                       <ContactLine delivery={d} />
                       {d.history.at(-1)?.note && <p className="text-sm text-ink-subtle">“{d.history.at(-1)?.note}”</p>}
@@ -312,20 +315,18 @@ export function OrderDetail() {
           )}
 
           <SideBox
-            title="Invoice"
+            title={t("invoice")}
             action={
               canInvoice && (
                 <Button size="sm" variant="quiet" icon={ReceiptText} loading={issue.isPending} onClick={() => issue.mutate()}>
-                  Make invoice
+                  {t("makeInvoice")}
                 </Button>
               )
             }
           >
             {o.invoices.length === 0 ? (
               <p className="text-sm text-ink-muted">
-                {o.status === "NEW"
-                  ? "Confirm the order first, then you can make its invoice."
-                  : "No invoice yet. It's numbered for the current fiscal year when you make it."}
+                {o.status === "NEW" ? t("confirmFirst") : t("noInvoiceYet")}
               </p>
             ) : (
               <ul className="-mx-5 -mb-4 divide-y divide-line border-t border-line">
@@ -333,11 +334,11 @@ export function OrderDetail() {
                   <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                     <div>
                       <p className={cx("tabular font-medium", v.status === "CANCELLED" ? "text-ink-subtle line-through" : "text-ink")}>
-                        {v.invoice_number ?? "Draft"}
+                        {v.invoice_number ?? t("draft")}
                       </p>
                       <p className="text-xs text-ink-subtle">
-                        {v.status === "CANCELLED" ? "Cancelled" : `Issued ${v.issue_date ? dates.bsDate(v.issue_date) : ""}`}.{" "}
-                        {formatMoney(v.grand_total, t.currency)}
+                        {v.status === "CANCELLED" ? t("cancelled") : t("issued", { date: v.issue_date ? dates.bsDate(v.issue_date) : "" })}.{" "}
+                        {formatMoney(v.grand_total, tot.currency)}
                       </p>
                     </div>
                     <div className="flex gap-1">
@@ -348,11 +349,11 @@ export function OrderDetail() {
                         className="inline-flex min-h-9 items-center gap-2 rounded-control border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-sunken"
                       >
                         <FileText className="size-4" aria-hidden />
-                        PDF
+                        {t("pdf")}
                       </a>
                       {v.status === "ISSUED" && can("invoice.write") && (
                         <Button size="sm" variant="ghost" onClick={() => setAsking({ kind: "invoice", invoiceId: v.id })}>
-                          Cancel
+                          {t("cancel")}
                         </Button>
                       )}
                     </div>
@@ -364,31 +365,31 @@ export function OrderDetail() {
 
           {o.lead && (
             <Link href={`/leads/${o.lead.id}`} className="text-sm font-medium text-primary hover:underline">
-              From lead {o.lead.lead_number}
+              {t("fromLead", { number: o.lead.lead_number })}
             </Link>
           )}
         </DetailSide>
       </DetailLayout>
 
       {sheet === "delivery" && (
-        <Modal title="Send for delivery" onClose={() => setSheet(null)}>
+        <Modal title={t("sheetDelivery")} onClose={() => setSheet(null)}>
           <NewDeliveryForm order={o} onSaved={() => (setSheet(null), refresh())} onCancel={() => setSheet(null)} />
         </Modal>
       )}
       {(sheet === "payment" || sheet === "refund") && (
-        <Modal title={sheet === "refund" ? "Record a refund" : "Record a payment"} onClose={() => setSheet(null)}>
+        <Modal title={sheet === "refund" ? t("sheetRefund") : t("sheetPayment")} onClose={() => setSheet(null)}>
           <RecordPaymentForm order={o} refund={sheet === "refund"} onSaved={() => (setSheet(null), refresh())} onCancel={() => setSheet(null)} />
         </Modal>
       )}
       {sheet && typeof sheet === "object" && (
-        <Modal title="Void this payment?" onClose={() => setSheet(null)}>
+        <Modal title={t("sheetVoid")} onClose={() => setSheet(null)}>
           <VoidPaymentForm payment={sheet.void} onSaved={() => (setSheet(null), refresh())} onCancel={() => setSheet(null)} />
         </Modal>
       )}
       {asking?.kind === "status" && (
         <ReasonDialog
-          title={`${STATUS_ACTION[asking.status]}?`}
-          confirmLabel={STATUS_ACTION[asking.status] ?? "Confirm"}
+          title={`${labels.statusAction(asking.status)}?`}
+          confirmLabel={labels.statusAction(asking.status)}
           busy={move.isPending}
           onClose={() => setAsking(null)}
           onSubmit={(reason) => move.mutate({ status: asking.status, reason })}
@@ -396,8 +397,8 @@ export function OrderDetail() {
       )}
       {asking?.kind === "invoice" && (
         <ReasonDialog
-          title="Cancel this invoice?"
-          confirmLabel="Cancel invoice"
+          title={t("cancelInvoiceTitle")}
+          confirmLabel={t("cancelInvoice")}
           busy={cancelInvoice.isPending}
           onClose={() => setAsking(null)}
           onSubmit={(reason) => cancelInvoice.mutate({ invoiceId: asking.invoiceId, reason })}

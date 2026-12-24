@@ -26,7 +26,8 @@
     "themeGroup": "रङ थिम",
     "themeLight": "उज्यालो",
     "themeDark": "अँध्यारो",
-    "themeSystem": "उपकरण अनुसार"
+    "themeSystem": "उपकरण अनुसार",
+    "nextStep": "अर्को चरण"
   },
   "Roles": {
     "OWNER": "मालिक",

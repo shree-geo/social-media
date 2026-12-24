@@ -26,7 +26,8 @@
     "themeGroup": "Colour theme",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "Same as device"
+    "themeSystem": "Same as device",
+    "nextStep": "Next step"
   },
   "Roles": {
     "OWNER": "Owner",

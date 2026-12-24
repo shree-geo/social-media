@@ -48,6 +48,47 @@
       "lead": "Lead",
       "support": "Support",
       "spam": "Spam"
+    },
+    "PaymentStatus": {
+      "UNPAID": "Unpaid",
+      "PARTIAL": "Part paid",
+      "PAID": "Paid",
+      "REFUNDED": "Refunded"
+    },
+    "StatusAction": {
+      "CONFIRMED": "Confirm order",
+      "PROCESSING": "Start preparing",
+      "READY_FOR_DELIVERY": "Mark ready for delivery",
+      "OUT_FOR_DELIVERY": "Mark out for delivery",
+      "DELIVERED": "Mark delivered",
+      "CANCELLED": "Cancel order",
+      "REJECTED": "Reject order",
+      "RETURNED": "Mark returned"
+    },
+    "DeliveryStatus": {
+      "PENDING": "Not assigned",
+      "ASSIGNED": "Assigned",
+      "PICKED_UP": "Picked up",
+      "OUT_FOR_DELIVERY": "On the way",
+      "DELIVERED": "Delivered",
+      "FAILED": "Failed",
+      "RETURNED": "Returned",
+      "CANCELLED": "Cancelled"
+    },
+    "DeliveryMethod": {
+      "own_staff": "Our staff",
+      "courier": "Courier",
+      "customer_pickup": "Customer picks up"
+    },
+    "PaymentMethod": {
+      "cash": "Cash",
+      "cod": "Cash on delivery",
+      "esewa": "eSewa",
+      "khalti": "Khalti",
+      "fonepay": "Fonepay / QR",
+      "bank_transfer": "Bank transfer",
+      "cheque": "Cheque",
+      "other": "Other"
     }
   }
 }
