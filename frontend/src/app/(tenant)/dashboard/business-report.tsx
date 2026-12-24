@@ -87,7 +87,7 @@ function Tile({
   const body = (
     <>
       <p className="text-sm text-ink-muted">{label}</p>
-      <p className={cx("figure mt-1 text-[1.6rem]", tone === "attention" ? "text-attention-ink" : "text-ink")}>{value}</p>
+      <p className={cx("figure mt-1 text-2xl", tone === "attention" ? "text-attention-ink" : "text-ink")}>{value}</p>
       {children}
     </>
   );
@@ -159,7 +159,7 @@ function SalesChart({ data, height = 220 }: { data: Dashboard; height?: number }
           {ticks.map((t) => (
             <g key={t}>
               <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1} />
-              <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-ink-subtle text-[11px] tabular-nums">
+              <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-ink-subtle text-2xs tabular-nums">
                 {t === 0 ? "0" : compactMoney(t, data.currency)}
               </text>
             </g>
@@ -181,7 +181,7 @@ function SalesChart({ data, height = 220 }: { data: Dashboard; height?: number }
                   />
                 )}
                 {i % every === 0 && (
-                  <text x={pad.left + i * band + band / 2} y={height - 8} textAnchor="middle" className="fill-ink-subtle text-[11px]">
+                  <text x={pad.left + i * band + band / 2} y={height - 8} textAnchor="middle" className="fill-ink-subtle text-2xs">
                     {bucketLabel(p.start, data.window.bucket)}
                   </text>
                 )}
@@ -275,7 +275,7 @@ export function SalesHero({ report, period }: { report: ReportQuery; period: Per
       <header className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm text-ink-muted">Sales, {meta.label.toLowerCase()}</h2>
-          <p className="figure mt-1 text-[2.6rem] text-ink">
+          <p className="figure mt-1 text-3xl text-ink">
             {big ? compactMoney(data.totals.sales, data.currency) : formatMoney(data.totals.sales, data.currency)}
           </p>
           <p className={cx("mt-1 text-sm font-medium", diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-ink-subtle")}>
@@ -340,7 +340,7 @@ function Pipeline({ data }: { data: Dashboard }) {
           <li key={s.key} className={cx("rounded-panel px-4 py-3", s.className)}>
             <p className="text-sm font-semibold">{s.label}</p>
             <p className="mt-0.5 flex items-baseline gap-2">
-              <span className="figure text-[1.7rem] text-ink">{s.orders}</span>
+              <span className="figure text-2xl text-ink">{s.orders}</span>
               {s.orders > 0 && <span className="tabular text-xs text-ink-muted">{compactMoney(s.value, data.currency)}</span>}
             </p>
           </li>
@@ -348,7 +348,7 @@ function Pipeline({ data }: { data: Dashboard }) {
         <li className="col-span-2 rounded-panel bg-stage-done-soft px-4 py-3 text-stage-done sm:col-span-1">
           <p className="text-sm font-semibold">Delivered</p>
           <p className="mt-0.5 flex items-baseline gap-2">
-            <span className="figure text-[1.7rem] text-ink">{data.snapshot.delivered_in_period}</span>
+            <span className="figure text-2xl text-ink">{data.snapshot.delivered_in_period}</span>
             <span className="text-xs text-ink-muted">in this period</span>
           </p>
         </li>

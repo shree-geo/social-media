@@ -59,6 +59,13 @@
   letter-spacing: -0.01em;
 }
 
+/* Stacking order from theme.css: z-sticky < z-menu < z-notice < z-modal < z-toast. */
+@utility z-sticky { z-index: var(--sc-z-sticky); }
+@utility z-menu { z-index: var(--sc-z-menu); }
+@utility z-notice { z-index: var(--sc-z-notice); }
+@utility z-modal { z-index: var(--sc-z-modal); }
+@utility z-toast { z-index: var(--sc-z-toast); }
+
 /* Large money and counts: display face, tabular digits so columns line up. */
 @utility figure {
   font-family: var(--sc-font-display);

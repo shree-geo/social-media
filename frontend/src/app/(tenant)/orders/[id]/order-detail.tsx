@@ -149,7 +149,7 @@ function MoreMenu({ actions }: { actions: { key: string; label: string; danger: 
         More
         <ChevronDown className="size-4" aria-hidden />
       </summary>
-      <ul className="absolute right-0 z-30 mt-1 w-60 overflow-hidden rounded-panel border border-line bg-surface py-1 shadow-lg">
+      <ul className="absolute right-0 z-menu mt-1 w-60 overflow-hidden rounded-panel border border-line bg-surface py-1 shadow-lg">
         {actions.map((a) => (
           <li key={a.key}>
             <button
@@ -278,7 +278,7 @@ export function OrderDetail() {
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="font-display tabular text-2xl font-semibold text-ink sm:text-[2rem]">{o.order_number}</h1>
+            <h1 className="font-display tabular text-2xl font-semibold text-ink sm:text-title">{o.order_number}</h1>
             <Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>
           </div>
           <p className="mt-1 text-ink-muted">
@@ -443,7 +443,7 @@ export function OrderDetail() {
                   </h2>
                   <Pill tone={PAYMENT_TONE[t.payment_status] ?? "new"}>{PAYMENT_LABEL[t.payment_status] ?? t.payment_status}</Pill>
                 </div>
-                <p className="figure text-[1.75rem] text-ink">
+                <p className="figure text-2xl text-ink">
                   {due > 0 ? `${formatMoney(due, t.currency)} due` : paid > 0 ? "Paid in full" : formatMoney(total, t.currency)}
                 </p>
                 <div className="h-1.5 overflow-hidden rounded-full bg-sunken" aria-hidden>

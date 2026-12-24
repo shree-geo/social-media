@@ -1,0 +1,60 @@
+# Stage 4: consistency clean-up
+
+Started by the user on 2026-12-24 ("ok start stage 4"). Part of `ui-ux-roadmap.md`. Rule: no commit until the work is verified and the user approves. Three decisions below need the user's answer before code changes.
+
+## What the audit found (frontend/src)
+- 56 raw `<button>` elements outside `ui.tsx`. They are not all "Button" material:
+  - 9 tab or segmented controls (`role="tab"`): emails, businesses, dashboard period, deliveries, inbox view, leads, orders.
+  - about 12 toggle chips or radios (`aria-pressed`, `role="radio"`): payment method, classify, filters.
+  - about 8 whole-row or card buttons: conversation rows, pickers, more menu.
+  - about 6 icon-only buttons: close, log out, collapse, show password.
+  - about 8 text-style links (quiet buttons).
+  - the rest are real actions that should use `Button`.
+- 9 arbitrary font sizes: page title `sm:text-[2rem]` (4 places), big numbers (1.6, 1.7, 1.75, 1.9 and 2.6rem), chart labels `11px`, `0.7rem`, nav `0.95rem`.
+- Shadows (`shadow-sm/lg/xl` plus two inset shadows), z-index (10, 20, 30, 40, 50, 60) and transitions are all written inline with no tokens.
+- Files over 640 lines: `inbox/[id]/thread.tsx` (798), `dashboard/business-report.tsx` (729), admin `tenant-detail.tsx` (695), `orders/[id]/order-detail.tsx` (644).
+
+## Step 4a: tokens (no look change)
+- Type: add `--sc-text-2xs` (11px, chart labels and tiny captions) and `--sc-text-4xl` (32px, desktop page title). Map the arbitrary sizes onto the scale: big numbers to `text-2xl` (28px) and `text-3xl` (40px), nav item to `text-base`. Largest visual change is about 2px on some figures.
+- Shadow: `--sc-shadow-sm`, `--sc-shadow-lg`, `--sc-shadow-xl` with the exact values used today; components use `shadow-sm/lg/xl` as now, so nothing moves.
+- Z-index scale as tokens: sticky 20, menu 30, notice 40, modal 50, toast 60. Utilities `z-sticky`, `z-menu`, `z-notice`, `z-modal`, `z-toast` replace the loose numbers.
+- Motion: `--sc-duration` and `--sc-ease` feed Tailwind's default transition settings, so every `transition-*` follows one place. Reduced-motion handling already exists.
+
+## Step 4b: buttons (decision 1)
+- Convert true actions to the shared `Button`.
+- Add `IconButton` (icon only, requires an accessible label) and `Chip` (toggle with `aria-pressed`) to `ui.tsx` for the repeated patterns.
+- Tabs/segmented controls and whole-row buttons stay for Stage 5, which replaces tabs with Radix Tabs (keyboard arrows, correct roles).
+
+## Step 4c: long files (decision 3)
+- Pure moves only: lift self-contained components into sibling files. No logic or markup changes.
+
+## Verification
+- ESLint, `tsc`, `next build`, `npm run check:contrast`.
+- Browser (local QA tenant owner and the super admin): every touched page in dark and light, phone width, keyboard focus on converted buttons, before and after measurements of font sizes.
+- Report, then ask before committing. No backend changes, no new dependency.
+
+## Decisions (user, 2026-12-24)
+- Buttons: Button + IconButton + Chip. The user finds current buttons large and bulky: make them compact, minimal and modern. Components must be reusable and scalable.
+- Type scale: snap odd sizes to the scale.
+- Long files: split them. Follow atomic design for UI (atoms, molecules, organisms), keep DRY, and move logic into helpers in `lib/` and hooks, so a feature can grow or shrink without touching one giant file.
+
+## Extra finding
+About 15 `<Link>` elements are hand-styled as buttons (`inline-flex min-h-11 ... bg-primary`) instead of using `buttonClass()`. They move to `buttonClass()` in 4b too.
+
+## Compact sizing (4b)
+- Button md: 40px high (was 44), 14px text, px-3.5. sm: 32px high (was 36), 13px text, px-2.5. Icons 16px.
+- Inputs and selects: 40px high, text stays 16px (avoids iOS zoom), so buttons and inputs line up in forms.
+- Icon buttons 36px on desktop; chips 32px.
+- All stay above the WCAG 2.2 AA minimum target size (24px). Primary phone actions keep a 44px touch height through a `touch` size on the bottom bar and composer.
+
+## Sub-steps, each verified and approved before its commit
+- 4a: tokens (type, shadow, z-index, motion) and snap odd sizes. No other visual change.
+- 4b: compact Button/inputs, new IconButton and Chip, convert raw buttons and link-buttons.
+- 4c: atomic structure and file splits, one large file at a time (thread, business-report, tenant-detail, order-detail, then lead-detail and products-view if still over 450 lines). Pure moves; logic goes to `lib/` and hooks.
+  Target layout: `components/atoms` (Button, Field, Pill...), `components/molecules` (StatCard, ChipGroup...), page-specific organisms next to their page in a `_components` folder, shared logic in `lib/`. `ui.tsx` is split by this and keeps re-exporting, so imports do not break.
+
+## 4a as built (2026-12-24)
+- theme.css: new tokens `--sc-text-2xs` (11px), `--sc-text-title` (32px), shadows, z-index scale, `--sc-duration`, `--sc-ease`; Tailwind default transition now follows them. globals.css: `z-sticky/menu/notice/modal/toast` utilities.
+- Replaced 9 arbitrary font sizes and 6 loose z-index values (12 files). Only local `z-10` (chart tooltip inside its own box) stays.
+- Verified in Chrome: page titles 32px, big figures 27.6px or 39.8px, nav 16px, dialog and overlay z-index 50, order More menu 30, shadow-xl comes from the token, transitions 150ms. ESLint, tsc, build, contrast pass.
+- Note: Tailwind dev output was stale after the change; restarting the frontend container (and clearing `.next/dev`) fixed it. Not a code problem.

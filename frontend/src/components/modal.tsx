@@ -38,7 +38,7 @@ export function Modal({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim" />
+        <Dialog.Overlay className="fixed inset-0 z-modal bg-scrim" />
         <Dialog.Content
           ref={content}
           aria-describedby={undefined}
@@ -56,7 +56,7 @@ export function Modal({
             }
           }}
           className={cx(
-            "fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] w-full overflow-y-auto rounded-t-panel bg-surface p-5 shadow-xl focus:outline-none",
+            "fixed inset-x-0 bottom-0 z-modal max-h-[92dvh] w-full overflow-y-auto rounded-t-panel bg-surface p-5 shadow-xl focus:outline-none",
             "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-panel",
             SIZE[size],
           )}

@@ -301,7 +301,7 @@ function NeedsNow({ me, report }: { me: Me; report: Dashboard | undefined }) {
         {rows.map((r) => (
           <li key={r.key} className="border-t border-nav-line">
             <Link href={r.href} className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 py-3">
-              <span className={cx("figure text-right text-[1.9rem]", r.hot ? "text-attention" : "text-nav-ink")}>{r.count}</span>
+              <span className={cx("figure text-right text-2xl", r.hot ? "text-attention" : "text-nav-ink")}>{r.count}</span>
               <span className="min-w-0">
                 <span className="block font-semibold">{r.title}</span>
                 <span className="block truncate text-sm text-nav-ink-muted">{r.detail}</span>
@@ -336,7 +336,7 @@ export function Dashboard() {
     <div className={cx("mx-auto grid w-full min-w-0 gap-6 [&>*]:min-w-0", canReadReports ? "max-w-6xl" : "max-w-3xl")}>
       <header className="flex min-w-0 flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold text-ink sm:text-[2rem]">Namaste, {firstName}</h1>
+          <h1 className="font-display text-2xl font-semibold text-ink sm:text-title">Namaste, {firstName}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
             <span>
               {today.toLocaleDateString("en-GB", { weekday: "long" })}, {bsDate(today)}{" "}

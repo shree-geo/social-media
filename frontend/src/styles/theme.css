@@ -165,13 +165,15 @@
   --sc-display-stretch: 88%;
 
   /* Type scale: minor third (1.2) from a 16px base. */
+  --sc-text-2xs: 0.6875rem; /* 11px  chart labels, tiny captions */
   --sc-text-xs: 0.8125rem; /* 13px  timestamps, helper text */
   --sc-text-sm: 0.875rem; /* 14px  secondary text, table cells */
   --sc-text-base: 1rem; /* 16px  body, inputs (16px avoids iOS zoom) */
   --sc-text-lg: 1.2rem; /* 19px  section titles */
   --sc-text-xl: 1.44rem; /* 23px  page titles on phones */
   --sc-text-2xl: 1.728rem; /* 28px  page titles */
-  --sc-text-3xl: 2.488rem; /* 40px  brand panel statement */
+  --sc-text-title: 2rem; /* 32px  page titles on desktop */
+  --sc-text-3xl: 2.488rem; /* 40px  large figures, brand panel statement */
 
   /* Devanagari needs more vertical room than Latin. */
   --sc-leading-body: 1.6;
@@ -181,6 +183,18 @@
   --sc-radius-control: 8px;
   --sc-radius-panel: 12px;
   --sc-radius-bubble: 18px;
+
+  /* Elevation, stacking and motion: one place, so every popup behaves the same. */
+  --sc-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --sc-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --sc-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --sc-z-sticky: 20; /* sticky headers, mobile bottom bar */
+  --sc-z-menu: 30; /* dropdowns and popovers */
+  --sc-z-notice: 40; /* live notices (new message) */
+  --sc-z-modal: 50; /* dialogs and their overlay */
+  --sc-z-toast: 60; /* toasts sit above dialogs */
+  --sc-duration: 150ms;
+  --sc-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* 4. Tailwind mapping — generates bg-*, text-*, border-*, font-*, rounded-* utilities. */
@@ -239,15 +253,23 @@
 
   --font-sans: var(--sc-font-sans);
 
+  --text-2xs: var(--sc-text-2xs);
   --text-xs: var(--sc-text-xs);
   --text-sm: var(--sc-text-sm);
   --text-base: var(--sc-text-base);
   --text-lg: var(--sc-text-lg);
   --text-xl: var(--sc-text-xl);
   --text-2xl: var(--sc-text-2xl);
+  --text-title: var(--sc-text-title);
   --text-3xl: var(--sc-text-3xl);
 
   --radius-control: var(--sc-radius-control);
   --radius-panel: var(--sc-radius-panel);
   --radius-bubble: var(--sc-radius-bubble);
+
+  --shadow-sm: var(--sc-shadow-sm);
+  --shadow-lg: var(--sc-shadow-lg);
+  --shadow-xl: var(--sc-shadow-xl);
+  --default-transition-duration: var(--sc-duration);
+  --default-transition-timing-function: var(--sc-ease);
 }

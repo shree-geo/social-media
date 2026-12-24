@@ -116,7 +116,7 @@ export function CustomerProfile() {
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <Avatar name={c.display_name} size="lg" />
         <div className="min-w-0 flex-1">
-          <h1 className="font-display truncate text-2xl font-semibold text-ink sm:text-[2rem]">{c.display_name}</h1>
+          <h1 className="font-display truncate text-2xl font-semibold text-ink sm:text-title">{c.display_name}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
             {c.phone_e164 && (
               <a href={`tel:${c.phone_e164}`} className="tabular inline-flex items-center gap-1.5 hover:text-ink">

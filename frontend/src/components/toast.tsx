@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </RadixToast.Root>
           );
         })}
-        <RadixToast.Viewport className="fixed inset-x-4 bottom-20 z-[60] flex flex-col gap-2 outline-none md:right-auto md:bottom-4 md:left-4 md:w-[24rem]" />
+        <RadixToast.Viewport className="fixed inset-x-4 bottom-20 z-toast flex flex-col gap-2 outline-none md:right-auto md:bottom-4 md:left-4 md:w-[24rem]" />
       </RadixToast.Provider>
     </ToastContext.Provider>
   );

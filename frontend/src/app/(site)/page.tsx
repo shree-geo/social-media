@@ -36,7 +36,7 @@ function Bubble({ from, children, meta, delay }: { from: "customer" | "shop"; ch
       style={{ animationDelay: delay }}
     >
       {children}
-      <span className={"mt-0.5 block text-right text-[0.7rem] " + (shop ? "text-on-primary/75" : "text-ink-subtle")}>{meta}</span>
+      <span className={"mt-0.5 block text-right text-2xs " + (shop ? "text-on-primary/75" : "text-ink-subtle")}>{meta}</span>
     </div>
   );
 }

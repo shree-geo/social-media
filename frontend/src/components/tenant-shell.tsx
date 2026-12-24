@@ -211,7 +211,7 @@ function NavLink({ item, variant, active }: { item: NavItem; variant: "side" | "
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={cx(
-          "relative flex items-center gap-3 rounded-control px-3 py-2 text-[0.95rem] transition-colors",
+          "relative flex items-center gap-3 rounded-control px-3 py-2 text-base transition-colors",
           active ? "bg-nav-active font-semibold text-nav-ink" : "text-nav-ink-muted hover:bg-nav-hover hover:text-nav-ink",
         )}
       >
@@ -347,7 +347,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
       </div>
 
       {notices.length > 0 && (
-        <div className="fixed right-4 bottom-20 z-40 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-4" aria-live="polite">
+        <div className="fixed right-4 bottom-20 z-notice flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-4" aria-live="polite">
           {notices.map((n) => (
             <div key={n.key} className="flex items-center gap-3 rounded-panel border border-line bg-surface p-3 shadow-lg">
               <BellRing className="size-5 shrink-0 text-primary" aria-hidden />
@@ -365,7 +365,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
       {/* Phone navigation: most staff use the app on a phone. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-sticky grid border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
         style={{ gridTemplateColumns: `repeat(${phoneNav.length}, minmax(0, 1fr))` }}
       >
         <Suspense fallback={phoneNav.map((item) => <NavLink key={item.href} item={item} variant="bottom" active={false} />)}>
