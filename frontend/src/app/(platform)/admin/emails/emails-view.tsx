@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Pager } from "@/components/pager";
+import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { Alert, Button, PageHeader, Pill, Spinner, cx } from "@/components/ui";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import { dateTime } from "@/lib/dates";
@@ -111,44 +112,47 @@ export function EmailsView() {
         </div>
       )}
       {data && data.total > 0 && (
-        <div className="overflow-hidden rounded-panel border border-line bg-surface">
-          <div className={cx("overflow-x-auto transition-opacity", list.isPlaceholderData && "opacity-60")}>
-            <table className="w-full min-w-[820px] text-left">
-              <thead className="border-b border-line bg-sunken/60 text-sm text-ink-muted">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">When</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Email</th>
-                  <th scope="col" className="px-4 py-3 font-medium">To</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Status</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody>
+        <TableCard
+          label="Emails"
+          dimmed={list.isPlaceholderData}
+          footer={
+            <Pager data={data} onPage={setPage} onSize={(n) => { setPageSize(n); setPage(1); }} />
+          }
+        >
+            <Table minWidth={820}>
+              <Thead>
+                <Tr>
+                  <Th>When</Th>
+                  <Th>Email</Th>
+                  <Th>To</Th>
+                  <Th>Status</Th>
+                  <Th>Action</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
                 {data.items.map((item) => (
-                  <tr key={item.id} className="border-b border-line align-top last:border-b-0">
-                    <td className="tabular whitespace-nowrap px-4 py-3 text-sm text-ink-muted">{dateTime(item.sent_at ?? item.created_at)}</td>
-                    <td className="px-4 py-3 text-sm font-medium text-ink">{EMAIL_KIND_LABEL[item.kind] ?? item.kind}</td>
-                    <td className="px-4 py-3 text-sm">
+                  <Tr key={item.id}>
+                    <Td numeric className="whitespace-nowrap text-sm text-ink-muted">{dateTime(item.sent_at ?? item.created_at)}</Td>
+                    <Td className="text-sm font-medium text-ink">{EMAIL_KIND_LABEL[item.kind] ?? item.kind}</Td>
+                    <Td className="text-sm">
                       <p className="break-all text-ink">{item.to_email}</p>
                       {item.business_name && <p className="text-xs text-ink-subtle">{item.business_name}</p>}
-                    </td>
-                    <td className="max-w-sm px-4 py-3 text-sm">
+                    </Td>
+                    <Td className="max-w-sm text-sm">
                       <Pill tone={STATUS[item.status].tone}>{STATUS[item.status].label}</Pill>
                       {item.last_error && item.status !== "sent" && <p className="mt-1 break-words text-xs text-ink-subtle">{item.last_error}</p>}
                       {item.attempts > 0 && item.status !== "sent" && <p className="text-xs text-ink-subtle">Tried {item.attempts} {item.attempts === 1 ? "time" : "times"}</p>}
-                    </td>
-                    <td className="px-4 py-3">
+                    </Td>
+                    <Td>
                       {(item.status === "failed" || item.status === "dead") && (
                         <SendAgain item={item} onDone={(tone, text) => setNote({ tone, text })} />
                       )}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager data={data} onPage={setPage} onSize={(n) => { setPageSize(n); setPage(1); }} />
-        </div>
+              </Tbody>
+            </Table>
+        </TableCard>
       )}
       <p className="mt-4 text-sm text-ink-muted">
         Support phone and email shown in these emails are set in <Link href="/admin/settings" className="text-primary hover:underline">Settings</Link>.

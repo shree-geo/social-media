@@ -5,6 +5,7 @@ import { ArrowDownRight, ArrowUpRight, Minus, Table2, BarChart3 } from "lucide-r
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { cx } from "@/components/ui";
 import { PERIODS, change, compactMoney, compactNumber, replyTime, type Dashboard, type Period } from "@/lib/reports";
 import { LOST_REASON_LABEL } from "@/lib/leads";
@@ -213,26 +214,26 @@ function SalesChart({ data, height = 220 }: { data: Dashboard; height?: number }
 function SalesTable({ data }: { data: Dashboard }) {
   return (
     <div className="max-h-64 overflow-auto">
-      <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-surface text-left text-ink-muted">
-          <tr>
-            <th className="py-1.5 font-medium">
+      <Table variant="plain">
+        <Thead sticky>
+          <Tr>
+            <Th className="py-1.5">
               {data.window.bucket === "hour" ? "Hour" : data.window.bucket === "week" ? "Week" : "Day"}
-            </th>
-            <th className="py-1.5 text-right font-medium">Orders</th>
-            <th className="py-1.5 text-right font-medium">Sales</th>
-          </tr>
-        </thead>
-        <tbody className="tabular">
+            </Th>
+            <Th align="right" className="py-1.5">Orders</Th>
+            <Th align="right" className="py-1.5">Sales</Th>
+          </Tr>
+        </Thead>
+        <Tbody>
           {data.series.map((p) => (
-            <tr key={p.start} className="border-t border-line">
-              <td className="py-1.5 text-ink">{bucketLabel(p.start, data.window.bucket, true)}</td>
-              <td className="py-1.5 text-right text-ink">{p.orders}</td>
-              <td className="py-1.5 text-right text-ink">{formatMoney(p.sales, data.currency)}</td>
-            </tr>
+            <Tr key={p.start}>
+              <Td className="py-1.5 text-ink">{bucketLabel(p.start, data.window.bucket, true)}</Td>
+              <Td align="right" className="py-1.5 text-ink">{p.orders}</Td>
+              <Td align="right" className="py-1.5 text-ink">{formatMoney(p.sales, data.currency)}</Td>
+            </Tr>
           ))}
-        </tbody>
-      </table>
+        </Tbody>
+      </Table>
     </div>
   );
 }
@@ -390,26 +391,26 @@ function Channels({ data }: { data: Dashboard }) {
   const max = Math.max(...data.channels.map((c) => Number(c.sales)), 0);
   return (
     <div>
-      <table className="w-full text-sm">
-        <thead className="text-left text-ink-muted">
-          <tr>
-            <th className="pb-2 font-medium">Channel</th>
-            <th className="pb-2 text-right font-medium">Messages</th>
-            <th className="hidden pb-2 text-right font-medium sm:table-cell">Chats</th>
-            <th className="pb-2 text-right font-medium">Leads</th>
-            <th className="pb-2 text-right font-medium">Orders</th>
-            <th className="pb-2 pl-3 font-medium sm:pl-4">Sales</th>
-          </tr>
-        </thead>
-        <tbody className="tabular">
+      <Table variant="plain">
+        <Thead>
+          <Tr>
+            <Th className="pb-2">Channel</Th>
+            <Th align="right" className="pb-2">Messages</Th>
+            <Th align="right" hideBelow="sm" className="pb-2">Chats</Th>
+            <Th align="right" className="pb-2">Leads</Th>
+            <Th align="right" className="pb-2">Orders</Th>
+            <Th className="pb-2 pl-3 sm:pl-4">Sales</Th>
+          </Tr>
+        </Thead>
+        <Tbody>
           {data.channels.map((c) => (
-            <tr key={c.channel} className="border-t border-line">
-              <td className="py-2.5 font-medium text-ink">{SOURCE_LABEL[c.channel] ?? c.channel}</td>
-              <td className="py-2.5 text-right text-ink">{c.messages_in ? compactNumber(c.messages_in) : "–"}</td>
-              <td className="hidden py-2.5 text-right text-ink sm:table-cell">{c.conversations || "–"}</td>
-              <td className="py-2.5 text-right text-ink">{c.leads || "–"}</td>
-              <td className="py-2.5 text-right text-ink">{c.orders}</td>
-              <td className="w-2/5 py-2.5 pl-3 sm:pl-4">
+            <Tr key={c.channel}>
+              <Td className="py-2.5 font-medium text-ink">{SOURCE_LABEL[c.channel] ?? c.channel}</Td>
+              <Td align="right" className="py-2.5 text-ink">{c.messages_in ? compactNumber(c.messages_in) : "–"}</Td>
+              <Td align="right" hideBelow="sm" className="py-2.5 text-ink">{c.conversations || "–"}</Td>
+              <Td align="right" className="py-2.5 text-ink">{c.leads || "–"}</Td>
+              <Td align="right" className="py-2.5 text-ink">{c.orders}</Td>
+              <Td className="w-2/5 py-2.5 pl-3 sm:pl-4">
                 <div className="flex items-center gap-2">
                   <div className="h-2 flex-1 rounded-full bg-sunken">
                     {Number(c.sales) > 0 && (
@@ -418,11 +419,11 @@ function Channels({ data }: { data: Dashboard }) {
                   </div>
                   <span className="w-16 shrink-0 text-right text-ink sm:w-20">{compactMoney(c.sales, data.currency)}</span>
                 </div>
-              </td>
-            </tr>
+              </Td>
+            </Tr>
           ))}
-        </tbody>
-      </table>
+        </Tbody>
+      </Table>
     </div>
   );
 }
@@ -434,52 +435,52 @@ function ReplySpeed({ data }: { data: Dashboard }) {
   const templates = rows.reduce((n, c) => n + c.templates_sent, 0);
   return (
     <div>
-      <table className="w-full text-sm">
-        <thead className="text-left text-ink-muted">
-          <tr>
-            <th className="pb-2 font-medium">Channel</th>
-            <th className="pb-2 text-right font-medium" title="Typical time from a customer's message to your first reply">
+      <Table variant="plain">
+        <Thead>
+          <Tr>
+            <Th className="pb-2">Channel</Th>
+            <Th align="right" className="pb-2" title="Typical time from a customer's message to your first reply">
               First reply
-            </th>
-            <th className="pb-2 text-right font-medium" title="Share of customer messages answered within an hour">
+            </Th>
+            <Th align="right" className="pb-2" title="Share of customer messages answered within an hour">
               In 1 hour
-            </th>
-            <th className="pb-2 text-right font-medium" title="Customers whose last message has no reply yet">
+            </Th>
+            <Th align="right" className="pb-2" title="Customers whose last message has no reply yet">
               Waiting
-            </th>
-            <th className="hidden pb-2 text-right font-medium sm:table-cell">New chats</th>
-            <th className="hidden pb-2 text-right font-medium sm:table-cell" title="Chats in this period that became an order">
+            </Th>
+            <Th align="right" hideBelow="sm" className="pb-2">New chats</Th>
+            <Th align="right" hideBelow="sm" className="pb-2" title="Chats in this period that became an order">
               Chat → order
-            </th>
-          </tr>
-        </thead>
-        <tbody className="tabular">
+            </Th>
+          </Tr>
+        </Thead>
+        <Tbody>
           {rows.map((c) => {
             const waiting = c.turns - c.answered;
             const withinHour = c.turns ? Math.round((c.answered_within_hour / c.turns) * 100) : null;
             const conversion = c.conversations ? Math.round((c.orders / c.conversations) * 100) : null;
             return (
-              <tr key={c.channel} className="border-t border-line">
-                <td className="py-2.5 font-medium text-ink">
+              <Tr key={c.channel}>
+                <Td className="py-2.5 font-medium text-ink">
                   {SOURCE_LABEL[c.channel] ?? c.channel}
                   {c.failed_out > 0 && (
                     <span className="block text-xs font-normal text-danger">
                       {c.failed_out} not sent
                     </span>
                   )}
-                </td>
-                <td className="py-2.5 text-right text-ink">{replyTime(c.median_first_reply_seconds)}</td>
-                <td className="py-2.5 text-right text-ink">{withinHour === null ? "–" : `${withinHour}%`}</td>
-                <td className={cx("py-2.5 text-right", waiting > 0 ? "font-semibold text-attention-ink" : "text-ink")}>
+                </Td>
+                <Td align="right" className="py-2.5 text-ink">{replyTime(c.median_first_reply_seconds)}</Td>
+                <Td align="right" className="py-2.5 text-ink">{withinHour === null ? "–" : `${withinHour}%`}</Td>
+                <Td className={cx("py-2.5 text-right", waiting > 0 ? "font-semibold text-attention-ink" : "text-ink")}>
                   {c.turns ? waiting : "–"}
-                </td>
-                <td className="hidden py-2.5 text-right text-ink sm:table-cell">{c.new_chats || "–"}</td>
-                <td className="hidden py-2.5 text-right text-ink sm:table-cell">{conversion === null ? "–" : `${conversion}%`}</td>
-              </tr>
+                </Td>
+                <Td align="right" hideBelow="sm" className="py-2.5 text-ink">{c.new_chats || "–"}</Td>
+                <Td align="right" hideBelow="sm" className="py-2.5 text-ink">{conversion === null ? "–" : `${conversion}%`}</Td>
+              </Tr>
             );
           })}
-        </tbody>
-      </table>
+        </Tbody>
+      </Table>
       <p className="mt-3 text-xs text-ink-subtle">
         First reply is the typical wait, counting nights and holidays.
         {templates > 0 && ` ${templates} WhatsApp template${templates === 1 ? "" : "s"} sent after the 24-hour window.`}
@@ -564,37 +565,37 @@ function LeadsSection({ data, against }: { data: Dashboard; against: string }) {
             <p className="text-sm text-ink-muted">No leads yet. Create one from a chat with “Create lead”.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[30rem] text-sm">
-                <thead className="text-left text-ink-muted">
-                  <tr>
-                    <th className="pb-2 font-medium">Person</th>
-                    <th className="pb-2 text-right font-medium">Open</th>
-                    <th className="pb-2 text-right font-medium">Won</th>
-                    <th className="pb-2 text-right font-medium">Lost</th>
-                    <th className="pb-2 text-right font-medium">Win rate</th>
-                    <th className="pb-2 text-right font-medium">Value won</th>
-                    <th className="pb-2 text-right font-medium">Overdue</th>
-                  </tr>
-                </thead>
-                <tbody className="tabular">
+              <Table variant="plain" minWidth={480}>
+                <Thead>
+                  <Tr>
+                    <Th className="pb-2">Person</Th>
+                    <Th align="right" className="pb-2">Open</Th>
+                    <Th align="right" className="pb-2">Won</Th>
+                    <Th align="right" className="pb-2">Lost</Th>
+                    <Th align="right" className="pb-2">Win rate</Th>
+                    <Th align="right" className="pb-2">Value won</Th>
+                    <Th align="right" className="pb-2">Overdue</Th>
+                  </Tr>
+                </Thead>
+                <Tbody>
                   {l.staff.map((s) => {
                     const closed = s.won + s.lost;
                     return (
-                      <tr key={s.user_id ?? "none"} className="border-t border-line">
-                        <td className={cx("py-2.5 font-medium", s.user_id ? "text-ink" : "text-ink-muted")}>{s.full_name}</td>
-                        <td className="py-2.5 text-right text-ink">{s.open}</td>
-                        <td className="py-2.5 text-right text-ink">{s.won}</td>
-                        <td className="py-2.5 text-right text-ink">{s.lost}</td>
-                        <td className="py-2.5 text-right text-ink">{closed ? `${Math.round((s.won / closed) * 100)}%` : "–"}</td>
-                        <td className="py-2.5 text-right text-ink">{compactMoney(s.won_value, data.currency)}</td>
-                        <td className={cx("py-2.5 text-right", s.overdue_followups ? "font-semibold text-danger" : "text-ink-muted")}>
+                      <Tr key={s.user_id ?? "none"}>
+                        <Td className={cx("py-2.5 font-medium", s.user_id ? "text-ink" : "text-ink-muted")}>{s.full_name}</Td>
+                        <Td align="right" className="py-2.5 text-ink">{s.open}</Td>
+                        <Td align="right" className="py-2.5 text-ink">{s.won}</Td>
+                        <Td align="right" className="py-2.5 text-ink">{s.lost}</Td>
+                        <Td align="right" className="py-2.5 text-ink">{closed ? `${Math.round((s.won / closed) * 100)}%` : "–"}</Td>
+                        <Td align="right" className="py-2.5 text-ink">{compactMoney(s.won_value, data.currency)}</Td>
+                        <Td className={cx("py-2.5 text-right", s.overdue_followups ? "font-semibold text-danger" : "text-ink-muted")}>
                           {s.overdue_followups || "–"}
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     );
                   })}
-                </tbody>
-              </table>
+                </Tbody>
+              </Table>
             </div>
           )}
         </Panel>

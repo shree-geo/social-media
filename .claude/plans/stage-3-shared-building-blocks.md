@@ -41,3 +41,13 @@ Approved by the user on 2026-12-24 ("ok start stage 3"). Part B, the shared Tabl
 ## Open points
 - The scratch copy in the session scratchpad is used for lint and build because `frontend/node_modules` is root-owned.
 - The Next.js 16.4.3 security warning still needs a decision from the user.
+
+## Verification round 2 (requested by the user, 2026-12-24)
+- Rule from the user: no commit until the work is verified and the user approves.
+- Use the local QA accounts only, never the user's own "Youngminds" tenant. Browser is signed in as that tenant, so log out first.
+- See `loading.tsx` on screen with a temporary slow page; see `global-error.tsx` by temporarily throwing in the root layout. Both temporary edits are reverted afterwards.
+- Click the real toast call sites as the QA owner: business details save, follow-ups send/dismiss.
+- Admin side with `qa.support@example.com` (no two-step login): tenants list, tenant detail, plans list, new-tenant form for the money and date format. Settings save and tenant actions need a super admin; `qa.platform@example.com` has two-step login on, so those two toast sites need the user's decision.
+- Stage 2 leftovers: create a sample order for the QA tenant, then click through order reason, delivery and channel-disconnect dialogs if data allows.
+- Light mode: switch the dark media rule off from the page and look at the new pages and dialogs.
+- Report results; ask before committing.

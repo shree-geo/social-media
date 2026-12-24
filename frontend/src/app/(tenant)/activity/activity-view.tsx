@@ -5,8 +5,9 @@ import { ClipboardList, X } from "lucide-react";
 import { useState } from "react";
 
 import { Pager, type PageInfo } from "@/components/pager";
+import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, EmptyState, PageHeader, SelectField, Spinner, cx } from "@/components/ui";
+import { Alert, Avatar, Button, EmptyState, PageHeader, SelectField, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { ACTION_FILTERS, actionLabel, detailLines, subjectOf, type AuditItem } from "@/lib/audit";
 import { adDay, bsDate, clock } from "@/lib/dates";
@@ -131,54 +132,50 @@ export function ActivityView() {
             </div>
           )}
           {data && data.total > 0 && (
-            <div className="overflow-hidden rounded-panel border border-line bg-surface">
-              <div className={cx("overflow-x-auto transition-opacity", log.isPlaceholderData && "opacity-60")}>
-                <table className="w-full min-w-[720px] text-left">
-                  <thead className="border-b border-line bg-sunken/60 text-sm text-ink-muted">
-                    <tr>
-                      <th scope="col" className="w-44 px-4 py-3 font-medium">When</th>
-                      <th scope="col" className="w-52 px-4 py-3 font-medium">Who</th>
-                      <th scope="col" className="px-4 py-3 font-medium">What happened</th>
-                      <th scope="col" className="px-4 py-3 font-medium">Change</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+            <TableCard
+              label="Activity"
+              dimmed={log.isPlaceholderData}
+              footer={
+                <Pager data={data} onPage={(n) => setPage(n)} onSize={(n) => { setPageSize(n); setPage(1); }} />
+              }
+            >
+                <Table minWidth={720}>
+                  <Thead>
+                    <Tr>
+                      <Th className="w-44">When</Th>
+                      <Th className="w-52">Who</Th>
+                      <Th>What happened</Th>
+                      <Th>Change</Th>
+                    </Tr>
+                  </Thead>
+                  <Tbody>
                     {data.items.map((item) => {
                       const subject = subjectOf(item);
                       return (
-                        <tr key={item.id} className="border-b border-line align-top last:border-b-0">
-                          <td className="px-4 py-3" title={`${adDay(item.created_at)}, ${clock(item.created_at)}`}>
+                        <Tr key={item.id}>
+                          <Td title={`${adDay(item.created_at)}, ${clock(item.created_at)}`}>
                             <p className="tabular text-ink">{bsDate(item.created_at)}</p>
                             <p className="tabular text-sm text-ink-muted">{clock(item.created_at)}</p>
-                          </td>
-                          <td className="px-4 py-3">
+                          </Td>
+                          <Td>
                             <span className="flex items-center gap-2">
                               <Avatar name={item.actor_name} size="sm" />
                               <span className="min-w-0 break-words text-ink">{item.actor_name}</span>
                             </span>
-                          </td>
-                          <td className="px-4 py-3">
+                          </Td>
+                          <Td>
                             <p className="font-medium text-ink">{actionLabel(item.action)}</p>
                             {subject && <p className="text-sm text-ink-muted">{subject}</p>}
-                          </td>
-                          <td className="px-4 py-3">
+                          </Td>
+                          <Td>
                             <Changes item={item} />
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
-              <Pager
-                data={data}
-                onPage={(n) => setPage(n)}
-                onSize={(n) => {
-                  setPageSize(n);
-                  setPage(1);
-                }}
-              />
-            </div>
+                  </Tbody>
+                </Table>
+            </TableCard>
           )}
         </>
       )}

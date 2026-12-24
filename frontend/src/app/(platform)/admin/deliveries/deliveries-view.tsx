@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Pager } from "@/components/pager";
-import { Alert, Button, PageHeader, Spinner, cx } from "@/components/ui";
+import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
+import { Alert, Button, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import { dateTime } from "@/lib/dates";
 import type { WebhookEventItem, WebhookEventPage } from "@/lib/platform";
@@ -91,27 +92,32 @@ export function DeliveriesView() {
         </div>
       )}
       {data && data.total > 0 && (
-        <div className="overflow-hidden rounded-panel border border-line bg-surface">
-          <div className={cx("overflow-x-auto transition-opacity", list.isPlaceholderData && "opacity-60")}>
-            <table className="w-full min-w-[860px] text-left">
-              <thead className="border-b border-line bg-sunken/60 text-sm text-ink-muted">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">Received</th>
-                  <th scope="col" className="px-4 py-3 font-medium">From</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Business</th>
-                  <th scope="col" className="px-4 py-3 font-medium">What went wrong</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody>
+        <TableCard
+          label="Messages that could not be processed"
+          dimmed={list.isPlaceholderData}
+          footer={
+            <Pager data={data} onPage={setPage} onSize={(n) => { setPageSize(n); setPage(1); }} />
+          }
+        >
+            <Table minWidth={860}>
+              <Thead>
+                <Tr>
+                  <Th>Received</Th>
+                  <Th>From</Th>
+                  <Th>Business</Th>
+                  <Th>What went wrong</Th>
+                  <Th>Action</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
                 {data.items.map((item) => (
-                  <tr key={item.id} className="border-b border-line align-top last:border-b-0">
-                    <td className="tabular whitespace-nowrap px-4 py-3 text-sm text-ink-muted">{dateTime(item.received_at)}</td>
-                    <td className="px-4 py-3">
+                  <Tr key={item.id}>
+                    <Td numeric className="whitespace-nowrap text-sm text-ink-muted">{dateTime(item.received_at)}</Td>
+                    <Td>
                       <p className="font-medium text-ink">{PROVIDER[item.provider] ?? item.provider}</p>
                       {item.event_type && <p className="text-xs text-ink-subtle">{item.event_type}</p>}
-                    </td>
-                    <td className="px-4 py-3 text-sm">
+                    </Td>
+                    <Td className="text-sm">
                       {item.tenant_id ? (
                         <Link href={`/admin/tenants/${item.tenant_id}`} className="text-primary hover:underline">
                           {item.business_name}
@@ -119,25 +125,23 @@ export function DeliveriesView() {
                       ) : (
                         <span className="text-ink-subtle">Not known</span>
                       )}
-                    </td>
-                    <td className="max-w-md px-4 py-3 text-sm">
+                    </Td>
+                    <Td className="max-w-md text-sm">
                       <p className="break-words text-ink">{item.error_message ?? "No reason was recorded."}</p>
                       <p className="text-xs text-ink-subtle">Tried {item.retry_count} times</p>
-                    </td>
-                    <td className="px-4 py-3">
+                    </Td>
+                    <Td>
                       <RetryCell
                         item={item}
                         onDone={() => setNote({ tone: "success", text: "Sent for processing again. It will leave this list once it succeeds." })}
                         onError={(m) => setNote({ tone: "error", text: m })}
                       />
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager data={data} onPage={setPage} onSize={(n) => { setPageSize(n); setPage(1); }} />
-        </div>
+              </Tbody>
+            </Table>
+        </TableCard>
       )}
     </div>
   );

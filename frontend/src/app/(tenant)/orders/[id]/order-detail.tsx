@@ -316,14 +316,19 @@ export function OrderDetail() {
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-6">
           <section className="rounded-panel border border-line bg-surface" aria-label="Items">
-            <div className="overflow-x-auto">
+            <div
+              role="region"
+              aria-label="Items in this order"
+              tabIndex={0}
+              className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+            >
               <table className="tabular w-full text-sm">
                 <thead>
                   <tr className="border-b border-line text-left text-xs font-semibold text-ink-muted">
-                    <th className="px-5 py-3 font-semibold">Item</th>
-                    <th className="px-3 py-3 text-right font-semibold">Qty</th>
-                    <th className="px-3 py-3 text-right font-semibold max-sm:hidden">Rate</th>
-                    <th className="px-5 py-3 text-right font-semibold">Amount</th>
+                    <th scope="col" className="px-5 py-3 font-semibold">Item</th>
+                    <th scope="col" className="px-3 py-3 text-right font-semibold">Qty</th>
+                    <th scope="col" className="px-3 py-3 text-right font-semibold max-sm:hidden">Rate</th>
+                    <th scope="col" className="px-5 py-3 text-right font-semibold">Amount</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -8,6 +8,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import { Modal } from "@/components/modal";
 import { LoginCard } from "@/components/login-card";
+import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useToast } from "@/components/toast";
 import { Alert, Button, Field, PageHeader, Panel, SelectField, Spinner, SubscriptionPill, TextArea } from "@/components/ui";
 import { ApiError, api, type LoginDetails } from "@/lib/api";
@@ -259,37 +260,37 @@ export function TenantDetailView() {
           {t.payments.length === 0 ? (
             <p className="text-ink-muted">No payments recorded yet.</p>
           ) : (
-            <div className="-mx-5 overflow-x-auto">
-              <table className="w-full min-w-[620px] text-left text-sm">
-                <thead className="border-b border-line text-ink-muted">
-                  <tr>
-                    <th scope="col" className="px-5 py-2 font-medium">Receipt</th>
-                    <th scope="col" className="px-5 py-2 font-medium">Paid on</th>
-                    <th scope="col" className="px-5 py-2 font-medium">Method</th>
-                    <th scope="col" className="px-5 py-2 font-medium">Covers</th>
-                    <th scope="col" className="px-5 py-2 text-right font-medium">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div role="region" aria-label="Payments" tabIndex={0} className="-mx-5 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+              <Table variant="plain" minWidth={620}>
+                <Thead className="border-b border-line">
+                  <Tr>
+                    <Th className="px-5 py-2">Receipt</Th>
+                    <Th className="px-5 py-2">Paid on</Th>
+                    <Th className="px-5 py-2">Method</Th>
+                    <Th className="px-5 py-2">Covers</Th>
+                    <Th align="right" className="px-5 py-2">Amount</Th>
+                  </Tr>
+                </Thead>
+                <Tbody>
                   {t.payments.map((p) => (
-                    <tr key={p.id} className="border-b border-line last:border-b-0">
-                      <td className="tabular px-5 py-2.5 text-ink">
+                    <Tr key={p.id}>
+                      <Td numeric className="px-5 py-2.5 text-ink">
                         {p.receipt_number}
                         {p.voided_at && <span className="ml-2 text-danger">void</span>}
-                      </td>
-                      <td className="px-5 py-2.5 text-ink-muted">{adDay(p.paid_at)}</td>
-                      <td className="px-5 py-2.5 text-ink-muted">
+                      </Td>
+                      <Td className="px-5 py-2.5 text-ink-muted">{adDay(p.paid_at)}</Td>
+                      <Td className="px-5 py-2.5 text-ink-muted">
                         {SUBSCRIPTION_PAYMENT_METHODS.find(([k]) => k === p.payment_method)?.[1] ?? p.payment_method}
                         {p.transaction_reference && <span className="block text-xs">{p.transaction_reference}</span>}
-                      </td>
-                      <td className="px-5 py-2.5 text-ink-muted">
+                      </Td>
+                      <Td className="px-5 py-2.5 text-ink-muted">
                         {showDay(p.period_start)} – {showDay(p.period_end)}
-                      </td>
-                      <td className="tabular px-5 py-2.5 text-right font-medium text-ink">{money(p.amount, p.currency)}</td>
-                    </tr>
+                      </Td>
+                      <Td align="right" numeric className="px-5 py-2.5 font-medium text-ink">{money(p.amount, p.currency)}</Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </Tbody>
+              </Table>
             </div>
           )}
         </Panel>

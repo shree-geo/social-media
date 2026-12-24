@@ -5,6 +5,7 @@ import { Building2, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { EmptyState, PageHeader, SubscriptionPill, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import { adDay } from "@/lib/dates";
@@ -90,60 +91,60 @@ export function TenantsList() {
           </EmptyState>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-panel border border-line bg-surface">
-          <table className="w-full min-w-[680px] text-left">
-            <thead className="border-b border-line bg-sunken/60 text-sm text-ink-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">Business</th>
-                <th scope="col" className="px-4 py-3 font-medium">Package</th>
-                <th scope="col" className="px-4 py-3 font-medium">Status</th>
-                <th scope="col" className="px-4 py-3 font-medium">Renews</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">Time left</th>
-                <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
+        <TableCard label="Businesses">
+          <Table minWidth={680}>
+            <Thead>
+              <Tr>
+                <Th>Business</Th>
+                <Th>Package</Th>
+                <Th>Status</Th>
+                <Th>Renews</Th>
+                <Th align="right">Time left</Th>
+                <Th><span className="sr-only">Actions</span></Th>
+              </Tr>
+            </Thead>
+            <Tbody>
               {rows.map((t) => {
                 const left = daysLeft(t);
                 return (
-                  <tr key={t.tenant_id} className="border-b border-line last:border-b-0">
-                    <td className="px-4 py-3">
+                  <Tr key={t.tenant_id}>
+                    <Td>
                       <Link href={`/admin/tenants/${t.tenant_id}`} className="font-medium text-primary hover:underline">
                         {t.business_name}
                       </Link>
                       <p className="text-xs text-ink-subtle">Joined {adDay(t.created_at)}</p>
-                    </td>
-                    <td className="px-4 py-3 text-ink-muted">{t.plan_code?.replace(/^PLAN_/, "").replace(/_/g, " ").toLowerCase().replace(/^\w/, (m) => m.toUpperCase()) ?? "None"}</td>
-                    <td className="px-4 py-3">
+                    </Td>
+                    <Td className="text-ink-muted">{t.plan_code?.replace(/^PLAN_/, "").replace(/_/g, " ").toLowerCase().replace(/^\w/, (m) => m.toUpperCase()) ?? "None"}</Td>
+                    <Td>
                       <SubscriptionPill status={t.subscription_status} />
-                    </td>
-                    <td className="tabular px-4 py-3 text-ink-muted">
+                    </Td>
+                    <Td numeric className="text-ink-muted">
                       {t.expiry_date ? adDay(t.expiry_date) : "None"}
-                    </td>
-                    <td className={cx("tabular px-4 py-3 text-right", left.urgent ? "font-semibold text-attention-ink" : "text-ink-muted")}>
+                    </Td>
+                    <Td align="right" numeric className={left.urgent ? "font-semibold text-attention-ink" : "text-ink-muted"}>
                       {left.text}
-                    </td>
-                    <td className="px-4 py-3 text-right">
+                    </Td>
+                    <Td align="right">
                       <Link
                         href={`/admin/tenants/${t.tenant_id}`}
                         className="inline-flex min-h-9 items-center rounded-control border border-line-strong px-3 text-sm font-medium text-ink hover:bg-sunken"
                       >
                         Manage
                       </Link>
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 );
               })}
               {rows.length === 0 && (
-                <tr>
+                <Tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-ink-muted">
                     No businesses in this list.
                   </td>
-                </tr>
+                </Tr>
               )}
-            </tbody>
-          </table>
-        </div>
+            </Tbody>
+          </Table>
+        </TableCard>
       )}
     </div>
   );

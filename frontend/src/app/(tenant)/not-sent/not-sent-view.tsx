@@ -6,8 +6,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Pager } from "@/components/pager";
+import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, ChannelTag, EmptyState, PageHeader, Spinner, cx } from "@/components/ui";
+import { Alert, Button, ChannelTag, EmptyState, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { bsDate, clock } from "@/lib/dates";
 import type { UndeliveredItem, UndeliveredPage } from "@/lib/undelivered";
@@ -118,55 +119,51 @@ export function NotSentView() {
             </div>
           )}
           {data && data.total > 0 && (
-            <div className="overflow-hidden rounded-panel border border-line bg-surface">
-              <div className={cx("overflow-x-auto transition-opacity", list.isPlaceholderData && "opacity-60")}>
-                <table className="w-full min-w-[820px] text-left">
-                  <thead className="border-b border-line bg-sunken/60 text-sm text-ink-muted">
-                    <tr>
-                      <th scope="col" className="w-40 px-4 py-3 font-medium">When</th>
-                      <th scope="col" className="w-56 px-4 py-3 font-medium">Customer</th>
-                      <th scope="col" className="px-4 py-3 font-medium">Message</th>
-                      <th scope="col" className="w-72 px-4 py-3 font-medium">What to do</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+            <TableCard
+              label="Messages that were not sent"
+              dimmed={list.isPlaceholderData}
+              footer={
+                <Pager data={data} onPage={(n) => setPage(n)} onSize={(n) => { setPageSize(n); setPage(1); }} />
+              }
+            >
+                <Table minWidth={820}>
+                  <Thead>
+                    <Tr>
+                      <Th className="w-40">When</Th>
+                      <Th className="w-56">Customer</Th>
+                      <Th>Message</Th>
+                      <Th className="w-72">What to do</Th>
+                    </Tr>
+                  </Thead>
+                  <Tbody>
                     {data.items.map((item) => (
-                      <tr key={item.id} className="border-b border-line align-top last:border-b-0">
-                        <td className="px-4 py-3">
+                      <Tr key={item.id}>
+                        <Td>
                           <p className="tabular text-ink">{bsDate(item.created_at)}</p>
                           <p className="tabular text-sm text-ink-muted">{clock(item.created_at)}</p>
-                        </td>
-                        <td className="px-4 py-3">
+                        </Td>
+                        <Td>
                           <p className="font-medium text-ink">{item.customer_name}</p>
                           <ChannelTag channel={item.provider} />
                           {item.channel_name && <p className="text-xs text-ink-subtle">{item.channel_name}</p>}
-                        </td>
-                        <td className="px-4 py-3">
+                        </Td>
+                        <Td>
                           <p className="break-words text-ink">{item.body ?? "(no text)"}</p>
                           <p className="mt-1 text-sm text-ink-muted">{item.reason}</p>
-                        </td>
-                        <td className="px-4 py-3">
+                        </Td>
+                        <Td>
                           <Action
                             item={item}
                             canSend={canSend}
                             onSent={(name) => setNote({ tone: "success", text: `Sending again to ${name}.` })}
                             onError={(m) => setNote({ tone: "error", text: m })}
                           />
-                        </td>
-                      </tr>
+                        </Td>
+                      </Tr>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-              <Pager
-                data={data}
-                onPage={(n) => setPage(n)}
-                onSize={(n) => {
-                  setPageSize(n);
-                  setPage(1);
-                }}
-              />
-            </div>
+                  </Tbody>
+                </Table>
+            </TableCard>
           )}
         </>
       )}

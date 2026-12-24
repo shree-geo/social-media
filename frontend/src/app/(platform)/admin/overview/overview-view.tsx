@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { Alert, PageHeader, Spinner, SubscriptionPill, cx } from "@/components/ui";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import { adDay, bsDay } from "@/lib/dates";
@@ -53,7 +54,7 @@ function ContactCell({ item }: { item: AttentionItem }) {
   );
 }
 
-function AttentionTable({ items, empty }: { items: AttentionItem[]; empty: string }) {
+function AttentionTable({ items, empty, label }: { items: AttentionItem[]; empty: string; label: string }) {
   if (items.length === 0) {
     return (
       <div className="flex items-center gap-2 rounded-panel border border-line bg-surface px-4 py-6 text-ink-muted">
@@ -63,47 +64,47 @@ function AttentionTable({ items, empty }: { items: AttentionItem[]; empty: strin
     );
   }
   return (
-    <div className="overflow-x-auto rounded-panel border border-line bg-surface">
-      <table className="w-full min-w-[760px] text-left">
-        <thead className="border-b border-line bg-sunken/60 text-sm text-ink-muted">
-          <tr>
-            <th scope="col" className="px-4 py-3 font-medium">Business</th>
-            <th scope="col" className="px-4 py-3 font-medium">Package</th>
-            <th scope="col" className="px-4 py-3 font-medium">Runs out</th>
-            <th scope="col" className="px-4 py-3 text-right font-medium">Renewal</th>
-            <th scope="col" className="px-4 py-3 font-medium">Owner</th>
-          </tr>
-        </thead>
-        <tbody>
+    <TableCard label={label}>
+      <Table minWidth={760}>
+        <Thead>
+          <Tr>
+            <Th>Business</Th>
+            <Th>Package</Th>
+            <Th>Runs out</Th>
+            <Th align="right">Renewal</Th>
+            <Th>Owner</Th>
+          </Tr>
+        </Thead>
+        <Tbody>
           {items.map((item) => (
-            <tr key={item.tenant_id} className="border-b border-line align-top last:border-b-0">
-              <td className="px-4 py-3">
+            <Tr key={item.tenant_id}>
+              <Td>
                 <Link href={`/admin/tenants/${item.tenant_id}`} className="font-medium text-primary hover:underline">
                   {item.business_name}
                 </Link>
                 <div className="mt-1">
                   <SubscriptionPill status={item.status} />
                 </div>
-              </td>
-              <td className="px-4 py-3 text-ink-muted">
+              </Td>
+              <Td className="text-ink-muted">
                 {item.plan_name}
                 <p className="text-xs text-ink-subtle">{CYCLE_LABEL[item.billing_cycle] ?? item.billing_cycle}</p>
-              </td>
-              <td className="px-4 py-3" title={adDay(item.expiry_date)}>
+              </Td>
+              <Td title={adDay(item.expiry_date)}>
                 <p className={cx("tabular font-medium", item.days_remaining <= 3 ? "text-attention-ink" : "text-ink")}>{when(item)}</p>
                 <p className="tabular text-sm text-ink-muted">{bsDay(item.expiry_date)}</p>
-              </td>
-              <td className="tabular px-4 py-3 text-right text-ink">
+              </Td>
+              <Td align="right" numeric className="text-ink">
                 {currencyPrefix(item.currency)} {formatMoney(item.amount_per_period)}
-              </td>
-              <td className="px-4 py-3">
+              </Td>
+              <Td>
                 <ContactCell item={item} />
-              </td>
-            </tr>
+              </Td>
+            </Tr>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </Tbody>
+      </Table>
+    </TableCard>
   );
 }
 
@@ -172,7 +173,7 @@ export function OverviewView() {
                 </select>
               </label>
             </div>
-            <AttentionTable items={data.expiring} empty={`Nobody runs out in the next ${data.expiring_within_days} days.`} />
+            <AttentionTable label="Running out soon" items={data.expiring} empty={`Nobody runs out in the next ${data.expiring_within_days} days.`} />
           </section>
 
           <section>
@@ -180,7 +181,7 @@ export function OverviewView() {
               Overdue: grace or expired
               <span className="tabular text-sm font-normal text-ink-muted">{data.overdue.length}</span>
             </h2>
-            <AttentionTable items={data.overdue} empty="No overdue businesses." />
+            <AttentionTable label="Overdue" items={data.overdue} empty="No overdue businesses." />
           </section>
         </>
       )}
