@@ -1,12 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock, Loader2, ShieldCheck, Smartphone, SmartphoneNfc } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Clock, Loader2, ShieldCheck, Smartphone, SmartphoneNfc } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { Button, buttonClass } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { ApiError, api } from "@/lib/api";
 import {
   SETUP_ERRORS,
@@ -251,10 +252,7 @@ export function WhatsAppWizard() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link href="/channels" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        Channels
-      </Link>
+      <Breadcrumbs items={[{ label: "Channels", href: "/channels" }, { label: "Connect WhatsApp" }]} className="mb-6" />
       <Stepper current={stepIndex} />
 
       {step === "choose" && (

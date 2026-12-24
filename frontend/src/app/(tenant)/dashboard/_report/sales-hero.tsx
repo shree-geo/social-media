@@ -3,7 +3,7 @@
 import { BarChart3, Table2 } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/atoms/button";
+import { Button, Chip } from "@/components/atoms/button";
 import { cx } from "@/lib/cx";
 import { compactMoney, type Period, PERIODS } from "@/lib/reports";
 import { formatMoney } from "@/lib/sales";
@@ -13,20 +13,11 @@ import { SalesChart, SalesTable } from "./sales-chart";
 
 export function PeriodPicker({ period, onChange }: { period: Period; onChange: (p: Period) => void }) {
   return (
-    <div className="flex w-full min-w-0 gap-1 overflow-x-auto rounded-control bg-sunken p-1 sm:w-auto" role="tablist" aria-label="Period">
+    <div className="flex w-full min-w-0 gap-1.5 overflow-x-auto sm:w-auto" role="group" aria-label="Period">
       {PERIODS.map((p) => (
-        <button
-          key={p.key}
-          role="tab"
-          aria-selected={period === p.key}
-          onClick={() => onChange(p.key)}
-          className={cx(
-            "shrink-0 rounded-[6px] px-3 py-1.5 text-sm font-medium whitespace-nowrap",
-            period === p.key ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink",
-          )}
-        >
+        <Chip key={p.key} selected={period === p.key} onClick={() => onChange(p.key)} className="shrink-0">
           {p.label}
-        </button>
+        </Chip>
       ))}
     </div>
   );

@@ -10,9 +10,9 @@ import { ContactLine, DeliveryActions } from "@/components/fulfilment";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { LoadMore } from "@/components/molecules/load-more";
 import { PageHeader } from "@/components/molecules/panel";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
 import { api } from "@/lib/api";
-import { cx } from "@/lib/cx";
 import { DELIVERY_METHOD_LABEL, DELIVERY_STATUS_LABEL, DELIVERY_TONE, addressText, formatMoney, type Delivery } from "@/lib/sales";
 
 const VIEWS = [
@@ -90,37 +90,35 @@ export function DeliveriesView() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <PageHeader title="Deliveries" description="Send orders out from the order screen; update them here as they go." />
-      <div className="mb-4 grid grid-cols-4 rounded-control bg-sunken p-1" role="tablist" aria-label="Show">
-        {VIEWS.map((v) => (
-          <button
-            key={v.key}
-            role="tab"
-            aria-selected={view === v.key}
-            onClick={() => setView(v.key)}
-            className={cx("rounded-[6px] px-2 py-1.5 text-sm font-medium", view === v.key ? "bg-surface text-ink shadow-sm" : "text-ink-muted")}
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
-      {deliveries.isPending ? null : items.length === 0 ? (
-        <div className="rounded-panel border border-line bg-surface">
-          <EmptyState icon={Truck} title={EMPTY[view]}>
-            Open a confirmed order and choose <strong>Send for delivery</strong>.
-          </EmptyState>
-        </div>
-      ) : (
-        <ul className="overflow-hidden rounded-panel border border-line bg-surface">
-          {items.map((d) => (
-            <DeliveryCard key={d.id} d={d} canWrite={can("delivery.write")} canRecordCash={can("payment.write")} onChanged={changed} />
+      <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
+        <TabList label="Show" fill className="mb-4">
+          {VIEWS.map((v) => (
+            <Tab key={v.key} value={v.key}>
+              {v.label}
+            </Tab>
           ))}
-          {deliveries.hasNextPage && (
-            <li className="p-3">
-              <LoadMore onClick={() => deliveries.fetchNextPage()} />
-            </li>
+        </TabList>
+        <TabPanel value={view}>
+          {deliveries.isPending ? null : items.length === 0 ? (
+            <div className="rounded-panel border border-line bg-surface">
+              <EmptyState icon={Truck} title={EMPTY[view]}>
+                Open a confirmed order and choose <strong>Send for delivery</strong>.
+              </EmptyState>
+            </div>
+          ) : (
+            <ul className="overflow-hidden rounded-panel border border-line bg-surface">
+              {items.map((d) => (
+                <DeliveryCard key={d.id} d={d} canWrite={can("delivery.write")} canRecordCash={can("payment.write")} onChanged={changed} />
+              ))}
+              {deliveries.hasNextPage && (
+                <li className="p-3">
+                  <LoadMore onClick={() => deliveries.fetchNextPage()} />
+                </li>
+              )}
+            </ul>
           )}
-        </ul>
-      )}
+        </TabPanel>
+      </Tabs>
     </main>
   );
 }

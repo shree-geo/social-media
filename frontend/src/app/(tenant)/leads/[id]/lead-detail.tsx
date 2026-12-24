@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, MessagesSquare, RotateCcw, ShoppingBag, UserRound, XCircle } from "lucide-react";
+import { AlertCircle, MessagesSquare, RotateCcw, ShoppingBag, UserRound, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { leadErrorText, LostDialog, useStageChange } from "@/components/lead-actions";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { useMe } from "@/components/tenant-shell";
 import { api } from "@/lib/api";
@@ -49,10 +50,7 @@ export function LeadDetail() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link href="/leads" className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        Leads
-      </Link>
+      <Breadcrumbs items={[{ label: "Leads", href: "/leads" }, { label: l.lead_number }]} />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <Avatar name={l.customer.display_name} size="lg" />
         <div className="min-w-0 flex-1">

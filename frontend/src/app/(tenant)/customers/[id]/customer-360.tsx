@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, Mail, MessagesSquare, Phone, Plus, ShoppingBag, StickyNote } from "lucide-react";
+import { AlertCircle, Mail, MessagesSquare, Phone, Plus, ShoppingBag, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { LeadSheet } from "@/components/lead-sheet";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
@@ -115,10 +116,7 @@ export function CustomerProfile() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link href="/customers" className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        Customers
-      </Link>
+      <Breadcrumbs items={[{ label: "Customers", href: "/customers" }, { label: c.display_name }]} />
 
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <Avatar name={c.display_name} size="lg" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Link2, Target, Trash2, X } from "lucide-react";
+import { Link2, Target, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
@@ -10,6 +10,7 @@ import { Avatar, ChannelTag } from "@/components/atoms/avatar";
 import { Button, IconButton } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { PageHeader } from "@/components/molecules/panel";
 import { CustomerPicker, INPUT, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
@@ -207,10 +208,12 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link href={back} className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        Back
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: leadId ? "Lead" : conversationId ? "Chat" : presetCustomerId ? "Customer" : "Orders", href: back },
+          { label: "New order" },
+        ]}
+      />
       <PageHeader title={lead ? `Order from lead ${lead.lead_number}` : "New order"} />
       {lead && !leadClosed && (
         <Alert tone="info" title="Converting a lead">

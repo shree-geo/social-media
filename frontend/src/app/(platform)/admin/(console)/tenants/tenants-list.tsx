@@ -6,12 +6,12 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { buttonClass } from "@/components/atoms/button";
+import { Chip } from "@/components/atoms/button";
 import { SubscriptionPill } from "@/components/atoms/pill";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { PageHeader } from "@/components/molecules/panel";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { api } from "@/lib/api";
-import { cx } from "@/lib/cx";
 import { adDay } from "@/lib/dates";
 import type { TenantListItem } from "@/lib/platform";
 
@@ -59,23 +59,14 @@ export function TenantsList() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Filter">
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter">
         {FILTERS.map((f) => {
           const count = all.filter(f.test).length;
           return (
-            <button
-              key={f.key}
-              role="tab"
-              aria-selected={filter === f.key}
-              onClick={() => setFilter(f.key)}
-              className={cx(
-                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-                filter === f.key ? "border-primary bg-primary-soft font-medium text-primary" : "border-line bg-surface text-ink-muted hover:border-line-strong",
-              )}
-            >
+            <Chip key={f.key} selected={filter === f.key} onClick={() => setFilter(f.key)}>
               {f.label}
               <span className="tabular text-xs">{count}</span>
-            </button>
+            </Chip>
           );
         })}
       </div>

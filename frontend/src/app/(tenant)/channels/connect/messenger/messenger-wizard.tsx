@@ -1,11 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/atoms/button";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { api, ApiError } from "@/lib/api";
 import { type Authorized, facebookLogin, loadFacebookSdk, type PageResult, type SetupStarted } from "@/lib/channels";
 import { COPY, errorMessage, type PageChannel, type Step } from "@/lib/page-channel";
@@ -108,10 +107,7 @@ export function MessengerWizard({ channel = "messenger" }: { channel?: PageChann
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link href="/channels" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        Channels
-      </Link>
+      <Breadcrumbs items={[{ label: "Channels", href: "/channels" }, { label: copy.intro.title }]} className="mb-6" />
       <Stepper current={step} copy={copy} />
       {step === "intro" && <Intro copy={copy} ready={sdkReady} unavailable={preparation.isError} busy={busy} error={error ?? prepareError} onContinue={login} />}
       {step === "choose" && authorized && (

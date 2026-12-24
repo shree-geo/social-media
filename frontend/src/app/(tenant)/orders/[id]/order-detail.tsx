@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, FileText, MessageCircle, Plus, ReceiptText, Truck, Undo2 } from "lucide-react";
+import { FileText, MessageCircle, Plus, ReceiptText, Truck, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { ContactLine, DeliveryActions, NewDeliveryForm, RecordPaymentForm, VoidPaymentForm } from "@/components/fulfilment";
 import { Modal } from "@/components/modal";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { api, ApiError } from "@/lib/api";
@@ -127,10 +128,7 @@ export function OrderDetail() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link href="/orders" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        Orders
-      </Link>
+      <Breadcrumbs items={[{ label: "Orders", href: "/orders" }, { label: o.order_number }]} />
 
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">

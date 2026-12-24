@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -11,6 +10,7 @@ import { z } from "zod";
 import { Button } from "@/components/atoms/button";
 import { SetupLinkDetails } from "@/components/login-card";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields";
 import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
@@ -86,10 +86,6 @@ function LoginDetails({ created }: { created: TenantCreated }) {
           {login.email} already uses the app for another business, so they keep their current password and will see {created.business_name} after logging in.
         </Alert>
       )}
-      <Link href="/admin/tenants" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-        <ArrowLeft className="size-4" aria-hidden />
-        Back to businesses
-      </Link>
     </div>
   );
 }
@@ -163,6 +159,7 @@ export function NewTenantForm() {
 
   return (
     <div className="mx-auto max-w-4xl">
+      <Breadcrumbs items={[{ label: "Businesses", href: "/admin/tenants" }, { label: "Add a business" }]} />
       <PageHeader title="Add a business" description="Set up the account, choose their package, and create the owner's login." />
       {error && <Alert tone="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">

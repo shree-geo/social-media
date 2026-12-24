@@ -15,6 +15,7 @@ import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { LoadMore } from "@/components/molecules/load-more";
 import { PageHeader } from "@/components/molecules/panel";
+import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
@@ -32,7 +33,7 @@ import {
 } from "@/lib/leads";
 import { SOURCE_LABEL, formatMoney } from "@/lib/sales";
 
-type Tab = "followups" | "list" | "board";
+type LeadsTab = "followups" | "list" | "board";
 type Who = "mine" | "all" | "unassigned";
 
 const WHO: { key: Who; label: string }[] = [
@@ -290,7 +291,7 @@ export function LeadsView() {
   const hydrated = useHydrated();
   const canWrite = hydrated && (me.data?.permissions.includes("lead.write") ?? false);
   const isSales = hydrated && (me.data?.roles.includes("SALES") ?? false);
-  const [tab, setTab] = useState<Tab>((params.get("tab") as Tab) ?? "list");
+  const [tab, setTab] = useState<LeadsTab>((params.get("tab") as LeadsTab) ?? "list");
   const [who, setWho] = useState<Who | null>(null);
   const [stage, setStage] = useState("open");
   const [channel, setChannel] = useState("");
@@ -300,7 +301,7 @@ export function LeadsView() {
   // Sales staff start with their own leads; owners and managers with everyone's.
   const whoNow: Who = who ?? (isSales ? "mine" : "all");
 
-  const tabs: { key: Tab; label: string; icon: typeof List; desktopOnly?: boolean }[] = [
+  const tabs: { key: LeadsTab; label: string; icon: typeof List; desktopOnly?: boolean }[] = [
     { key: "followups", label: "Follow up", icon: CalendarClock },
     { key: "list", label: "List", icon: List },
     { key: "board", label: "Board", icon: Columns3, desktopOnly: true },
@@ -320,65 +321,59 @@ export function LeadsView() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="grid grid-flow-col rounded-control bg-sunken p-1" role="tablist" aria-label="Show as">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => setTab(t.key)}
-              className={cx(
-                "items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors",
-                t.desktopOnly ? "hidden md:inline-flex" : "inline-flex",
-                tab === t.key ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink",
-              )}
-            >
-              <t.icon className="size-4" aria-hidden />
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-1.5" aria-label="Whose leads">
-          {WHO.map((w) => (
-            <Chip key={w.key} onClick={() => setWho(w.key)} selected={whoNow === w.key}>{w.label}</Chip>
-          ))}
-        </div>
-      </div>
-
-      {tab === "list" && (
-        <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-            <input
-              className="w-full rounded-control border border-line-strong bg-surface py-2 pr-3 pl-9 text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
-              placeholder="Search name or lead number"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              aria-label="Search leads"
-            />
+      <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <TabList label="Show as">
+            {tabs.map((t) => (
+              <Tab key={t.key} value={t.key} hideBelowMd={t.desktopOnly}>
+                <t.icon className="size-4" aria-hidden />
+                {t.label}
+              </Tab>
+            ))}
+          </TabList>
+          <div className="flex gap-1.5" aria-label="Whose leads">
+            {WHO.map((w) => (
+              <Chip key={w.key} onClick={() => setWho(w.key)} selected={whoNow === w.key}>{w.label}</Chip>
+            ))}
           </div>
-          <select className="rounded-control border border-line-strong bg-surface px-3 py-2 text-ink" value={stage} onChange={(e) => setStage(e.target.value)} aria-label="Stage">
-            {STAGE_FILTERS.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <select className="rounded-control border border-line-strong bg-surface px-3 py-2 text-ink" value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="Channel">
-            <option value="">All channels</option>
-            {Object.entries(SOURCE_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
         </div>
-      )}
 
-      {tab === "followups" && <ListView who={whoNow} stage="" channel="" search="" due />}
-      {tab === "list" && <ListView who={whoNow} stage={stage} channel={channel} search={search} due={false} />}
-      {tab === "board" && <BoardView who={whoNow} canWrite={canWrite} />}
+        <TabPanel value={tab}>
+          {tab === "list" && (
+            <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
+                <input
+                  className="w-full rounded-control border border-line-strong bg-surface py-2 pr-3 pl-9 text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+                  placeholder="Search name or lead number"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  aria-label="Search leads"
+                />
+              </div>
+              <select className="rounded-control border border-line-strong bg-surface px-3 py-2 text-ink" value={stage} onChange={(e) => setStage(e.target.value)} aria-label="Stage">
+                {STAGE_FILTERS.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <select className="rounded-control border border-line-strong bg-surface px-3 py-2 text-ink" value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="Channel">
+                <option value="">All channels</option>
+                {Object.entries(SOURCE_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {tab === "followups" && <ListView who={whoNow} stage="" channel="" search="" due />}
+          {tab === "list" && <ListView who={whoNow} stage={stage} channel={channel} search={search} due={false} />}
+          {tab === "board" && <BoardView who={whoNow} canWrite={canWrite} />}
+        </TabPanel>
+      </Tabs>
 
       {creating && <LeadSheet onClose={() => setCreating(false)} onCreated={(lead) => router.push(`/leads/${lead.id}`)} />}
     </main>

@@ -10,6 +10,7 @@ import { SubscriptionPill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { LoginCard } from "@/components/login-card";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useToast } from "@/components/toast";
@@ -20,7 +21,7 @@ import { CYCLE_LABEL, SUBSCRIPTION_PAYMENT_METHODS, type TenantDetail } from "@/
 
 import { BusinessDialog, PlanDialog, StatusDialog } from "./_components/account-dialogs";
 import { ExpiryDialog, RenewDialog } from "./_components/billing-dialogs";
-import { BackLink, Item, StatusAdvice } from "./_components/detail-parts";
+import { Item, StatusAdvice } from "./_components/detail-parts";
 
 type Dialog = "renew" | "plan" | "expiry" | "suspend" | "cancel" | "business" | null;
 
@@ -61,8 +62,8 @@ export function TenantDetailView() {
   if (tenant.isError || !tenant.data)
     return (
       <div className="mx-auto max-w-5xl">
+        <Breadcrumbs items={[{ label: "Businesses", href: "/admin/tenants" }]} />
         <Alert tone="error">{errorText(tenant.error)}</Alert>
-        <BackLink />
       </div>
     );
 
@@ -72,7 +73,7 @@ export function TenantDetailView() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <BackLink />
+      <Breadcrumbs items={[{ label: "Businesses", href: "/admin/tenants" }, { label: t.business_name }]} />
       <PageHeader
         title={t.business_name}
         description={

@@ -1,21 +1,10 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { type ReactNode } from "react";
 
 import { Alert } from "@/components/molecules/alert";
 import { addDays, showDay } from "@/lib/admin-subscription";
 import { type SubscriptionDetail } from "@/lib/platform";
-
-export function BackLink() {
-  return (
-    <Link href="/admin/tenants" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-      <ArrowLeft className="size-4" aria-hidden />
-      Businesses
-    </Link>
-  );
-}
 
 export function Item({ term, children }: { term: string; children: ReactNode }) {
   return (

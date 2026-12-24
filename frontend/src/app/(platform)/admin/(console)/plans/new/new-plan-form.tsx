@@ -2,8 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -11,6 +9,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
+import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { Field, TextArea } from "@/components/molecules/form-fields";
 import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
@@ -88,10 +87,7 @@ export function NewPlanForm() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href="/admin/plans" className="mb-4 inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
-        <ArrowLeft className="size-4" aria-hidden />
-        Packages
-      </Link>
+      <Breadcrumbs items={[{ label: "Packages", href: "/admin/plans" }, { label: "New package" }]} />
       <PageHeader title="New package" description="Businesses are put on a package when you add them. Prices are in NPR." />
       {error && <Alert>{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
