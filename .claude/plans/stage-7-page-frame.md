@@ -50,3 +50,9 @@ ESLint, tsc, production build; in Chrome as the QA owner (read-only on the user'
 - Checked in Chrome (QA owner and super admin): order, lead, customer detail, orders, leads (list and board width 1296), staff, account, settings, new order, admin business detail, add a business, new package, admin settings. No app console errors. ESLint, tsc, production build pass.
 - Not checked: phone width (the browser window will not resize), the other admin list pages and the two channel wizards on screen (compiled and linted only).
 - Still to do in later parts: the Next step card and side column (7b), the filter bar (7c).
+
+## 7b as built (2026-12-24)
+- `components/molecules/detail-layout.tsx` (DetailLayout, DetailMain, DetailSide: main column plus a 22rem side column, stacked on a phone) now used by order, lead and customer pages. Order, lead and customer used three different column splits before.
+- `components/molecules/next-step.tsx` and `lib/next-step.ts` (sentence per step). The order page shows the card between the progress bar and the body while there is a next step; the one main button now lives in the card instead of also sitting in the header (one button, not two copies). The header keeps Open chat and More. Cards are hidden for cancelled, rejected and returned orders and when nothing can be done.
+- Not done on purpose: a Next step card for leads. A lead's main button (Convert to order) stays in its header; the plan's "next follow-up" card would repeat the Next follow-up panel in the side column. Waiting for the user's call.
+- Checked in Chrome (QA owner): order (Start preparing card, side column of payment, delivery, invoice), lead and customer (two columns, 352px side). No console errors. ESLint, tsc, production build pass. Not checked: phone width; the card's button actions (not clicked, they change data).

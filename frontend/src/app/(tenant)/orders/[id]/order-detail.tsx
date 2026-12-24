@@ -12,12 +12,15 @@ import { Spinner } from "@/components/atoms/spinner";
 import { ContactLine, DeliveryActions, NewDeliveryForm, RecordPaymentForm, VoidPaymentForm } from "@/components/fulfilment";
 import { Modal } from "@/components/modal";
 import { Alert } from "@/components/molecules/alert";
+import { DetailLayout, DetailMain, DetailSide } from "@/components/molecules/detail-layout";
+import { NextStep } from "@/components/molecules/next-step";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { api, ApiError } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { bsDate, bsDay, shortDay } from "@/lib/dates";
+import { ORDER_NEXT_STEP_TEXT } from "@/lib/next-step";
 import { addressText, DELIVERY_METHOD_LABEL, DELIVERY_STATUS_LABEL, DELIVERY_TONE, formatMoney, LEAD_LABEL, NEEDS_REASON, type Order, type Payment, PAYMENT_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_ACTION, STATUS_LABEL, STATUS_TONE } from "@/lib/sales";
 
 import { MoreMenu } from "./_components/more-menu";
@@ -92,20 +95,21 @@ export function OrderDetail() {
 
   // One primary action: the next step in the flow. Everything else goes under "More".
   const ranked = [...forward].sort((x, y) => STEP_RANK[x] - STEP_RANK[y]);
-  const primary: { label: string; icon?: typeof Truck; run: () => void; busy?: boolean } | null = !can("order.write")
+  const primary: { key: string; label: string; icon?: typeof Truck; run: () => void; busy?: boolean } | null = !can("order.write")
     ? canSendDelivery
-      ? { label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
+      ? { key: "delivery", label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
       : null
     : o.status === "READY_FOR_DELIVERY" && canSendDelivery
-      ? { label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
+      ? { key: "delivery", label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
       : ranked[0]
         ? {
+            key: ranked[0],
             label: STATUS_ACTION[ranked[0]] ?? STATUS_LABEL[ranked[0]],
             run: () => move.mutate({ status: ranked[0] }),
             busy: move.isPending && move.variables?.status === ranked[0],
           }
         : canSendDelivery
-          ? { label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
+          ? { key: "delivery", label: "Send for delivery", icon: Truck, run: () => setSheet("delivery") }
           : null;
   const moreActions = [
     ...(can("order.write") ? ranked.filter((s) => primary?.label !== (STATUS_ACTION[s] ?? STATUS_LABEL[s])) : []).map((s) => ({
@@ -152,21 +156,29 @@ export function OrderDetail() {
           )
         }
         menu={moreActions.length > 0 && <MoreMenu actions={moreActions} />}
-        primary={
-          primary && (
-            <Button icon={primary.icon} loading={primary.busy} onClick={primary.run}>
-              {primary.label}
-            </Button>
-          )
-        }
       />
 
       {error && <Alert tone="error">{error}</Alert>}
 
       <Progress order={o} />
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <div className="grid min-w-0 gap-6">
+      {primary && !stopped && (
+        <div className="mt-6">
+          <NextStep
+            title={primary.label}
+            action={
+              <Button icon={primary.icon} loading={primary.busy} onClick={primary.run}>
+                {primary.label}
+              </Button>
+            }
+          >
+            {ORDER_NEXT_STEP_TEXT[primary.key] ?? ""}
+          </NextStep>
+        </div>
+      )}
+
+      <DetailLayout className="mt-6">
+        <DetailMain>
           <OrderItems order={o} />
 
           {o.notes && (
@@ -176,9 +188,9 @@ export function OrderDetail() {
           )}
 
           <OrderHistory order={o} />
-        </div>
+        </DetailMain>
 
-        <div className="grid min-w-0 gap-4">
+        <DetailSide>
           {can("payment.read") && (
             <section
               aria-labelledby="payment-title"
@@ -354,8 +366,8 @@ export function OrderDetail() {
               From lead {o.lead.lead_number}
             </Link>
           )}
-        </div>
-      </div>
+        </DetailSide>
+      </DetailLayout>
 
       {sheet === "delivery" && (
         <Modal title="Send for delivery" onClose={() => setSheet(null)}>

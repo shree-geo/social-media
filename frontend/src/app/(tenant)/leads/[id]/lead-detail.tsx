@@ -12,6 +12,7 @@ import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { leadErrorText, LostDialog, useStageChange } from "@/components/lead-actions";
 import { Alert } from "@/components/molecules/alert";
+import { DetailLayout, DetailMain, DetailSide } from "@/components/molecules/detail-layout";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
@@ -120,16 +121,16 @@ export function LeadDetail() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid content-start gap-6">
+      <DetailLayout>
+        <DetailMain>
           <ItemsPanel lead={l} canWrite={canWrite} />
           <Timeline lead={l} canWrite={canWrite} />
-        </div>
-        <div className="grid content-start gap-6">
+        </DetailMain>
+        <DetailSide>
           <FollowupPanel lead={l} canWrite={canWrite} />
           <OwnerPanel lead={l} />
-        </div>
-      </div>
+        </DetailSide>
+      </DetailLayout>
       {losing && <LostDialog lead={l} onClose={() => setLosing(false)} />}
     </PageFrame>
   );

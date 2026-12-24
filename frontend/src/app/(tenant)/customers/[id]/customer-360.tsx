@@ -12,6 +12,7 @@ import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { LeadSheet } from "@/components/lead-sheet";
 import { Alert } from "@/components/molecules/alert";
+import { DetailLayout, DetailMain, DetailSide } from "@/components/molecules/detail-layout";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
@@ -158,8 +159,8 @@ export function CustomerProfile() {
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="grid content-start gap-6">
+      <DetailLayout>
+        <DetailMain>
           {canLeads && (
             <CustomerLeads customer={{ id: c.id, display_name: c.display_name }} conversationId={c.conversations[0]?.id ?? null} />
           )}
@@ -240,51 +241,53 @@ export function CustomerProfile() {
               </ul>
             )}
           </Panel>
-        </div>
+        </DetailMain>
 
-        <Panel title="Notes" description="Only your team can see these.">
-          {canWrite && (
-            <form
-              className="mb-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (note.trim()) addNote.mutate(note.trim());
-              }}
-            >
-              <label htmlFor="note" className="sr-only">
-                New note
-              </label>
-              <textarea
-                id="note"
-                rows={2}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Prefers delivery after 5 pm, pays by eSewa…"
-                className="w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
-              />
-              <Button type="submit" size="sm" className="mt-2" loading={addNote.isPending} disabled={!note.trim()}>
-                Save note
-              </Button>
-            </form>
-          )}
-          {error && <Alert tone="error">{error}</Alert>}
-          {c.notes.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm text-ink-muted">
-              <StickyNote className="size-4 text-ink-subtle" aria-hidden />
-              No notes yet.
-            </p>
-          ) : (
-            <ul className="grid gap-3">
-              {c.notes.map((n) => (
-                <li key={n.id} className="border-l-2 border-attention pl-3">
-                  <p className="text-sm whitespace-pre-wrap text-ink">{n.body}</p>
-                  <p className="mt-0.5 text-xs text-ink-subtle">{dateTime(n.created_at)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
+        <DetailSide>
+          <Panel title="Notes" description="Only your team can see these.">
+            {canWrite && (
+              <form
+                className="mb-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (note.trim()) addNote.mutate(note.trim());
+                }}
+              >
+                <label htmlFor="note" className="sr-only">
+                  New note
+                </label>
+                <textarea
+                  id="note"
+                  rows={2}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Prefers delivery after 5 pm, pays by eSewa…"
+                  className="w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+                />
+                <Button type="submit" size="sm" className="mt-2" loading={addNote.isPending} disabled={!note.trim()}>
+                  Save note
+                </Button>
+              </form>
+            )}
+            {error && <Alert tone="error">{error}</Alert>}
+            {c.notes.length === 0 ? (
+              <p className="flex items-center gap-2 text-sm text-ink-muted">
+                <StickyNote className="size-4 text-ink-subtle" aria-hidden />
+                No notes yet.
+              </p>
+            ) : (
+              <ul className="grid gap-3">
+                {c.notes.map((n) => (
+                  <li key={n.id} className="border-l-2 border-attention pl-3">
+                    <p className="text-sm whitespace-pre-wrap text-ink">{n.body}</p>
+                    <p className="mt-0.5 text-xs text-ink-subtle">{dateTime(n.created_at)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </DetailSide>
+      </DetailLayout>
     </PageFrame>
   );
 }

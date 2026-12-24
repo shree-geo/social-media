@@ -29,6 +29,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 15 | Medium | Hand-built tabs without arrow keys, hand-built More menu that loses focus, ten copies of a back link | orders, leads, deliveries, inbox, admin emails, order detail, detail pages | A | Done (molecules/tabs, molecules/menu, molecules/breadcrumbs on Radix Tabs and Dropdown Menu) | Yes in Chrome: roving tab stop, arrow keys, menu Escape and focus return, breadcrumbs on all 11 pages, admin tabs, chips and six dialogs, tenant pages at 430px; admin pages at phone width not checked |
 | 16 | Low | No dark-mode toggle (follows OS only) | theme.css, shells, site | A | Done (Stage 6a: Light, Dark, Same as device; saved in the browser; no flash on load) | Yes in Chrome on public site, admin and business app; phone width not checked |
 | 17 | Medium | Every page invented its own wrapper, width and header; detail pages hand-built theirs (Stage 7a, option A) | 28 views | A (option A) | Done (PageFrame, PageHeader with breadcrumbs, status and primary button) | Yes in Chrome on tenant and admin pages; phone width not checked |
+| 18 | Medium | Order detail showed eight equal cards with no hint what to do next; three detail pages used three column splits (Stage 7b) | order, lead, customer | A (option A) | Done for orders and the column layout; lead Next step waits for a decision | Yes in Chrome (QA owner); phone width not checked |
 
 ## Open items
 
