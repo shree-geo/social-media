@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { useToast } from "@/components/toast";
 import { Alert, Button, Field, PageHeader } from "@/components/ui";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import type { SiteContact } from "@/lib/site-contact";
@@ -31,7 +32,7 @@ export function SettingsForm() {
   });
   const canEdit = me.data?.role === "PLATFORM_SUPER_ADMIN";
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const toast = useToast();
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { support_phone: "", support_email: "" } });
   const { errors, isSubmitting } = form.formState;
 
@@ -41,7 +42,6 @@ export function SettingsForm() {
 
   const onSubmit = form.handleSubmit(async (v) => {
     setError(null);
-    setSaved(false);
     try {
       const result = await api<SiteContact>("platform", "PATCH", "/api/v1/platform/settings", {
         support_phone: v.support_phone.trim() || null,
@@ -49,7 +49,7 @@ export function SettingsForm() {
       });
       queryClient.setQueryData(["platform-settings"], result);
       void queryClient.invalidateQueries({ queryKey: ["site-contact"] });
-      setSaved(true);
+      toast({ title: "Saved", description: "The website now shows the new contact details." });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Can't reach the server. Check your connection and try again.");
     }
@@ -59,7 +59,6 @@ export function SettingsForm() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Settings" description="Platform-wide details. Changes show on the website and login screens straight away." />
       {error && <Alert>{error}</Alert>}
-      {saved && <Alert tone="success">Saved. The website now shows the new contact details.</Alert>}
       {me.data && !canEdit && <Alert tone="warning">Only a super admin can change these settings.</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
         <h2 className="text-lg font-semibold text-ink">Support contact</h2>

@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { EmptyState, PageHeader, SubscriptionPill, cx } from "@/components/ui";
 import { api } from "@/lib/api";
+import { adDay } from "@/lib/dates";
 import type { TenantListItem } from "@/lib/platform";
 
 const FILTERS = [
@@ -110,14 +111,14 @@ export function TenantsList() {
                       <Link href={`/admin/tenants/${t.tenant_id}`} className="font-medium text-primary hover:underline">
                         {t.business_name}
                       </Link>
-                      <p className="text-xs text-ink-subtle">Joined {new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</p>
+                      <p className="text-xs text-ink-subtle">Joined {adDay(t.created_at)}</p>
                     </td>
                     <td className="px-4 py-3 text-ink-muted">{t.plan_code?.replace(/^PLAN_/, "").replace(/_/g, " ").toLowerCase().replace(/^\w/, (m) => m.toUpperCase()) ?? "None"}</td>
                     <td className="px-4 py-3">
                       <SubscriptionPill status={t.subscription_status} />
                     </td>
                     <td className="tabular px-4 py-3 text-ink-muted">
-                      {t.expiry_date ? new Date(t.expiry_date).toLocaleDateString(undefined, { dateStyle: "medium" }) : "None"}
+                      {t.expiry_date ? adDay(t.expiry_date) : "None"}
                     </td>
                     <td className={cx("tabular px-4 py-3 text-right", left.urgent ? "font-semibold text-attention-ink" : "text-ink-muted")}>
                       {left.text}

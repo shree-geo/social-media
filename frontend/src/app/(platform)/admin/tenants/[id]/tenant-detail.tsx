@@ -8,8 +8,11 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import { Modal } from "@/components/modal";
 import { LoginCard } from "@/components/login-card";
+import { useToast } from "@/components/toast";
 import { Alert, Button, Field, PageHeader, Panel, SelectField, Spinner, SubscriptionPill, TextArea } from "@/components/ui";
 import { ApiError, api, type LoginDetails } from "@/lib/api";
+import { adDateTime, adDay } from "@/lib/dates";
+import { formatMoney } from "@/lib/sales";
 import {
   CYCLE_LABEL,
   CYCLE_MONTHS,
@@ -36,7 +39,7 @@ function formatDay(value: string | Date): string {
 }
 
 function showDay(value: string | null): string {
-  return value ? parseDay(value).toLocaleDateString(undefined, { dateStyle: "medium" }) : "—";
+  return value ? adDay(parseDay(value)) : "—";
 }
 
 function addDays(value: string, days: number): string {
@@ -65,7 +68,7 @@ function todayDay(): string {
 }
 
 function money(amount: string, currency = "NPR"): string {
-  return `${currency} ${Number(amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return formatMoney(amount, currency);
 }
 
 function daysText(days: number): string {
@@ -82,7 +85,7 @@ export function TenantDetailView() {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const toast = useToast();
   const tenant = useQuery({
     queryKey: ["platform-tenant", id],
     queryFn: () => api<TenantDetail>("platform", "GET", `/api/v1/platform/tenants/${id}`),
@@ -90,7 +93,7 @@ export function TenantDetailView() {
 
   const done = (message: string) => {
     setDialog(null);
-    setNotice(message);
+    toast({ title: message, description: "The business sees the change the next time their app loads." });
     void queryClient.invalidateQueries({ queryKey: ["platform-tenant", id] });
     void queryClient.invalidateQueries({ queryKey: ["platform-tenants"] });
   };
@@ -141,11 +144,6 @@ export function TenantDetailView() {
         }
       />
 
-      {notice && (
-        <Alert tone="success" title={notice}>
-          The business sees the change the next time their app loads.
-        </Alert>
-      )}
       {reactivate.isError && <Alert tone="error">{errorText(reactivate.error)}</Alert>}
       {sub && <StatusAdvice sub={sub} />}
 
@@ -253,7 +251,7 @@ export function TenantDetailView() {
                 "—"
               )}
             </Item>
-            <Item term="Joined">{new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</Item>
+            <Item term="Joined">{adDay(t.created_at)}</Item>
           </dl>
         </Panel>
 
@@ -279,7 +277,7 @@ export function TenantDetailView() {
                         {p.receipt_number}
                         {p.voided_at && <span className="ml-2 text-danger">void</span>}
                       </td>
-                      <td className="px-5 py-2.5 text-ink-muted">{new Date(p.paid_at).toLocaleDateString(undefined, { dateStyle: "medium" })}</td>
+                      <td className="px-5 py-2.5 text-ink-muted">{adDay(p.paid_at)}</td>
                       <td className="px-5 py-2.5 text-ink-muted">
                         {SUBSCRIPTION_PAYMENT_METHODS.find(([k]) => k === p.payment_method)?.[1] ?? p.payment_method}
                         {p.transaction_reference && <span className="block text-xs">{p.transaction_reference}</span>}
@@ -306,7 +304,7 @@ export function TenantDetailView() {
                     {h.reason && <span className="text-ink-muted"> — {h.reason}</span>}
                   </span>
                   <span className="text-sm text-ink-subtle">
-                    {new Date(h.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                    {adDateTime(h.created_at)}
                     {h.actor_type === "system" && " · automatic"}
                   </span>
                 </li>

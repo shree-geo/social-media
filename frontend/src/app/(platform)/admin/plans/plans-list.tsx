@@ -7,7 +7,7 @@ import Link from "next/link";
 import { EmptyState, PageHeader, Pill } from "@/components/ui";
 import { api, type PlatformMe } from "@/lib/api";
 import { CYCLE_LABEL, LIMIT_LABEL, type Plan } from "@/lib/platform";
-import { formatMoney } from "@/lib/sales";
+import { formatCount, formatMoney } from "@/lib/sales";
 
 const CYCLES = Object.keys(CYCLE_LABEL);
 
@@ -15,7 +15,7 @@ function PlanCard({ plan }: { plan: Plan }) {
   const prices = plan.prices.filter((p) => p.is_active).sort((a, b) => CYCLES.indexOf(a.billing_cycle) - CYCLES.indexOf(b.billing_cycle));
   const limits = Object.entries(LIMIT_LABEL).map(([key, label]) => {
     const feature = plan.features.find((f) => f.feature_key === key);
-    const value = feature?.enabled && feature.limit_value !== null ? feature.limit_value.toLocaleString() : "Unlimited";
+    const value = feature?.enabled && feature.limit_value !== null ? formatCount(feature.limit_value) : "Unlimited";
     return { key, label, value };
   });
   return (

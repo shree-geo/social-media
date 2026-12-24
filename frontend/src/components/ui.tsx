@@ -3,7 +3,8 @@
  * so changing the theme there restyles the whole app.
  */
 
-import { AlertCircle, CheckCircle2, Info, Loader2, type LucideIcon } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, Loader2, RotateCw, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { CHANNEL_DOT, CHANNEL_LABEL } from "@/lib/channel-meta";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
@@ -25,6 +26,15 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   danger: "bg-danger text-on-danger hover:opacity-90 disabled:opacity-50",
 };
 
+/** Button look for anything that has to be a link (`<Link className={buttonClass()}>`). */
+export function buttonClass(variant: ButtonVariant = "primary", size: "sm" | "md" = "md"): string {
+  return cx(
+    "inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors disabled:cursor-not-allowed",
+    size === "md" ? "min-h-11 px-4 text-base" : "min-h-9 px-3 text-sm",
+    BUTTON_STYLES[variant],
+  );
+}
+
 export function Button({
   children,
   variant = "primary",
@@ -41,12 +51,7 @@ export function Button({
 }) {
   return (
     <button
-      className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors disabled:cursor-not-allowed",
-        size === "md" ? "min-h-11 px-4 text-base" : "min-h-9 px-3 text-sm",
-        BUTTON_STYLES[variant],
-        className,
-      )}
+      className={cx(buttonClass(variant, size), className)}
       disabled={loading || props.disabled}
       {...props}
     >
@@ -204,6 +209,47 @@ export function Alert({
 
 export function ErrorBanner({ message }: { message: string | null }) {
   return message ? <Alert tone="error">{message}</Alert> : null;
+}
+
+/** Full-area message for a failed or missing page: what happened, then what to do next. */
+export function ErrorPanel({
+  icon: Icon = AlertCircle,
+  title,
+  children,
+  onRetry,
+  links = [],
+  reference,
+}: {
+  icon?: LucideIcon;
+  title: string;
+  children?: ReactNode;
+  onRetry?: () => void;
+  links?: { href: string; label: string }[];
+  /** Short code support can look up in the server log. */
+  reference?: string;
+}) {
+  return (
+    <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 py-16 text-center" role="alert">
+      <span className="mb-4 grid size-12 place-items-center rounded-full bg-danger-soft text-danger">
+        <Icon className="size-6" aria-hidden />
+      </span>
+      <h1 className="text-xl font-semibold text-ink">{title}</h1>
+      {children && <div className="mt-1.5 text-ink-muted">{children}</div>}
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {onRetry && (
+          <Button icon={RotateCw} onClick={onRetry}>
+            Try again
+          </Button>
+        )}
+        {links.map((link, index) => (
+          <Link key={link.href} href={link.href} className={buttonClass(onRetry || index > 0 ? "secondary" : "primary")}>
+            {link.label}
+          </Link>
+        ))}
+      </div>
+      {reference && <p className="mt-6 text-xs text-ink-subtle">Reference: {reference}</p>}
+    </div>
+  );
 }
 
 export function Spinner({ label = "Loading" }: { label?: string }) {

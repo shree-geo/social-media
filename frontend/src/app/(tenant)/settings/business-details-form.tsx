@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { useToast } from "@/components/toast";
 import { Alert, Button, Checkbox, Field, Panel, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import type { BusinessDetails } from "@/lib/business";
@@ -26,9 +27,8 @@ const toForm = (d: BusinessDetails): Form => ({
 function FormBody({ initial }: { initial: BusinessDetails }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Form>(toForm(initial));
-  const [saved, setSaved] = useState(false);
+  const toast = useToast();
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
-    setSaved(false);
     setForm((f) => ({ ...f, [key]: value }));
   };
   const save = useMutation({
@@ -36,7 +36,7 @@ function FormBody({ initial }: { initial: BusinessDetails }) {
     onSuccess: (updated) => {
       queryClient.setQueryData(KEY, updated);
       setForm(toForm(updated));
-      setSaved(true);
+      toast({ title: "Saved", description: "New invoices will use these details; invoices already issued keep theirs." });
     },
   });
   const error = save.error instanceof ApiError ? save.error.message : save.isError ? "Couldn't save. Try again." : null;
@@ -78,7 +78,6 @@ function FormBody({ initial }: { initial: BusinessDetails }) {
         onChange={(e) => set("invoice_footer", e.target.value)}
       />
       {error && <Alert tone="error">{error}</Alert>}
-      {saved && <Alert tone="success">Saved. New invoices will use these details; invoices already issued keep theirs.</Alert>}
       <Button type="submit" loading={save.isPending}>
         Save details
       </Button>

@@ -104,6 +104,11 @@ export function formatMoney(value: string | number | null | undefined, currency?
   return currency ? `${currencyPrefix(currency)} ${text}` : text;
 }
 
+/** Whole numbers with lakh grouping: 125000 → "1,25,000". */
+export function formatCount(value: number): string {
+  return new Intl.NumberFormat("en-IN").format(value);
+}
+
 export function currencyPrefix(currency: string): string {
   return currency === "NPR" ? "Rs." : currency;
 }

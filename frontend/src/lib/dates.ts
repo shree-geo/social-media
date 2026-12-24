@@ -27,6 +27,11 @@ export function adDay(value: DateInput): string {
   return toDate(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** "28 Oct 2026, 7:48 AM": the AD date with the time, in the same style on every device. */
+export function adDateTime(value: DateInput): string {
+  return `${adDay(value)}, ${clock(value)}`;
+}
+
 export function bsDay(value: DateInput): string {
   const n = bs(value);
   return n ? n.format("D MMMM", "en") : toDate(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" });

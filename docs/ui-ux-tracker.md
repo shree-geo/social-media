@@ -13,11 +13,11 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | # | Priority | Issue | Where | Approval | Implementation | Verification |
 |---|---|---|---|---|---|---|
 | 1 | Critical | Four hand-rolled modals; no Escape, focus trap or focus return; inconsistent z-index and overlay | fulfilment.tsx, channels-view, order-detail, products-view | A (Radix) | Done (components/modal.tsx; all 15 uses converted) | Yes: Modal tested in Chrome (focus, Tab trap, Escape, outside click, scroll lock, focus return, phone width); real dialogs checked: add product, new lead, send product, add to lead. Not reachable with the data: disconnect channel, order reason, delivery dialogs. |
-| 2 | High | No loading, error, not-found or global-error boundaries | all routes | P | Todo | Todo |
+| 2 | High | No loading, error, not-found or global-error boundaries | all routes | P | Done (ErrorPanel; error, loading, not-found, global-error) | Partly: not-found, tenant and admin error panels checked in Chrome; loading.tsx and global-error.tsx build but were not seen |
 | 3 | High | Low contrast: ink-subtle text and control borders | theme.css | A | Done (tokens, check:contrast) | Done (script; light and dark checked in browser on login and site pages) |
 | 4 | High | No shared Table component (nine hand-rolled tables) | activity, not-sent, order-detail, business-report, admin lists | P | Todo | Todo |
-| 5 | High | No toast system; one aria-live region in the app | app-wide | P | Todo | Todo |
-| 6 | Medium | Three money formatters; tenant-detail uses browser locale instead of en-IN | lib/sales.ts, lib/reports.ts, tenant-detail.tsx | - | Todo | Todo |
+| 5 | High | No toast system; one aria-live region in the app | app-wide | P | Done (components/toast.tsx on Radix Toast; used for 4 save and action banners) | Yes on a test page: show, dismiss, auto-close, phone placement. The four real call sites were not clicked, to avoid writing to real data |
+| 6 | Medium | Three money formatters; tenant-detail uses browser locale instead of en-IN | lib/sales.ts, lib/reports.ts, tenant-detail.tsx | - | Done (formatMoney is the one formatter; compactMoney stays as the compact form; formatCount and adDateTime added; locale-dependent dates replaced) | Build and types only; admin pages not opened (needs a platform login) |
 | 7 | Medium | 59 raw `<button>` bypass Button; mixed control sizes | app-wide | - | Todo | Todo |
 | 8 | Medium | Nine arbitrary font sizes outside the type scale | site, dashboard | - | Todo | Todo |
 | 9 | Medium | No shadow, z-index or motion tokens; no shared Tabs | app-wide | - | Todo | Todo |

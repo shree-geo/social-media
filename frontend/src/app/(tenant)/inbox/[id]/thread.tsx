@@ -45,7 +45,7 @@ import {
 } from "@/lib/inbox";
 import { TemplateComposer } from "./template-composer";
 import { LABEL_TEXT, STAGE_LABEL, STAGE_TONE, followupText, type Lead } from "@/lib/leads";
-import { STATUS_LABEL, STATUS_TONE, formatMoney, type Product, type Variant } from "@/lib/sales";
+import { STATUS_LABEL, STATUS_TONE, formatCount, formatMoney, type Product, type Variant } from "@/lib/sales";
 
 function DeliveryStatus({ status }: { status: string }) {
   const map: Record<string, { icon: typeof Check; label: string; className?: string }> = {
@@ -392,7 +392,7 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
       </div>
       {tooLong && (
         <p role="alert" className="mt-1.5 px-1 text-xs font-medium text-danger">
-          Too long for {CHANNEL_LABEL[target.provider]}: {bytes.toLocaleString()} of {byteLimit?.toLocaleString()} bytes (Nepali letters
+          Too long for {CHANNEL_LABEL[target.provider]}: {formatCount(bytes)} of {formatCount(byteLimit ?? 0)} bytes (Nepali letters
           count as 3). Shorten it or send it in two parts.
         </p>
       )}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useMe } from "@/components/tenant-shell";
+import { useToast } from "@/components/toast";
 import { Alert, Button, EmptyState, PageHeader, Panel, Pill, Spinner, TextArea } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { dateTime } from "@/lib/dates";
@@ -105,7 +106,7 @@ function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; o
 /** Messages the system drafted for stalled leads, unpaid orders and late deliveries. A person sends them. */
 export function FollowupsView() {
   const me = useMe();
-  const [notice, setNotice] = useState<string | null>(null);
+  const toast = useToast();
   const canWrite = me.data?.permissions.includes("lead.write") ?? false;
   const list = useQuery({
     queryKey: ["followups"],
@@ -119,7 +120,6 @@ export function FollowupsView() {
         title="Follow-ups"
         description="Drafted for you when a lead goes quiet, a payment is late or a delivery is delayed. Read, edit and send."
       />
-      {notice && <Alert tone="success">{notice}</Alert>}
       {list.isPending ? (
         <Spinner />
       ) : list.isError ? (
@@ -131,7 +131,7 @@ export function FollowupsView() {
       ) : (
         <div className="space-y-4">
           {list.data.items.map((item) => (
-            <Card key={item.id} item={item} canWrite={canWrite} onDone={setNotice} />
+            <Card key={item.id} item={item} canWrite={canWrite} onDone={(text) => toast({ title: text })} />
           ))}
         </div>
       )}

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Alert, Button, Panel } from "@/components/ui";
 import type { LoginDetails } from "@/lib/api";
+import { adDay } from "@/lib/dates";
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -27,7 +28,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
 
 /** What to tell someone after adding them or resetting their login. The link is shown only this once. */
 export function SetupLinkDetails({ login }: { login: LoginDetails }) {
-  const expires = login.expires_at ? new Date(login.expires_at).toLocaleDateString(undefined, { dateStyle: "long" }) : "";
+  const expires = login.expires_at ? adDay(login.expires_at) : "";
   return (
     <>
       {login.email_sent ? (

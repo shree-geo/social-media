@@ -11,7 +11,9 @@ import { z } from "zod";
 import { SetupLinkDetails } from "@/components/login-card";
 import { Alert, Button, Checkbox, Field, PageHeader, SelectField } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { adDay } from "@/lib/dates";
 import { CYCLE_LABEL, type Plan, type TenantCreated } from "@/lib/platform";
+import { formatMoney } from "@/lib/sales";
 
 /** Today's date in the browser's own timezone, as YYYY-MM-DD for <input type="date">. */
 function localToday(): string {
@@ -68,7 +70,7 @@ function LoginDetails({ created }: { created: TenantCreated }) {
     <div className="mx-auto max-w-2xl">
       <PageHeader
         title={`${created.business_name} is ready`}
-        description={`Subscription ${created.subscription.status.toLowerCase()} until ${new Date(created.subscription.expiry_date).toLocaleDateString(undefined, { dateStyle: "long" })}${created.receipt_number ? `. Receipt ${created.receipt_number}.` : "."}`}
+        description={`Subscription ${created.subscription.status.toLowerCase()} until ${adDay(created.subscription.expiry_date)}${created.receipt_number ? `. Receipt ${created.receipt_number}.` : "."}`}
       />
       {login.setup_link ? (
         <section className="rounded-panel border border-primary bg-surface px-5 py-4">
@@ -203,7 +205,7 @@ export function NewTenantForm() {
           </div>
           {planId && (
             <p className="tabular rounded-control bg-sunken px-3 py-2 text-sm text-ink">
-              {price ? `${price.currency} ${Number(price.amount).toLocaleString()} ${CYCLE_LABEL[cycle].toLowerCase()}` : "This package has no price for that payment schedule."}
+              {price ? `${formatMoney(price.amount, price.currency)} ${CYCLE_LABEL[cycle].toLowerCase()}` : "This package has no price for that payment schedule."}
             </p>
           )}
         </Step>
