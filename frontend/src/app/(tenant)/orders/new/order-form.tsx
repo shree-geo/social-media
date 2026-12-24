@@ -10,7 +10,7 @@ import { Avatar, ChannelTag } from "@/components/atoms/avatar";
 import { Button, IconButton } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
-import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { CustomerPicker, INPUT, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
@@ -66,20 +66,20 @@ export function OrderForm() {
   // Typing the address by hand must not show the form to someone who can't save an order.
   if (me.data && !me.data.permissions.includes("order.write")) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <PageFrame width="form">
         <PageHeader title="New order" />
         <Alert tone="info">You don&apos;t have permission to create orders. Ask your business owner if you need it.</Alert>
         <Link href="/orders" className="text-sm font-medium text-primary hover:underline">
           Back to orders
         </Link>
-      </main>
+      </PageFrame>
     );
   }
   if (leadId && !lead.data) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <PageFrame width="form">
         {lead.isError ? <Alert tone="error">This lead isn&apos;t available.</Alert> : <Spinner />}
-      </main>
+      </PageFrame>
     );
   }
   return <OrderFormBody lead={lead.data ?? null} />;
@@ -207,14 +207,14 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
   const fixedCustomer = Boolean(leadId || conversationId || presetCustomerId);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
-      <Breadcrumbs
-        items={[
+    <PageFrame width="form">
+      <PageHeader
+        breadcrumbs={[
           { label: leadId ? "Lead" : conversationId ? "Chat" : presetCustomerId ? "Customer" : "Orders", href: back },
           { label: "New order" },
         ]}
+        title={lead ? `Order from lead ${lead.lead_number}` : "New order"}
       />
-      <PageHeader title={lead ? `Order from lead ${lead.lead_number}` : "New order"} />
       {lead && !leadClosed && (
         <Alert tone="info" title="Converting a lead">
           Check the products and prices with the customer. Saving creates the order and marks {lead.lead_number} as won.
@@ -360,6 +360,6 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
           </Button>
         </div>
       </form>
-    </main>
+    </PageFrame>
   );
 }

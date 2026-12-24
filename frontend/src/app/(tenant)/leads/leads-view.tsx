@@ -14,6 +14,7 @@ import { LeadSheet } from "@/components/lead-sheet";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { LoadMore } from "@/components/molecules/load-more";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
@@ -308,7 +309,7 @@ export function LeadsView() {
   ];
 
   return (
-    <main className={cx("mx-auto w-full px-4 py-6 sm:px-8 sm:py-8", tab === "board" ? "max-w-[96rem]" : "max-w-6xl")}>
+    <PageFrame width={tab === "board" ? "full" : "wide"}>
       <PageHeader
         title="Leads"
         description="People who are interested in buying. Follow up until they order, or note why they didn't."
@@ -376,6 +377,6 @@ export function LeadsView() {
       </Tabs>
 
       {creating && <LeadSheet onClose={() => setCreating(false)} onCreated={(lead) => router.push(`/leads/${lead.id}`)} />}
-    </main>
+    </PageFrame>
   );
 }

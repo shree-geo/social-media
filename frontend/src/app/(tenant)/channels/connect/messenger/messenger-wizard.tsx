@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/atoms/button";
 import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { api, ApiError } from "@/lib/api";
 import { type Authorized, facebookLogin, loadFacebookSdk, type PageResult, type SetupStarted } from "@/lib/channels";
 import { COPY, errorMessage, type PageChannel, type Step } from "@/lib/page-channel";
@@ -106,7 +107,7 @@ export function MessengerWizard({ channel = "messenger" }: { channel?: PageChann
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="narrow">
       <Breadcrumbs items={[{ label: "Channels", href: "/channels" }, { label: copy.intro.title }]} className="mb-6" />
       <Stepper current={step} copy={copy} />
       {step === "intro" && <Intro copy={copy} ready={sdkReady} unavailable={preparation.isError} busy={busy} error={error ?? prepareError} onContinue={login} />}
@@ -124,7 +125,7 @@ export function MessengerWizard({ channel = "messenger" }: { channel?: PageChann
         </>
       )}
       {step === "test" && results && <TestMessage channel={channel} pages={results.filter((r) => r.ok)} since={connectedAt} />}
-    </main>
+    </PageFrame>
   );
 }
 

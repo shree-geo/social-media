@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { SecurityPanel } from "@/components/security-panel";
 import { roleName, useMe } from "@/components/tenant-shell";
@@ -41,7 +42,7 @@ export function AccountView() {
   const me = useMe();
   const user = me.data;
   return (
-    <main className="mx-auto grid w-full max-w-3xl gap-5 px-4 py-6 md:px-8 md:py-8">
+    <PageFrame width="form" className="grid gap-5">
       <PageHeader title="My account" description="Your login and how to keep it safe." />
       {user && !user.email_verified && <VerifyEmail email={user.email} />}
       <Panel title="Login">
@@ -63,6 +64,6 @@ export function AccountView() {
         </p>
       </Panel>
       <SecurityPanel realm="tenant" />
-    </main>
+    </PageFrame>
   );
 }

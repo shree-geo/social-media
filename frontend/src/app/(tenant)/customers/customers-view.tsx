@@ -9,6 +9,7 @@ import { Avatar, ChannelTag } from "@/components/atoms/avatar";
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { ApiError, api } from "@/lib/api";
@@ -126,7 +127,7 @@ export function CustomersView() {
   const canMerge = me.data?.permissions.includes("customer.merge") ?? false;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="wide">
       <PageHeader title="Customers" description="Everyone who has messaged you, on any channel." />
       {canMerge && <Duplicates />}
       <div className="relative mb-4">
@@ -170,6 +171,6 @@ export function CustomersView() {
           ))}
         </ul>
       )}
-    </main>
+    </PageFrame>
   );
 }

@@ -11,6 +11,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { TextArea } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { useToast } from "@/components/toast";
@@ -121,7 +122,7 @@ export function FollowupsView() {
   });
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="narrow">
       <PageHeader
         title="Follow-ups"
         description="Drafted for you when a lead goes quiet, a payment is late or a delivery is delayed. Read, edit and send."
@@ -141,6 +142,6 @@ export function FollowupsView() {
           ))}
         </div>
       )}
-    </main>
+    </PageFrame>
   );
 }

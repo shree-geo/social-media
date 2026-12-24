@@ -9,6 +9,7 @@ import { buttonClass } from "@/components/atoms/button";
 import { Chip } from "@/components/atoms/button";
 import { SubscriptionPill } from "@/components/atoms/pill";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { api } from "@/lib/api";
@@ -44,7 +45,7 @@ export function TenantsList() {
   const rows = all.filter(active.test);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <PageFrame as="div" width="wide">
       <PageHeader
         title="Businesses"
         description="Every SME using the platform, with their package and when it renews."
@@ -141,6 +142,6 @@ export function TenantsList() {
           </Table>
         </TableCard>
       )}
-    </div>
+    </PageFrame>
   );
 }

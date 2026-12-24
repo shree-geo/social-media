@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { SubscriptionPill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
@@ -129,7 +130,7 @@ export function OverviewView() {
 
   const data = overview.data;
   return (
-    <div className="mx-auto max-w-6xl">
+    <PageFrame as="div" width="wide">
       <PageHeader title="Overview" description="How the platform is doing, and which businesses need a call." />
       {overview.isPending && <Spinner />}
       {overview.isError && <Alert>{message(overview.error)}</Alert>}
@@ -189,6 +190,6 @@ export function OverviewView() {
           </section>
         </>
       )}
-    </div>
+    </PageFrame>
   );
 }

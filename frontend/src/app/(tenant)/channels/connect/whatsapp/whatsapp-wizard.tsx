@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Button, buttonClass } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { ApiError, api } from "@/lib/api";
 import {
   SETUP_ERRORS,
@@ -251,7 +252,7 @@ export function WhatsAppWizard() {
   const stepIndex = step === "choose" ? (busy ? 1 : 0) : step === "finishing" ? 2 : 3;
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="narrow">
       <Breadcrumbs items={[{ label: "Channels", href: "/channels" }, { label: "Connect WhatsApp" }]} className="mb-6" />
       <Stepper current={stepIndex} />
 
@@ -341,6 +342,6 @@ export function WhatsAppWizard() {
       )}
 
       {step === "test" && connected && <TestMessage connected={connected} since={connectedAt} />}
-    </main>
+    </PageFrame>
   );
 }

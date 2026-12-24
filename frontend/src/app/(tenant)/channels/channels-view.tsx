@@ -10,6 +10,7 @@ import { Button, buttonClass } from "@/components/atoms/button";
 import { Modal } from "@/components/modal";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
@@ -148,7 +149,7 @@ export function ChannelsView() {
   const instagram = data?.providers.find((p) => p.key === "instagram");
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="form">
       <PageHeader title="Channels" description="Where your customers can message you. Messages from every channel arrive in one inbox." />
 
       {channels.error && <Alert tone="error">We couldn&apos;t load your channels. Refresh the page to try again.</Alert>}
@@ -231,6 +232,6 @@ export function ChannelsView() {
       )}
 
       {disconnecting && <DisconnectDialog channel={disconnecting} onClose={() => setDisconnecting(null)} />}
-    </main>
+    </PageFrame>
   );
 }

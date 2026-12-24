@@ -9,6 +9,7 @@ import { buttonClass } from "@/components/atoms/button";
 import { Pill } from "@/components/atoms/pill";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { LoadMore } from "@/components/molecules/load-more";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
@@ -45,7 +46,7 @@ export function OrdersView() {
   const items = orders.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="wide">
       <PageHeader
         title="Orders"
         description="Orders taken in chats, on the phone or in the shop."
@@ -158,6 +159,6 @@ export function OrdersView() {
           )}
         </TabPanel>
       </Tabs>
-    </main>
+    </PageFrame>
   );
 }

@@ -10,6 +10,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { SelectField } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Pager, type PageInfo } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
@@ -73,7 +74,7 @@ export function ActivityView() {
   const data = log.data;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+    <PageFrame width="wide">
       <PageHeader title="Activity" description="Who did what in your business, newest first." />
       {me.data && !canRead && <Alert tone="info">Only an Owner or Admin can see the activity history.</Alert>}
       {canRead && (
@@ -185,6 +186,6 @@ export function ActivityView() {
           )}
         </>
       )}
-    </main>
+    </PageFrame>
   );
 }

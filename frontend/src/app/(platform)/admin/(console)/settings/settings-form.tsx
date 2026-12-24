@@ -9,6 +9,7 @@ import { z } from "zod";
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { Field } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { useToast } from "@/components/toast";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
@@ -59,7 +60,7 @@ export function SettingsForm() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <PageFrame as="div" width="form">
       <PageHeader title="Settings" description="Platform-wide details. Changes show on the website and login screens straight away." />
       {error && <Alert>{error}</Alert>}
       {me.data && !canEdit && <Alert tone="warning">Only a super admin can change these settings.</Alert>}
@@ -93,6 +94,6 @@ export function SettingsForm() {
           </div>
         )}
       </form>
-    </div>
+    </PageFrame>
   );
 }

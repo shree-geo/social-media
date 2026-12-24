@@ -9,8 +9,8 @@ import { z } from "zod";
 
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
-import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { Field, TextArea } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
 import { CYCLE_LABEL, LIMIT_LABEL } from "@/lib/platform";
@@ -86,9 +86,8 @@ export function NewPlanForm() {
   });
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <Breadcrumbs items={[{ label: "Packages", href: "/admin/plans" }, { label: "New package" }]} />
-      <PageHeader title="New package" description="Businesses are put on a package when you add them. Prices are in NPR." />
+    <PageFrame as="div" width="default">
+      <PageHeader breadcrumbs={[{ label: "Packages", href: "/admin/plans" }, { label: "New package" }]} title="New package" description="Businesses are put on a package when you add them. Prices are in NPR." />
       {error && <Alert>{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
         <Step title="Package" description="The name businesses see. The code is permanent.">
@@ -152,6 +151,6 @@ export function NewPlanForm() {
           </Button>
         </div>
       </form>
-    </div>
+    </PageFrame>
   );
 }

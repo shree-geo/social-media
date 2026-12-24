@@ -7,6 +7,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/atoms/button";
 import { Pill } from "@/components/atoms/pill";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { api, type PlatformMe } from "@/lib/api";
 import { CYCLE_LABEL, LIMIT_LABEL, type Plan } from "@/lib/platform";
@@ -64,7 +65,7 @@ export function PlansList() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <PageFrame as="div" width="wide">
       <PageHeader
         title="Packages"
         description="What businesses can subscribe to: prices for each payment schedule and the limits that come with it."
@@ -83,6 +84,6 @@ export function PlansList() {
           ))}
         </ul>
       )}
-    </div>
+    </PageFrame>
   );
 }

@@ -10,8 +10,8 @@ import { z } from "zod";
 import { Button } from "@/components/atoms/button";
 import { SetupLinkDetails } from "@/components/login-card";
 import { Alert } from "@/components/molecules/alert";
-import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
 import { adDay } from "@/lib/dates";
@@ -70,7 +70,7 @@ function Step({ number, title, description, children }: { number: number; title:
 function LoginDetails({ created }: { created: TenantCreated }) {
   const login = created.owner_login;
   return (
-    <div className="mx-auto max-w-2xl">
+    <PageFrame as="div" width="narrow">
       <PageHeader
         title={`${created.business_name} is ready`}
         description={`Subscription ${created.subscription.status.toLowerCase()} until ${adDay(created.subscription.expiry_date)}${created.receipt_number ? `. Receipt ${created.receipt_number}.` : "."}`}
@@ -86,7 +86,7 @@ function LoginDetails({ created }: { created: TenantCreated }) {
           {login.email} already uses the app for another business, so they keep their current password and will see {created.business_name} after logging in.
         </Alert>
       )}
-    </div>
+    </PageFrame>
   );
 }
 
@@ -158,9 +158,8 @@ export function NewTenantForm() {
   if (created) return <LoginDetails created={created} />;
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <Breadcrumbs items={[{ label: "Businesses", href: "/admin/tenants" }, { label: "Add a business" }]} />
-      <PageHeader title="Add a business" description="Set up the account, choose their package, and create the owner's login." />
+    <PageFrame as="div" width="default">
+      <PageHeader breadcrumbs={[{ label: "Businesses", href: "/admin/tenants" }, { label: "Add a business" }]} title="Add a business" description="Set up the account, choose their package, and create the owner's login." />
       {error && <Alert tone="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
         <Step number={1} title="Business" description="Shown on invoices and in the app.">
@@ -257,6 +256,6 @@ export function NewTenantForm() {
           </Button>
         </div>
       </form>
-    </div>
+    </PageFrame>
   );
 }

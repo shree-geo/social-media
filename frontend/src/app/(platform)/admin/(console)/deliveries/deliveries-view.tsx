@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Pager } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
@@ -80,7 +81,7 @@ export function DeliveriesView() {
   if (data && data.items.length === 0 && data.total > 0 && page > 1) setPage(Math.ceil(data.total / data.page_size));
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <PageFrame as="div" width="wide">
       <PageHeader
         title="Failed incoming messages"
         description="Messages from WhatsApp, Messenger or Instagram that we received but couldn't process after several tries."
@@ -146,6 +147,6 @@ export function DeliveriesView() {
             </Table>
         </TableCard>
       )}
-    </div>
+    </PageFrame>
   );
 }

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Checkbox } from "@/components/molecules/form-fields";
 import { LoadMore } from "@/components/molecules/load-more";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
@@ -33,7 +34,7 @@ export function PaymentsView() {
   const items = payments.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="wide">
       <PageHeader title="Payments" description="Money received and returned, as recorded on each order." />
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <select
@@ -95,6 +96,6 @@ export function PaymentsView() {
           )}
         </ul>
       )}
-    </main>
+    </PageFrame>
   );
 }

@@ -7,6 +7,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Checkbox, SelectField } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { ApiError, api } from "@/lib/api";
@@ -50,13 +51,13 @@ export function SettingsView() {
 
   if (me.data && !allowed) {
     return (
-      <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
+      <PageFrame width="narrow">
         <EmptyState icon={Lock} title="Only the owner or an admin can change settings" />
-      </main>
+      </PageFrame>
     );
   }
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="narrow">
       <PageHeader title="Settings" description="Your business details and the rules for how your team works." />
       <div className="space-y-6">
       <BusinessDetailsForm />
@@ -112,6 +113,6 @@ export function SettingsView() {
         </Panel>
       )}
       </div>
-    </main>
+    </PageFrame>
   );
 }

@@ -12,9 +12,9 @@ import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { LeadSheet } from "@/components/lead-sheet";
 import { Alert } from "@/components/molecules/alert";
-import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { Panel } from "@/components/molecules/panel";
+import { PageFrame } from "@/components/molecules/page-frame";
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { ApiError, api } from "@/lib/api";
 import { cx } from "@/lib/cx";
@@ -115,42 +115,42 @@ export function CustomerProfile() {
   const channels = [...new Set(c.identities.map((i) => i.provider))];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <Breadcrumbs items={[{ label: "Customers", href: "/customers" }, { label: c.display_name }]} />
-
-      <header className="mb-6 flex flex-wrap items-center gap-4">
-        <Avatar name={c.display_name} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display truncate text-2xl font-semibold text-ink sm:text-title">{c.display_name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
-            {c.phone_e164 && (
-              <a href={`tel:${c.phone_e164}`} className="tabular inline-flex items-center gap-1.5 hover:text-ink">
-                <Phone className="size-4" aria-hidden />
-                {formatPhone(c.phone_e164)}
-              </a>
-            )}
-            {c.email && (
-              <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1.5 hover:text-ink">
-                <Mail className="size-4" aria-hidden />
-                {c.email}
-              </a>
-            )}
-            {channels.map((ch) => (
-              <ChannelTag key={ch} channel={ch} />
-            ))}
-          </div>
-          <p className="mt-1 text-sm text-ink-subtle">Customer since {longDate(c.first_seen_at)}</p>
-        </div>
-        {c.conversations[0] && (
-          <Link
-            href={`/inbox/${c.conversations[0].id}`}
-            className={buttonClass("primary")}
-          >
-            <MessagesSquare className="size-4" aria-hidden />
-            Open chat
-          </Link>
-        )}
-      </header>
+    <PageFrame width="wide">
+      <PageHeader
+        breadcrumbs={[{ label: "Customers", href: "/customers" }, { label: c.display_name }]}
+        leading={<Avatar name={c.display_name} size="lg" />}
+        title={c.display_name}
+        description={
+          <>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              {c.phone_e164 && (
+                <a href={`tel:${c.phone_e164}`} className="tabular inline-flex items-center gap-1.5 hover:text-ink">
+                  <Phone className="size-4" aria-hidden />
+                  {formatPhone(c.phone_e164)}
+                </a>
+              )}
+              {c.email && (
+                <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1.5 hover:text-ink">
+                  <Mail className="size-4" aria-hidden />
+                  {c.email}
+                </a>
+              )}
+              {channels.map((ch) => (
+                <ChannelTag key={ch} channel={ch} />
+              ))}
+            </div>
+            <p className="mt-1 text-sm text-ink-subtle">Customer since {longDate(c.first_seen_at)}</p>
+          </>
+        }
+        primary={
+          c.conversations[0] && (
+            <Link href={`/inbox/${c.conversations[0].id}`} className={buttonClass("primary")}>
+              <MessagesSquare className="size-4" aria-hidden />
+              Open chat
+            </Link>
+          )
+        }
+      />
 
       {c.open_duplicates > 0 && (
         <Alert tone="warning" title="This customer may be listed twice">
@@ -285,6 +285,6 @@ export function CustomerProfile() {
           )}
         </Panel>
       </div>
-    </main>
+    </PageFrame>
   );
 }

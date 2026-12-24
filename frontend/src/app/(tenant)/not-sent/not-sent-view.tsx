@@ -10,6 +10,7 @@ import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Pager } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
@@ -104,7 +105,7 @@ export function NotSentView() {
   if (data && data.items.length === 0 && data.total > 0 && page > 1) setPage(Math.ceil(data.total / data.page_size));
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+    <PageFrame width="wide">
       <PageHeader title="Not sent" description="Replies that didn't reach the customer. Send them again, or open the chat." />
       {me.data && !canRead && <Alert tone="info">You don&apos;t have access to the inbox.</Alert>}
       {note && (
@@ -172,6 +173,6 @@ export function NotSentView() {
           )}
         </>
       )}
-    </main>
+    </PageFrame>
   );
 }

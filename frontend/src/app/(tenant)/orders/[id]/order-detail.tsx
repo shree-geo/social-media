@@ -12,8 +12,8 @@ import { Spinner } from "@/components/atoms/spinner";
 import { ContactLine, DeliveryActions, NewDeliveryForm, RecordPaymentForm, VoidPaymentForm } from "@/components/fulfilment";
 import { Modal } from "@/components/modal";
 import { Alert } from "@/components/molecules/alert";
-import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
-import { Panel } from "@/components/molecules/panel";
+import { PageFrame } from "@/components/molecules/page-frame";
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { api, ApiError } from "@/lib/api";
 import { cx } from "@/lib/cx";
@@ -66,9 +66,9 @@ export function OrderDetail() {
   if (order.isPending) return <Spinner />;
   if (order.isError) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
+      <PageFrame width="wide">
         <Alert tone="error">We couldn&apos;t open this order.</Alert>
-      </main>
+      </PageFrame>
     );
   }
 
@@ -127,16 +127,14 @@ export function OrderDetail() {
   const placedAt = o.history[0]?.at;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <Breadcrumbs items={[{ label: "Orders", href: "/orders" }, { label: o.order_number }]} />
-
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="font-display tabular text-2xl font-semibold text-ink sm:text-title">{o.order_number}</h1>
-            <Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>
-          </div>
-          <p className="mt-1 text-ink-muted">
+    <PageFrame width="wide">
+      <PageHeader
+        breadcrumbs={[{ label: "Orders", href: "/orders" }, { label: o.order_number }]}
+        title={o.order_number}
+        titleClassName="tabular"
+        status={<Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>}
+        description={
+          <p>
             <Link href={`/customers/${o.customer.id}`} className="font-medium text-ink hover:underline">
               {o.customer.display_name}
             </Link>
@@ -144,25 +142,24 @@ export function OrderDetail() {
             {placedAt && <>. Ordered {shortDay(placedAt)}</>}
             {o.lead_source && <>. Found you via {LEAD_LABEL[o.lead_source] ?? o.lead_source}</>}
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {o.source_conversation_id && (
-            <Link
-              href={`/inbox/${o.source_conversation_id}`}
-              className={buttonClass("secondary")}
-            >
+        }
+        actions={
+          o.source_conversation_id && (
+            <Link href={`/inbox/${o.source_conversation_id}`} className={buttonClass("secondary")}>
               <MessageCircle className="size-4" aria-hidden />
               Open chat
             </Link>
-          )}
-          {moreActions.length > 0 && <MoreMenu actions={moreActions} />}
-          {primary && (
-            <Button icon={primary.icon} loading={primary.busy} onClick={primary.run} className="max-sm:order-first max-sm:w-full">
+          )
+        }
+        menu={moreActions.length > 0 && <MoreMenu actions={moreActions} />}
+        primary={
+          primary && (
+            <Button icon={primary.icon} loading={primary.busy} onClick={primary.run}>
               {primary.label}
             </Button>
-          )}
-        </div>
-      </header>
+          )
+        }
+      />
 
       {error && <Alert tone="error">{error}</Alert>}
 
@@ -393,7 +390,7 @@ export function OrderDetail() {
           onSubmit={(reason) => cancelInvoice.mutate({ invoiceId: asking.invoiceId, reason })}
         />
       )}
-    </main>
+    </PageFrame>
   );
 }
 

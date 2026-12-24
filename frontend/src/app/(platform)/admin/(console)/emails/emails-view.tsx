@@ -10,6 +10,7 @@ import { Button } from "@/components/atoms/button";
 import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { Pager } from "@/components/pager";
@@ -74,7 +75,7 @@ export function EmailsView() {
   if (data && data.items.length === 0 && data.total > 0 && page > 1) setPage(Math.ceil(data.total / data.page_size));
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <PageFrame as="div" width="wide">
       <PageHeader
         title="Emails"
         description="Set-password links, password resets, renewal reminders and security notices we send. If one can't be delivered, it shows here."
@@ -160,6 +161,6 @@ export function EmailsView() {
       <p className="mt-4 text-sm text-ink-muted">
         Support phone and email shown in these emails are set in <Link href="/admin/settings" className="text-primary hover:underline">Settings</Link>.
       </p>
-    </div>
+    </PageFrame>
   );
 }

@@ -6,6 +6,7 @@ import { useDeferredValue, useState } from "react";
 
 import { Button } from "@/components/atoms/button";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { api } from "@/lib/api";
@@ -26,7 +27,7 @@ export function ProductsView() {
   const canEdit = me.data?.permissions.includes("product.write") ?? false;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="wide">
       <PageHeader
         title="Products"
         description="What you sell, with prices and stock. Orders use these prices."
@@ -64,7 +65,7 @@ export function ProductsView() {
         </ul>
       )}
       {adding && <AddProduct onClose={() => setAdding(false)} />}
-    </main>
+    </PageFrame>
   );
 }
 

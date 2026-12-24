@@ -12,8 +12,9 @@ import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { leadErrorText, LostDialog, useStageChange } from "@/components/lead-actions";
 import { Alert } from "@/components/molecules/alert";
-import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
+import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { api } from "@/lib/api";
 import { isOpen, type Lead, LOST_REASON_LABEL, STAGE_LABEL, STAGE_TONE } from "@/lib/leads";
@@ -49,37 +50,41 @@ export function LeadDetail() {
   const open = isOpen(l.stage);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-      <Breadcrumbs items={[{ label: "Leads", href: "/leads" }, { label: l.lead_number }]} />
-      <header className="mb-6 flex flex-wrap items-center gap-4">
-        <Avatar name={l.customer.display_name} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-xl font-semibold text-ink sm:text-2xl">{l.customer.display_name}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+    <PageFrame width="default">
+      <PageHeader
+        breadcrumbs={[{ label: "Leads", href: "/leads" }, { label: l.lead_number }]}
+        leading={<Avatar name={l.customer.display_name} size="lg" />}
+        title={l.customer.display_name}
+        status={<Pill tone={STAGE_TONE[l.stage]}>{STAGE_LABEL[l.stage]}</Pill>}
+        description={
+          <span className="inline-flex flex-wrap items-center gap-x-3 text-sm">
             <span className="tabular">{l.lead_number}</span>
-            <Pill tone={STAGE_TONE[l.stage]}>{STAGE_LABEL[l.stage]}</Pill>
             <span className="tabular">{formatMoney(l.expected_value, l.currency)}</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {l.conversation_id && canChat && (
-            <Link href={`/inbox/${l.conversation_id}`} className={buttonClass("secondary")}>
-              <MessagesSquare className="size-4" aria-hidden />
-              Open chat
+          </span>
+        }
+        actions={
+          <>
+            {l.conversation_id && canChat && (
+              <Link href={`/inbox/${l.conversation_id}`} className={buttonClass("secondary")}>
+                <MessagesSquare className="size-4" aria-hidden />
+                Open chat
+              </Link>
+            )}
+            <Link href={`/customers/${l.customer.id}`} className={buttonClass("secondary")}>
+              <UserRound className="size-4" aria-hidden />
+              Customer
             </Link>
-          )}
-          <Link href={`/customers/${l.customer.id}`} className={buttonClass("secondary")}>
-            <UserRound className="size-4" aria-hidden />
-            Customer
-          </Link>
-          {open && canOrder && (
+          </>
+        }
+        primary={
+          open && canOrder && (
             <Link href={`/orders/new?lead=${l.id}`} className={buttonClass("primary")}>
               <ShoppingBag className="size-4" aria-hidden />
               Convert to order
             </Link>
-          )}
-        </div>
-      </header>
+          )
+        }
+      />
 
       {l.stage === "WON" && l.won_order && (
         <Alert tone="success" title="Won">
@@ -126,7 +131,7 @@ export function LeadDetail() {
         </div>
       </div>
       {losing && <LostDialog lead={l} onClose={() => setLosing(false)} />}
-    </main>
+    </PageFrame>
   );
 }
 

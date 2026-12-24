@@ -9,6 +9,7 @@ import { Pill } from "@/components/atoms/pill";
 import { ContactLine, DeliveryActions } from "@/components/fulfilment";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { LoadMore } from "@/components/molecules/load-more";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Tab, TabList, TabPanel, Tabs } from "@/components/molecules/tabs";
 import { useMe } from "@/components/tenant-shell";
@@ -88,7 +89,7 @@ export function DeliveriesView() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <PageFrame width="wide">
       <PageHeader title="Deliveries" description="Send orders out from the order screen; update them here as they go." />
       <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
         <TabList label="Show" fill className="mb-4">
@@ -119,6 +120,6 @@ export function DeliveriesView() {
           )}
         </TabPanel>
       </Tabs>
-    </main>
+    </PageFrame>
   );
 }

@@ -11,6 +11,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { LoginCard } from "@/components/login-card";
 import { Alert } from "@/components/molecules/alert";
 import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useToast } from "@/components/toast";
@@ -61,10 +62,10 @@ export function TenantDetailView() {
   if (tenant.isPending) return <Spinner />;
   if (tenant.isError || !tenant.data)
     return (
-      <div className="mx-auto max-w-5xl">
+      <PageFrame as="div" width="default">
         <Breadcrumbs items={[{ label: "Businesses", href: "/admin/tenants" }]} />
         <Alert tone="error">{errorText(tenant.error)}</Alert>
-      </div>
+      </PageFrame>
     );
 
   const t = tenant.data;
@@ -72,9 +73,9 @@ export function TenantDetailView() {
   const status = sub?.effective_status ?? null;
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <Breadcrumbs items={[{ label: "Businesses", href: "/admin/tenants" }, { label: t.business_name }]} />
+    <PageFrame as="div" width="default">
       <PageHeader
+        breadcrumbs={[{ label: "Businesses", href: "/admin/tenants" }, { label: t.business_name }]}
         title={t.business_name}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
@@ -265,7 +266,7 @@ export function TenantDetailView() {
         <StatusDialog action={dialog} sub={sub} onClose={() => setDialog(null)} onDone={done} />
       )}
       {dialog === "business" && <BusinessDialog tenant={t} onClose={() => setDialog(null)} onDone={done} />}
-    </div>
+    </PageFrame>
   );
 }
 

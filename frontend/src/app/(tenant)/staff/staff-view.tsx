@@ -11,6 +11,7 @@ import { LoginCard } from "@/components/login-card";
 import { Alert } from "@/components/molecules/alert";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { ApiError, api, type LoginDetails } from "@/lib/api";
@@ -277,7 +278,7 @@ export function StaffView() {
   const iAmOwner = me.data?.roles.includes("OWNER") ?? false;
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
+    <PageFrame width="default">
       <PageHeader title="Staff" description="Who can log in to your business, and what they can do." />
       {me.data && !canManage && <Alert tone="info">Only an Owner or Admin can manage staff.</Alert>}
       {canManage && (
@@ -305,6 +306,6 @@ export function StaffView() {
           )}
         </>
       )}
-    </main>
+    </PageFrame>
   );
 }
