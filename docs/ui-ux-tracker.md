@@ -25,6 +25,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 11 | Low | No dark-mode toggle (follows OS only) | app-wide | A (in scope) | Todo | Todo |
 | 12 | Medium | Nepali-language UI | app-wide | A (in scope) | Todo | Todo |
 | 13 | Medium | Teal, Coral and Mist palette, configurable brand and logo | theme.css, logo.json, brand-mark | A | Done | Done (contrast, lint, typecheck, build) |
+| 14 | High | Every admin page wrapped itself in its own shell, so the sidebar was rebuilt on each menu click (reported by the user) | admin pages, admin/loading.tsx | - | Done (one shell in admin/(console)/layout.tsx; loading and error pages moved inside it) | Yes as super admin in Chrome: the sidebar element stays the same across all 8 menu items, back/forward work, phone width, console crash keeps the sidebar, sign-in pages unchanged |
 
 ## Open items
 
