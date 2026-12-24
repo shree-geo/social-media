@@ -6,10 +6,11 @@ import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
 import { useMe } from "@/components/tenant-shell";
-import { EmptyState, PageHeader, Pill, cx } from "@/components/ui";
+import { buttonClass, cx, EmptyState, PageHeader, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatTime } from "@/lib/inbox";
 import { PAYMENT_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney, type OrderSummary } from "@/lib/sales";
+import { LoadMore } from "@/components/molecules/load-more";
 
 const VIEWS = [
   { key: "open", label: "Open" },
@@ -46,7 +47,7 @@ export function OrdersView() {
         description="Orders taken in chats, on the phone or in the shop."
         actions={
           canCreate && (
-            <Link href="/orders/new" className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover">
+            <Link href="/orders/new" className={buttonClass("primary")}>
               <Plus className="size-4" aria-hidden />
               New order
             </Link>
@@ -150,9 +151,7 @@ export function OrdersView() {
           ))}
           {orders.hasNextPage && (
             <li className="p-3">
-              <button onClick={() => orders.fetchNextPage()} className="w-full rounded-control py-2 text-sm font-medium text-primary hover:bg-primary-soft">
-                Show more
-              </button>
+              <LoadMore onClick={() => orders.fetchNextPage()} />
             </li>
           )}
         </ul>

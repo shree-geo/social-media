@@ -27,7 +27,7 @@ import { StageSelect, useLeadRefresh } from "@/components/lead-actions";
 import { LeadSheet } from "@/components/lead-sheet";
 import { ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
-import { Avatar, Button, ChannelTag, EmptyState, Pill, Spinner, cx } from "@/components/ui";
+import { Avatar, Button, ChannelTag, cx, EmptyState, IconButton, Pill, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { CHANNEL_DOT, CHANNEL_LABEL, maxTextBytes } from "@/lib/channel-meta";
 import { bsDate } from "@/lib/dates";
@@ -46,6 +46,7 @@ import {
 import { TemplateComposer } from "./template-composer";
 import { LABEL_TEXT, STAGE_LABEL, STAGE_TONE, followupText, type Lead } from "@/lib/leads";
 import { STATUS_LABEL, STATUS_TONE, formatCount, formatMoney, type Product, type Variant } from "@/lib/sales";
+import { LoadMore } from "@/components/molecules/load-more";
 
 function DeliveryStatus({ status }: { status: string }) {
   const map: Record<string, { icon: typeof Check; label: string; className?: string }> = {
@@ -381,14 +382,7 @@ function Composer({ conversation, orderHref }: { conversation: ConversationItem;
           maxLength={4096}
           className="max-h-40 min-h-11 flex-1 resize-none rounded-bubble border border-line-strong bg-paper px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
         />
-        <button
-          type="submit"
-          disabled={send.isPending || !text.trim() || tooLong}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
-          aria-label="Send"
-        >
-          <SendHorizontal className="size-5" aria-hidden />
-        </button>
+        <IconButton type="submit" icon={SendHorizontal} label="Send" variant="primary" size="touch" className="rounded-full" disabled={send.isPending || !text.trim() || tooLong} />
       </div>
       {tooLong && (
         <p role="alert" className="mt-1.5 px-1 text-xs font-medium text-danger">
@@ -732,12 +726,7 @@ export function Thread() {
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
           {messages.hasNextPage && (
-            <button
-              onClick={() => messages.fetchNextPage()}
-              className="mx-auto mb-2 block rounded-full px-4 py-1.5 text-sm font-medium text-primary hover:bg-primary-soft"
-            >
-              Show earlier messages
-            </button>
+            <LoadMore className="mb-2" onClick={() => messages.fetchNextPage()}>Show earlier messages</LoadMore>
           )}
           <ol className="mx-auto max-w-3xl">
             {ordered.map((m, i) => {

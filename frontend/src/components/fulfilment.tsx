@@ -10,7 +10,7 @@ import { Phone } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import { Modal } from "@/components/modal";
-import { Alert, Button, Field, SelectField, TextArea, cx } from "@/components/ui";
+import { Alert, Button, Chip, cx, Field, SelectField, TextArea } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { formatPhone } from "@/lib/inbox";
 import {
@@ -279,18 +279,9 @@ export function RecordPaymentForm({ order, refund = false, onSaved, onCancel }: 
         <legend className="mb-1.5 text-sm font-medium text-ink">How?</legend>
         <div className="flex flex-wrap gap-2">
           {[...QUICK_METHODS, "cheque", "other"].map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={method === m}
-              onClick={() => setMethod(m)}
-              className={cx(
-                "min-h-10 rounded-full border px-3.5 text-sm font-medium",
-                method === m ? "border-primary bg-primary-soft text-primary" : "border-line-strong text-ink-muted hover:bg-sunken",
-              )}
-            >
+            <Chip key={m} selected={method === m} onClick={() => setMethod(m)}>
               {PAYMENT_METHOD_LABEL[m]}
-            </button>
+            </Chip>
           ))}
         </div>
       </fieldset>

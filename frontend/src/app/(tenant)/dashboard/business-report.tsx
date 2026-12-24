@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
-import { cx } from "@/components/ui";
+import { Button, cx } from "@/components/ui";
 import { PERIODS, change, compactMoney, compactNumber, replyTime, type Dashboard, type Period } from "@/lib/reports";
 import { LOST_REASON_LABEL } from "@/lib/leads";
 import { LEAD_LABEL, SOURCE_LABEL, STATUS_LABEL, formatMoney } from "@/lib/sales";
@@ -287,13 +287,9 @@ export function SalesHero({ report, period }: { report: ReportQuery; period: Per
           </p>
         </div>
         {!empty && (
-          <button
-            onClick={() => setAsTable((v) => !v)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-control px-2 py-1 text-sm text-primary hover:bg-primary-soft"
-          >
-            {asTable ? <BarChart3 className="size-4" aria-hidden /> : <Table2 className="size-4" aria-hidden />}
+          <Button variant="quiet" size="sm" icon={asTable ? BarChart3 : Table2} onClick={() => setAsTable((v) => !v)} className="shrink-0">
             {asTable ? "Chart" : "Table"}
-          </button>
+          </Button>
         )}
       </header>
       <div className="mt-4 flex-1">

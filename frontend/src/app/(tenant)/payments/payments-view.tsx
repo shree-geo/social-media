@@ -9,6 +9,7 @@ import { Checkbox, EmptyState, PageHeader, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatTime } from "@/lib/inbox";
 import { PAYMENT_METHOD_LABEL, formatMoney, type Payment } from "@/lib/sales";
+import { LoadMore } from "@/components/molecules/load-more";
 
 export function PaymentsView() {
   const [method, setMethod] = useState("");
@@ -86,9 +87,7 @@ export function PaymentsView() {
           ))}
           {payments.hasNextPage && (
             <li className="p-3">
-              <button onClick={() => payments.fetchNextPage()} className="w-full rounded-control py-2 text-sm font-medium text-primary hover:bg-primary-soft">
-                Show more
-              </button>
+              <LoadMore onClick={() => payments.fetchNextPage()} />
             </li>
           )}
         </ul>

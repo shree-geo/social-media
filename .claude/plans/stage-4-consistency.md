@@ -58,3 +58,11 @@ About 15 `<Link>` elements are hand-styled as buttons (`inline-flex min-h-11 ...
 - Replaced 9 arbitrary font sizes and 6 loose z-index values (12 files). Only local `z-10` (chart tooltip inside its own box) stays.
 - Verified in Chrome: page titles 32px, big figures 27.6px or 39.8px, nav 16px, dialog and overlay z-index 50, order More menu 30, shadow-xl comes from the token, transitions 150ms. ESLint, tsc, build, contrast pass.
 - Note: Tailwind dev output was stale after the change; restarting the frontend container (and clearing `.next/dev`) fixed it. Not a code problem.
+
+## 4b as built (2026-12-24)
+- New `lib/cx.ts` (class joiner; `ui.tsx` re-exports it), `components/atoms/button.tsx` (Button, buttonClass, new IconButton and Chip; sizes sm 32px, md 40px, touch 44px), `components/molecules/load-more.tsx`. `ui.tsx` re-exports Button, buttonClass, Chip, IconButton so no import changed.
+- Fixed: `Button` could not be disabled while `loading` if the caller passed `disabled`; now both disable it.
+- Inputs and selects are 40px high (text stays 16px); textarea unchanged in height.
+- Converted: 9 hand-styled link buttons to `buttonClass`, 6 "Show more" rows to `LoadMore`, 5 filter pills to `Chip`, 7 icon buttons to `IconButton`, 6 text actions to `Button`, the chat send button to `IconButton` (round, 44px).
+- Left raw on purpose: tabs and segmented controls and radios (Stage 5, Radix Tabs), whole-row buttons (pickers, products row), the two nav-coloured logout buttons and the notice dismiss (dark nav palette), qty steppers, pager numbers, inline text links in a sentence, the order "More" menu items, the marketing site buttons in `site.tsx`.
+- Not done: hand-rolled search inputs on a few list pages still use their own padding.

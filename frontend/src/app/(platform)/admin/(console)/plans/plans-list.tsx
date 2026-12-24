@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Package, Plus } from "lucide-react";
 import Link from "next/link";
 
-import { EmptyState, PageHeader, Pill } from "@/components/ui";
+import { buttonClass, EmptyState, PageHeader, Pill } from "@/components/ui";
 import { api, type PlatformMe } from "@/lib/api";
 import { CYCLE_LABEL, LIMIT_LABEL, type Plan } from "@/lib/platform";
 import { formatCount, formatMoney } from "@/lib/sales";
@@ -53,7 +53,7 @@ export function PlansList() {
   const create = (
     <Link
       href="/admin/plans/new"
-      className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+      className={buttonClass("primary")}
     >
       <Plus className="size-4" aria-hidden />
       New package

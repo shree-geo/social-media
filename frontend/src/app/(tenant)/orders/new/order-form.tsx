@@ -8,7 +8,7 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { CustomerPicker, INPUT, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, ChannelTag, PageHeader, Spinner, cx } from "@/components/ui";
+import { Alert, Avatar, Button, ChannelTag, cx, IconButton, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import type { ConversationItem } from "@/lib/inbox";
 import { isOpen, type Lead, type LeadItem } from "@/lib/leads";
@@ -238,9 +238,7 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
                 {conversation.data && <ChannelTag channel={conversation.data.provider} />}
               </div>
               {!fixedCustomer && (
-                <button type="button" onClick={() => setPicked(null)} className="grid size-9 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label="Change customer">
-                  <X className="size-4" aria-hidden />
-                </button>
+                <IconButton icon={X} label="Change customer" size="sm" onClick={() => setPicked(null)} />
               )}
             </div>
           ) : leadId ? (
@@ -318,9 +316,7 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
                     Discount
                     <input className={cx(INPUT, "tabular mt-1 px-2 py-1.5")} inputMode="decimal" placeholder="0" value={l.discount} onChange={(e) => update(l.key, { discount: e.target.value })} />
                   </label>
-                  <button type="button" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="grid size-9 place-items-center self-end rounded-control text-ink-muted hover:bg-sunken" aria-label={`Remove ${l.name}`}>
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
+                  <IconButton icon={Trash2} label={`Remove ${l.name}`} size="sm" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="self-end" />
                 </li>
               ))}
             </ul>

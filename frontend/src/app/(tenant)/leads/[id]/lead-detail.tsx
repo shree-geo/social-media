@@ -21,7 +21,7 @@ import { useState, type FormEvent } from "react";
 import { LostDialog, leadErrorText, useLeadRefresh, useStageChange } from "@/components/lead-actions";
 import { INPUT, INPUT_BASE, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, EmptyState, Panel, Pill, Spinner, cx } from "@/components/ui";
+import { Alert, Avatar, Button, buttonClass, cx, EmptyState, IconButton, Panel, Pill, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import {
   LOST_REASON_LABEL,
@@ -145,9 +145,7 @@ function ItemsPanel({ lead, canWrite }: { lead: Lead; canWrite: boolean }) {
                 </span>
                 <input className={cx(INPUT_BASE, "tabular w-20 px-2 py-1.5")} inputMode="decimal" value={i.quantity} onChange={(e) => update(i.key, { quantity: e.target.value })} aria-label={`Quantity of ${i.description}`} />
                 <input className={cx(INPUT_BASE, "tabular w-24 px-2 py-1.5")} inputMode="decimal" value={i.unit_price} onChange={(e) => update(i.key, { unit_price: e.target.value })} aria-label={`Price of ${i.description}`} />
-                <button type="button" onClick={() => setEditing((list) => list?.filter((x) => x.key !== i.key) ?? null)} className="grid size-9 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label={`Remove ${i.description}`}>
-                  <Trash2 className="size-4" aria-hidden />
-                </button>
+                <IconButton icon={Trash2} label={`Remove ${i.description}`} size="sm" onClick={() => setEditing((list) => list?.filter((x) => x.key !== i.key) ?? null)} />
               </li>
             ))}
           </ul>
@@ -465,17 +463,17 @@ export function LeadDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           {l.conversation_id && canChat && (
-            <Link href={`/inbox/${l.conversation_id}`} className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong px-4 text-ink hover:bg-sunken">
+            <Link href={`/inbox/${l.conversation_id}`} className={buttonClass("secondary")}>
               <MessagesSquare className="size-4" aria-hidden />
               Open chat
             </Link>
           )}
-          <Link href={`/customers/${l.customer.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong px-4 text-ink hover:bg-sunken">
+          <Link href={`/customers/${l.customer.id}`} className={buttonClass("secondary")}>
             <UserRound className="size-4" aria-hidden />
             Customer
           </Link>
           {open && canOrder && (
-            <Link href={`/orders/new?lead=${l.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover">
+            <Link href={`/orders/new?lead=${l.id}`} className={buttonClass("primary")}>
               <ShoppingBag className="size-4" aria-hidden />
               Convert to order
             </Link>

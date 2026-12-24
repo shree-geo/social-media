@@ -31,9 +31,9 @@ function Changes({ item }: { item: AuditItem }) {
         </p>
       ))}
       {lines.length > 2 && (
-        <button type="button" onClick={() => setAll((v) => !v)} className="text-primary hover:underline">
+        <Button variant="quiet" size="sm" onClick={() => setAll((v) => !v)}>
           {all ? "Show less" : `Show ${lines.length - 2} more`}
-        </button>
+        </Button>
       )}
     </div>
   );

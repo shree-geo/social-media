@@ -6,65 +6,21 @@
 import { AlertCircle, CheckCircle2, Info, Loader2, RotateCw, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { CHANNEL_DOT, CHANNEL_LABEL } from "@/lib/channel-meta";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
-function cx(...parts: (string | false | null | undefined)[]): string {
-  return parts.filter(Boolean).join(" ");
-}
+import { Button, buttonClass } from "@/components/atoms/button";
+import { cx } from "@/lib/cx";
 
-/* Buttons ---------------------------------------------------------------------------- */
-
-/** One `primary` per screen, for the next step. `secondary` for other actions,
- *  `quiet` (text only) inside panels. Coral is never a button color. */
-type ButtonVariant = "primary" | "secondary" | "quiet" | "ghost" | "danger";
-
-const BUTTON_STYLES: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50",
-  secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken disabled:opacity-50",
-  quiet: "text-primary hover:bg-primary-soft disabled:opacity-50",
-  ghost: "text-ink-muted hover:bg-sunken hover:text-ink disabled:opacity-50",
-  danger: "bg-danger text-on-danger hover:opacity-90 disabled:opacity-50",
-};
-
-/** Button look for anything that has to be a link (`<Link className={buttonClass()}>`). */
-export function buttonClass(variant: ButtonVariant = "primary", size: "sm" | "md" = "md"): string {
-  return cx(
-    "inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors disabled:cursor-not-allowed",
-    size === "md" ? "min-h-11 px-4 text-base" : "min-h-9 px-3 text-sm",
-    BUTTON_STYLES[variant],
-  );
-}
-
-export function Button({
-  children,
-  variant = "primary",
-  size = "md",
-  icon: Icon,
-  loading = false,
-  className,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: ButtonVariant;
-  size?: "sm" | "md";
-  icon?: LucideIcon;
-  loading?: boolean;
-}) {
-  return (
-    <button
-      className={cx(buttonClass(variant, size), className)}
-      disabled={loading || props.disabled}
-      {...props}
-    >
-      {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : Icon && <Icon className="size-4" aria-hidden />}
-      {children}
-    </button>
-  );
-}
+/* Buttons live in components/atoms/button.tsx; re-exported so existing imports keep working. */
+export { Button, buttonClass, Chip, IconButton } from "@/components/atoms/button";
+export type { ButtonSize, ButtonVariant } from "@/components/atoms/button";
 
 /* Form fields ------------------------------------------------------------------------ */
 
-const CONTROL =
-  "w-full rounded-control border border-line-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-subtle transition-colors hover:border-ink-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger";
+/** Inputs, selects and buttons share a 40px height so they line up in forms. Text stays 16px (avoids iOS zoom). */
+const CONTROL_BASE =
+  "w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-ink-subtle transition-colors hover:border-ink-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger";
+const CONTROL = cx(CONTROL_BASE, "min-h-10 py-1.5");
 
 function FieldShell({
   id,
@@ -160,7 +116,7 @@ export function TextArea({
   const id = props.id ?? props.name ?? label;
   return (
     <FieldShell id={id} label={label} hint={hint}>
-      <textarea id={id} className={cx(CONTROL, "min-h-24")} aria-describedby={describedBy(id, undefined, hint)} {...props} />
+      <textarea id={id} className={cx(CONTROL_BASE, "min-h-24 py-2")} aria-describedby={describedBy(id, undefined, hint)} {...props} />
     </FieldShell>
   );
 }

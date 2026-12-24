@@ -8,7 +8,7 @@ import { useState } from "react";
 
 import { LeadSheet } from "@/components/lead-sheet";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, ChannelTag, EmptyState, Panel, Pill, Spinner, cx } from "@/components/ui";
+import { Alert, Avatar, Button, buttonClass, ChannelTag, cx, EmptyState, Panel, Pill, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { formatPhone, formatTime, type Customer360 } from "@/lib/inbox";
 import { STAGE_LABEL, STAGE_TONE, type LeadPage } from "@/lib/leads";
@@ -139,7 +139,7 @@ export function CustomerProfile() {
         {c.conversations[0] && (
           <Link
             href={`/inbox/${c.conversations[0].id}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+            className={buttonClass("primary")}
           >
             <MessagesSquare className="size-4" aria-hidden />
             Open chat

@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock, Loader2, ShieldCh
 import Link from "next/link";
 import { useState } from "react";
 
-import { Alert, Button, cx } from "@/components/ui";
+import { Alert, Button, buttonClass, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import {
   SETUP_ERRORS,
@@ -157,11 +157,11 @@ function TestMessage({ connected, since }: { connected: WhatsAppConnected; since
       <div className="mt-6 flex flex-wrap gap-3">
         <Link
           href={first ? `/inbox/${first.id}` : "/inbox"}
-          className="inline-flex min-h-11 items-center rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+          className={buttonClass("primary")}
         >
           Open inbox
         </Link>
-        <Link href="/channels" className="inline-flex min-h-11 items-center px-3 text-ink-muted hover:text-ink">
+        <Link href="/channels" className={buttonClass("ghost")}>
           {first ? "Done" : "Skip the test"}
         </Link>
       </div>

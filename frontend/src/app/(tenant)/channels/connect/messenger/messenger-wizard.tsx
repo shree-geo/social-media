@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Loader2, MessageCircle, 
 import Link from "next/link";
 import { useState } from "react";
 
-import { Alert, Avatar, Button, cx } from "@/components/ui";
+import { Alert, Avatar, Button, buttonClass, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import {
   SETUP_ERRORS,
@@ -265,9 +265,9 @@ function ChoosePages({
         <Button onClick={() => onConnect(selected)} disabled={selected.length === 0 || newCount > remaining} loading={busy}>
           {selected.length > 1 ? `Connect ${selected.length} ${copy.thing}s` : `Connect this ${copy.thing}`}
         </Button>
-        <button onClick={onRetry} className="text-sm text-ink-muted hover:text-ink">
+        <Button variant="ghost" size="sm" onClick={onRetry}>
           Use a different Facebook account
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -338,10 +338,10 @@ function TestMessage({ channel, pages, since }: { channel: PageChannel; pages: P
         )}
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href={first ? `/inbox/${first.id}` : "/inbox"} className="inline-flex min-h-11 items-center rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover">
+        <Link href={first ? `/inbox/${first.id}` : "/inbox"} className={buttonClass("primary")}>
           Open inbox
         </Link>
-        <Link href="/channels" className="inline-flex min-h-11 items-center px-3 text-ink-muted hover:text-ink">
+        <Link href="/channels" className={buttonClass("ghost")}>
           {first ? "Done" : "Skip the test"}
         </Link>
       </div>

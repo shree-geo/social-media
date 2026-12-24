@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
-import { EmptyState, PageHeader, SubscriptionPill, cx } from "@/components/ui";
+import { buttonClass, cx, EmptyState, PageHeader, SubscriptionPill } from "@/components/ui";
 import { api } from "@/lib/api";
 import { adDay } from "@/lib/dates";
 import type { TenantListItem } from "@/lib/platform";
@@ -47,7 +47,7 @@ export function TenantsList() {
         actions={
           <Link
             href="/admin/tenants/new"
-            className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+            className={buttonClass("primary")}
           >
             <Plus className="size-4" aria-hidden />
             Add a business

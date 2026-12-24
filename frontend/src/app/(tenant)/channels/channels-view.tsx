@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Modal } from "@/components/modal";
-import { Alert, Avatar, Button, ChannelTag, EmptyState, PageHeader, cx } from "@/components/ui";
+import { Alert, Avatar, Button, buttonClass, ChannelTag, cx, EmptyState, PageHeader } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
 import { formatTime } from "@/lib/inbox";
@@ -177,7 +177,7 @@ export function ChannelsView() {
               ) : (
                 <Link
                   href="/channels/connect/messenger"
-                  className="mt-4 inline-flex min-h-11 items-center rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+                  className={cx(buttonClass("primary"), "mt-4")}
                 >
                   Connect Facebook Page
                 </Link>
@@ -194,7 +194,7 @@ export function ChannelsView() {
               ) : (
                 <Link
                   href="/channels/connect/whatsapp"
-                  className="mt-4 inline-flex min-h-11 items-center rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+                  className={cx(buttonClass("primary"), "mt-4")}
                 >
                   Connect WhatsApp
                 </Link>
@@ -214,7 +214,7 @@ export function ChannelsView() {
                 ) : (
                   <Link
                     href="/channels/connect/instagram"
-                    className="mt-4 inline-flex min-h-11 items-center rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
+                    className={cx(buttonClass("primary"), "mt-4")}
                   >
                     Connect Instagram
                   </Link>

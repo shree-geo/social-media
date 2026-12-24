@@ -6,7 +6,7 @@ import { useDeferredValue, useEffect, useMemo, useState, type FormEvent } from "
 
 import { Modal } from "@/components/modal";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, Checkbox, EmptyState, Field, PageHeader, Pill, SelectField, cx } from "@/components/ui";
+import { Alert, Button, Checkbox, cx, EmptyState, Field, IconButton, PageHeader, Pill, SelectField } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { formatMoney, formatQty, type Product, type TaxRate, type Variant } from "@/lib/sales";
 
@@ -205,17 +205,14 @@ function AddProduct({ onClose }: { onClose: () => void }) {
                     <input value={v.sku} onChange={(e) => update(i, { sku: e.target.value })} placeholder="CH-BLK" className="w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base" />
                   </label>
                   {multiple && (
-                    <button type="button" onClick={() => setVariants((vs) => vs.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-control text-ink-muted hover:bg-surface" aria-label="Remove option">
-                      <Trash2 className="size-4" aria-hidden />
-                    </button>
+                    <IconButton icon={Trash2} label="Remove option" size="sm" onClick={() => setVariants((vs) => vs.filter((_, j) => j !== i))} />
                   )}
                 </div>
               ))}
             </div>
-            <button type="button" onClick={() => setVariants((vs) => [...vs, { name: "", sku: "", price: "", opening_stock: "" }])} className="mt-2 inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-medium text-primary hover:bg-primary-soft">
-              <Plus className="size-4" aria-hidden />
+            <Button variant="quiet" size="sm" icon={Plus} onClick={() => setVariants((vs) => [...vs, { name: "", sku: "", price: "", opening_stock: "" }])} className="mt-2">
               {multiple ? "Add another option" : "This product comes in options (colour, size …)"}
-            </button>
+            </Button>
           </fieldset>
 
           <div className="mt-4">

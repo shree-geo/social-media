@@ -9,7 +9,7 @@ import { useDeferredValue, useState, type DragEvent } from "react";
 import { LostDialog, leadErrorText, useLeadRefresh } from "@/components/lead-actions";
 import { LeadSheet } from "@/components/lead-sheet";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, EmptyState, PageHeader, Pill, cx } from "@/components/ui";
+import { Alert, Avatar, Button, Chip, cx, EmptyState, PageHeader, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
 import {
   ALL_STAGES,
@@ -24,6 +24,7 @@ import {
   useHydrated,
 } from "@/lib/leads";
 import { SOURCE_LABEL, formatMoney } from "@/lib/sales";
+import { LoadMore } from "@/components/molecules/load-more";
 
 type Tab = "followups" | "list" | "board";
 type Who = "mine" | "all" | "unassigned";
@@ -126,9 +127,7 @@ function ListView({ who, stage, channel, search, due }: { who: Who; stage: strin
         ))}
       </ul>
       {leads.hasNextPage && (
-        <button onClick={() => leads.fetchNextPage()} className="w-full border-t border-line py-2.5 text-sm font-medium text-primary hover:bg-primary-soft">
-          Show more
-        </button>
+        <LoadMore onClick={() => leads.fetchNextPage()} />
       )}
     </div>
   );
@@ -336,17 +335,7 @@ export function LeadsView() {
         </div>
         <div className="flex gap-1.5" aria-label="Whose leads">
           {WHO.map((w) => (
-            <button
-              key={w.key}
-              onClick={() => setWho(w.key)}
-              aria-pressed={whoNow === w.key}
-              className={cx(
-                "rounded-full border px-3 py-1 text-sm transition-colors",
-                whoNow === w.key ? "border-primary bg-primary-soft text-primary" : "border-line text-ink-muted hover:border-line-strong",
-              )}
-            >
-              {w.label}
-            </button>
+            <Chip key={w.key} onClick={() => setWho(w.key)} selected={whoNow === w.key}>{w.label}</Chip>
           ))}
         </div>
       </div>

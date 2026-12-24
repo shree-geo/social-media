@@ -10,6 +10,7 @@ import { useMe } from "@/components/tenant-shell";
 import { EmptyState, PageHeader, Pill, cx } from "@/components/ui";
 import { api } from "@/lib/api";
 import { DELIVERY_METHOD_LABEL, DELIVERY_STATUS_LABEL, DELIVERY_TONE, addressText, formatMoney, type Delivery } from "@/lib/sales";
+import { LoadMore } from "@/components/molecules/load-more";
 
 const VIEWS = [
   { key: "mine", label: "Mine" },
@@ -112,9 +113,7 @@ export function DeliveriesView() {
           ))}
           {deliveries.hasNextPage && (
             <li className="p-3">
-              <button onClick={() => deliveries.fetchNextPage()} className="w-full rounded-control py-2 text-sm font-medium text-primary hover:bg-primary-soft">
-                Show more
-              </button>
+              <LoadMore onClick={() => deliveries.fetchNextPage()} />
             </li>
           )}
         </ul>

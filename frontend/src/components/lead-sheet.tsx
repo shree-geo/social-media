@@ -13,7 +13,7 @@ import { useState, type FormEvent } from "react";
 import { Modal } from "@/components/modal";
 import { CustomerPicker, INPUT, INPUT_BASE, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, cx } from "@/components/ui";
+import { Alert, Avatar, Button, cx, IconButton } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { followupPresets, fromLocalInput, toLocalInput, type Lead, type StaffMember } from "@/lib/leads";
 import { LEAD_LABEL, SOURCE_LABEL, formatMoney } from "@/lib/sales";
@@ -118,9 +118,7 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
             <Avatar name={customer.display_name} size="sm" />
             <p className="min-w-0 flex-1 truncate font-medium text-ink">{customer.display_name}</p>
             {!presetCustomer && (
-              <button type="button" onClick={() => setCustomer(null)} className="grid size-8 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label="Change customer">
-                <X className="size-4" aria-hidden />
-              </button>
+              <IconButton icon={X} label="Change customer" size="sm" onClick={() => setCustomer(null)} />
             )}
           </div>
         ) : (
@@ -161,9 +159,7 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
                     onChange={(e) => update(i.key, { unit_price: e.target.value })}
                     aria-label={`Price of ${i.name}`}
                   />
-                  <button type="button" onClick={() => setItems((list) => list.filter((x) => x.key !== i.key))} className="grid size-9 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label={`Remove ${i.name}`}>
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
+                  <IconButton icon={Trash2} label={`Remove ${i.name}`} size="sm" onClick={() => setItems((list) => list.filter((x) => x.key !== i.key))} />
                 </li>
               ))}
             </ul>
@@ -179,10 +175,9 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
             }
           />
           {freeText === null ? (
-            <button type="button" onClick={() => setFreeText("")} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-              <PenLine className="size-4" aria-hidden />
-              Something not in your products
-            </button>
+            <Button variant="quiet" size="sm" icon={PenLine} onClick={() => setFreeText("")} className="mt-2">
+          Something not in your products
+        </Button>
           ) : (
             <div className="mt-2 flex gap-2">
               <input className={INPUT} placeholder="e.g. Blue sofa like in the photo" value={freeText} onChange={(e) => setFreeText(e.target.value)} aria-label="Describe the item" autoFocus />

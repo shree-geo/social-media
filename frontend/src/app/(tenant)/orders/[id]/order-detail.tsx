@@ -9,7 +9,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Modal } from "@/components/modal";
 import { ContactLine, DeliveryActions, NewDeliveryForm, RecordPaymentForm, VoidPaymentForm } from "@/components/fulfilment";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, Panel, Pill, Spinner, cx } from "@/components/ui";
+import { Alert, Button, buttonClass, cx, Panel, Pill, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { bsDate, bsDay, clock, dateTime, shortDay } from "@/lib/dates";
 import {
@@ -145,7 +145,7 @@ function MoreMenu({ actions }: { actions: { key: string; label: string; danger: 
   const ref = useRef<HTMLDetailsElement>(null);
   return (
     <details ref={ref} className="relative">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control border border-line-strong bg-surface px-4 font-medium text-ink hover:bg-sunken">
+      <summary className={cx(buttonClass("secondary"), "cursor-pointer list-none")}>
         More
         <ChevronDown className="size-4" aria-hidden />
       </summary>
@@ -294,7 +294,7 @@ export function OrderDetail() {
           {o.source_conversation_id && (
             <Link
               href={`/inbox/${o.source_conversation_id}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium text-ink hover:bg-sunken"
+              className={buttonClass("secondary")}
             >
               <MessageCircle className="size-4" aria-hidden />
               Open chat

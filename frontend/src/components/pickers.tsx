@@ -80,10 +80,9 @@ export function CustomerPicker({ onPick }: { onPick: (c: { id: string; display_n
           {results.data?.items.length === 0 && <li className="px-3 py-2 text-sm text-ink-muted">No one found.</li>}
         </ul>
       )}
-      <button type="button" onClick={() => setAdding(true)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-        <UserPlus className="size-4" aria-hidden />
+      <Button variant="quiet" size="sm" icon={UserPlus} onClick={() => setAdding(true)} className="mt-2">
         New customer (phone or walk-in)
-      </button>
+      </Button>
     </div>
   );
 }

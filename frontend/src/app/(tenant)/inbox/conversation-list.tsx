@@ -6,11 +6,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
-import { Avatar, EmptyState, Pill, cx } from "@/components/ui";
+import { Avatar, Chip, cx, EmptyState, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
 import { CHANNEL_DOT, CHANNEL_LABEL, CHAT_CHANNELS } from "@/lib/channel-meta";
 import { formatTime, useInboxEvents, type ConversationPage } from "@/lib/inbox";
 import { LABEL_TEXT, STAGE_LABEL, STAGE_TONE } from "@/lib/leads";
+import { LoadMore } from "@/components/molecules/load-more";
 
 const VIEWS = [
   { key: "all", label: "All" },
@@ -119,32 +120,12 @@ export function ConversationList() {
         </div>
         <div className="mt-2 flex gap-1.5 overflow-x-auto" aria-label="Channel">
           {CHANNELS.map((c) => (
-            <button
-              key={c.key}
-              onClick={() => setChannel(c.key)}
-              aria-pressed={channel === c.key}
-              className={cx(
-                "shrink-0 rounded-full border px-3 py-1 text-sm transition-colors",
-                channel === c.key ? "border-primary bg-primary-soft text-primary" : "border-line text-ink-muted hover:border-line-strong",
-              )}
-            >
-              {c.label}
-            </button>
+            <Chip key={c.key} onClick={() => setChannel(c.key)} selected={channel === c.key}>{c.label}</Chip>
           ))}
         </div>
         <div className="mt-2 flex gap-1.5 overflow-x-auto" aria-label="Sorted as">
           {LABELS.map((l) => (
-            <button
-              key={l.key}
-              onClick={() => setLabel(l.key)}
-              aria-pressed={label === l.key}
-              className={cx(
-                "shrink-0 rounded-full border px-3 py-1 text-sm transition-colors",
-                label === l.key ? "border-primary bg-primary-soft text-primary" : "border-line text-ink-muted hover:border-line-strong",
-              )}
-            >
-              {l.label}
-            </button>
+            <Chip key={l.key} onClick={() => setLabel(l.key)} selected={label === l.key}>{l.label}</Chip>
           ))}
         </div>
       </div>
@@ -245,12 +226,7 @@ export function ConversationList() {
         })}
         {conversations.hasNextPage && (
           <li className="p-3">
-            <button
-              onClick={() => conversations.fetchNextPage()}
-              className="w-full rounded-control py-2 text-sm font-medium text-primary hover:bg-primary-soft"
-            >
-              Show older chats
-            </button>
+            <LoadMore onClick={() => conversations.fetchNextPage()}>Show older chats</LoadMore>
           </li>
         )}
       </ul>
