@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building2, LayoutDashboard, LogOut, Mail, MailWarning, Package, PlusCircle, Settings, UserRound, type LucideIcon } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut, Mail, MailWarning, Package, Settings, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
@@ -11,23 +11,52 @@ import { brand } from "@/config/brand";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import { cx } from "@/lib/cx";
 
-const NAV: { href: string; label: string; icon: LucideIcon; exact: boolean; hideFor?: string }[] = [
-  { href: "/admin/overview", label: "Overview", icon: LayoutDashboard, exact: true, hideFor: "PLATFORM_SUPPORT" },
-  { href: "/admin/tenants", label: "Businesses", icon: Building2, exact: true },
-  { href: "/admin/tenants/new", label: "Add a business", icon: PlusCircle, exact: true },
-  { href: "/admin/plans", label: "Packages", icon: Package, exact: false },
-  { href: "/admin/deliveries", label: "Failed incoming", icon: MailWarning, exact: true, hideFor: "PLATFORM_SUPPORT" },
-  { href: "/admin/emails", label: "Emails", icon: Mail, exact: true, hideFor: "PLATFORM_SUPPORT" },
-  { href: "/admin/settings", label: "Settings", icon: Settings, exact: true },
-  { href: "/admin/account", label: "My account", icon: UserRound, exact: true },
+type AdminNavItem = { href: string; label: string; icon: LucideIcon; exact: boolean; hideFor?: string };
+
+/** Grouped like the business app's sidebar. Headings show from `lg` up; on a phone the items scroll as one row. */
+const NAV_GROUPS: { label: string; items: AdminNavItem[] }[] = [
+  {
+    label: "Platform",
+    items: [
+      { href: "/admin/overview", label: "Overview", icon: LayoutDashboard, exact: true, hideFor: "PLATFORM_SUPPORT" },
+      { href: "/admin/tenants", label: "Businesses", icon: Building2, exact: false },
+      { href: "/admin/plans", label: "Packages", icon: Package, exact: false },
+    ],
+  },
+  {
+    label: "Monitoring",
+    items: [
+      { href: "/admin/deliveries", label: "Failed incoming", icon: MailWarning, exact: true, hideFor: "PLATFORM_SUPPORT" },
+      { href: "/admin/emails", label: "Emails", icon: Mail, exact: true, hideFor: "PLATFORM_SUPPORT" },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { href: "/admin/settings", label: "Settings", icon: Settings, exact: true },
+      { href: "/admin/account", label: "My account", icon: UserRound, exact: true },
+    ],
+  },
 ];
 
 function AdminNav({ role }: { role?: string }) {
   const pathname = usePathname();
-  return NAV.filter((item) => item.hideFor !== role).map((item) => <AdminNavLink key={item.href} item={item} active={item.exact ? pathname === item.href : pathname.startsWith(item.href)} />);
+  const isActive = (item: AdminNavItem) => (item.exact ? pathname === item.href : pathname.startsWith(item.href));
+  return NAV_GROUPS.map((group) => {
+    const items = group.items.filter((item) => item.hideFor !== role);
+    if (items.length === 0) return null;
+    return (
+      <div key={group.label} className="contents lg:flex lg:flex-col lg:gap-0.5">
+        <p className="hidden px-3 pt-3 pb-1 text-xs font-medium text-admin-nav-ink-muted lg:block">{group.label}</p>
+        {items.map((item) => (
+          <AdminNavLink key={item.href} item={item} active={isActive(item)} />
+        ))}
+      </div>
+    );
+  });
 }
 
-function AdminNavLink({ item, active }: { item: (typeof NAV)[number]; active: boolean }) {
+function AdminNavLink({ item, active }: { item: AdminNavItem; active: boolean }) {
   const Icon = item.icon;
   return (
     <Link
@@ -85,7 +114,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-2 pb-2 lg:mt-4 lg:flex-col lg:pb-0">
-          <Suspense fallback={NAV.map((item) => <AdminNavLink key={item.href} item={item} active={false} />)}>
+          <Suspense fallback={NAV_GROUPS.flatMap((g) => g.items).map((item) => <AdminNavLink key={item.href} item={item} active={false} />)}>
             <AdminNav role={me.data?.role} />
           </Suspense>
         </nav>
