@@ -27,6 +27,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { SuspendedNotice } from "@/components/suspended-notice";
 import { brand } from "@/config/brand";
 import { ApiError, api, type Me } from "@/lib/api";
@@ -316,7 +317,11 @@ export function TenantShell({ children }: { children: ReactNode }) {
             <NavLinks items={nav} variant="side" />
           </Suspense>
         </nav>
-        <div className="mt-auto flex items-center gap-3 border-t border-nav-line px-4 py-3">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-nav-line px-4 pt-3">
+          <span className="text-xs font-medium text-nav-ink-muted">Theme</span>
+          <ThemeSwitch tone="nav" />
+        </div>
+        <div className="flex items-center gap-3 px-4 py-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-nav-active text-xs font-semibold text-nav-ink" aria-hidden>
             {initials(me.data?.full_name ?? "")}
           </span>

@@ -286,7 +286,7 @@ export function StaffView() {
           <div className="mb-4">
             <AddStaff canGrantOwner={iAmOwner} onAdded={(name, details) => setLogin({ name, details })} />
           </div>
-          {staff.isLoading && <Spinner />}
+          {staff.isPending && <Spinner />}
           {staff.isError && <Alert>{message(staff.error)}</Alert>}
           {staff.data && staff.data.length === 0 && <EmptyState icon={UserCog} title="No staff yet" />}
           {staff.data && staff.data.length > 0 && (

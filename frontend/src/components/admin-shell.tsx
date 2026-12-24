@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { brand } from "@/config/brand";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import { cx } from "@/lib/cx";
@@ -109,9 +110,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <BrandMark className="size-8 ring-1 ring-nav-line" />
             {brand.name} admin
           </p>
-          <button onClick={logout} className="grid size-10 place-items-center rounded-control lg:hidden" aria-label="Log out">
-            <LogOut className="size-5" aria-hidden />
-          </button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <ThemeSwitch tone="admin" />
+            <button onClick={logout} className="grid size-10 place-items-center rounded-control" aria-label="Log out">
+              <LogOut className="size-5" aria-hidden />
+            </button>
+          </div>
         </div>
         <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-2 pb-2 lg:mt-4 lg:flex-col lg:pb-0">
           <Suspense fallback={NAV_GROUPS.flatMap((g) => g.items).map((item) => <AdminNavLink key={item.href} item={item} active={false} />)}>
@@ -119,6 +123,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </Suspense>
         </nav>
         <div className="mt-auto hidden border-t border-admin-nav-line px-5 py-4 lg:block">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs opacity-75">Theme</span>
+            <ThemeSwitch tone="admin" />
+          </div>
           <p className="truncate text-sm font-medium">{me.data?.full_name ?? "\u00a0"}</p>
           <p className="truncate text-xs opacity-75">{me.data ? (ROLE_LABEL[me.data.role] ?? me.data.role) : "\u00a0"}</p>
           <button onClick={logout} className="mt-3 inline-flex items-center gap-2 text-sm opacity-80 hover:opacity-100">

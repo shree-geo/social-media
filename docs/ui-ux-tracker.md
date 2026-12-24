@@ -22,11 +22,12 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 8 | Medium | Nine arbitrary font sizes outside the type scale | site, dashboard | - | Done (type tokens 2xs and title; odd sizes snapped to the scale) | Yes in Chrome (32px titles, 27.6/39.8px figures, 16px nav) |
 | 9 | Medium | No shadow, z-index or motion tokens; no shared Tabs | app-wide | - | Done (shadow, z-index and motion tokens; shared Tabs, Menu and Breadcrumbs in Stage 5) | Yes in Chrome: dialog z 50, menu z 30; tabs arrow keys; menu focus return |
 | 10 | Medium | Four files over 640 lines | thread, business-report, tenant-detail, order-detail | - | Done (ui.tsx barrel removed, atoms and molecules; seven files split, none over 400 lines) | Yes in Chrome for tenant pages; admin tenant dialogs not opened |
-| 11 | Low | No dark-mode toggle (follows OS only) | app-wide | A (in scope) | Todo | Todo |
+| 11 | Low | No dark-mode toggle (follows OS only) | app-wide | A (in scope) | Done (see 16) | Done (see 16) |
 | 12 | Medium | Nepali-language UI | app-wide | A (in scope) | Todo | Todo |
 | 13 | Medium | Teal, Coral and Mist palette, configurable brand and logo | theme.css, logo.json, brand-mark | A | Done | Done (contrast, lint, typecheck, build) |
 | 14 | High | Every admin page wrapped itself in its own shell, so the sidebar was rebuilt on each menu click (reported by the user) | admin pages, admin/loading.tsx | - | Done (one shell in admin/(console)/layout.tsx; loading and error pages moved inside it) | Yes as super admin in Chrome: the sidebar element stays the same across all 8 menu items, back/forward work, phone width, console crash keeps the sidebar, sign-in pages unchanged |
 | 15 | Medium | Hand-built tabs without arrow keys, hand-built More menu that loses focus, ten copies of a back link | orders, leads, deliveries, inbox, admin emails, order detail, detail pages | A | Done (molecules/tabs, molecules/menu, molecules/breadcrumbs on Radix Tabs and Dropdown Menu) | Yes in Chrome: roving tab stop, arrow keys, menu Escape and focus return, breadcrumbs on all 11 pages, admin tabs, chips and six dialogs, tenant pages at 430px; admin pages at phone width not checked |
+| 16 | Low | No dark-mode toggle (follows OS only) | theme.css, shells, site | A | Done (Stage 6a: Light, Dark, Same as device; saved in the browser; no flash on load) | Yes in Chrome on public site, admin and business app; phone width not checked |
 
 ## Open items
 

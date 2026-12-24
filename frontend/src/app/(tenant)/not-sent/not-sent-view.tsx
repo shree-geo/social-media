@@ -114,7 +114,7 @@ export function NotSentView() {
       )}
       {canRead && (
         <>
-          {list.isLoading && <Spinner />}
+          {list.isPending && <Spinner />}
           {list.isError && <Alert>{message(list.error)}</Alert>}
           {data && data.total === 0 && (
             <div className="rounded-panel border border-line bg-surface">

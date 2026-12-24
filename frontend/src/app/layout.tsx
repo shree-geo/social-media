@@ -6,6 +6,7 @@ import "@fontsource/mukta/700.css";
 import type { Metadata, Viewport } from "next";
 
 import { brand } from "@/config/brand";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 import { Providers } from "./providers";
@@ -26,7 +27,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
       </body>

@@ -131,7 +131,7 @@ export function OverviewView() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Overview" description="How the platform is doing, and which businesses need a call." />
-      {overview.isLoading && <Spinner />}
+      {overview.isPending && <Spinner />}
       {overview.isError && <Alert>{message(overview.error)}</Alert>}
       {data && (
         <>

@@ -103,55 +103,53 @@
   --sc-admin-nav-line: rgb(255 255 255 / 0.14);
 }
 
-/* 2. Dark theme (follows the device setting) ------------------------------------- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sc-paper: #021414;
-    --sc-surface: #032020;
-    --sc-sunken: #0b2d2d;
-    --sc-ink: #ebefef;
-    --sc-ink-muted: #a0b1b1;
-    --sc-ink-subtle: #8fa3a3;
-    --sc-line: #2b5050;
-    --sc-line-strong: #698383;
-    --sc-primary: #6da8a8;
-    --sc-primary-hover: #88baba;
-    --sc-primary-soft: #183b3b;
-    --sc-on-primary: #0a0a0a;
-    --sc-attention: #f2704c;
-    --sc-attention-soft: #3a1d14;
-    --sc-attention-ink: #f8a58c;
-    --sc-on-attention: #0a0a0a;
-    --sc-success: #4cc48a;
-    --sc-success-soft: #14321f;
-    --sc-danger: #f07878;
-    --sc-danger-soft: #3a1717;
-    --sc-on-danger: #0a0a0a;
-    --sc-stage-new: #a0b1b1;
-    --sc-stage-new-soft: #1b3434;
-    --sc-stage-confirmed: #8db4f0;
-    --sc-stage-confirmed-soft: #1b2b4a;
-    --sc-stage-ready: #7ccfc9;
-    --sc-stage-ready-soft: #123a38;
-    --sc-stage-out: #f8a58c;
-    --sc-stage-out-soft: #3a1d14;
-    --sc-stage-done: #4cc48a;
-    --sc-stage-done-soft: #14321f;
-    --sc-stage-bad: #f07878;
-    --sc-stage-bad-soft: #3a1717;
-    --sc-whatsapp: #3ccf7a;
-    --sc-messenger: #5b9bff;
-    --sc-instagram: #e568b0;
-    --sc-focus: #88baba;
-    --sc-nav-bg: #031d1d;
-    --sc-nav-ink: #f5f5f5;
-    --sc-nav-ink-muted: #a8b7b7;
-    --sc-nav-hover: rgb(255 255 255 / 0.06);
-    --sc-nav-active: rgb(255 255 255 / 0.12);
-    --sc-nav-line: rgb(255 255 255 / 0.1);
-    --sc-nav-marker: #f2704c;
-    --sc-admin-nav-bg: #071a33;
-  }
+/* 2. Dark theme (data-theme is set before first paint from the saved choice or the device) */
+:root[data-theme="dark"] {
+  --sc-paper: #021414;
+  --sc-surface: #032020;
+  --sc-sunken: #0b2d2d;
+  --sc-ink: #ebefef;
+  --sc-ink-muted: #a0b1b1;
+  --sc-ink-subtle: #8fa3a3;
+  --sc-line: #2b5050;
+  --sc-line-strong: #698383;
+  --sc-primary: #6da8a8;
+  --sc-primary-hover: #88baba;
+  --sc-primary-soft: #183b3b;
+  --sc-on-primary: #0a0a0a;
+  --sc-attention: #f2704c;
+  --sc-attention-soft: #3a1d14;
+  --sc-attention-ink: #f8a58c;
+  --sc-on-attention: #0a0a0a;
+  --sc-success: #4cc48a;
+  --sc-success-soft: #14321f;
+  --sc-danger: #f07878;
+  --sc-danger-soft: #3a1717;
+  --sc-on-danger: #0a0a0a;
+  --sc-stage-new: #a0b1b1;
+  --sc-stage-new-soft: #1b3434;
+  --sc-stage-confirmed: #8db4f0;
+  --sc-stage-confirmed-soft: #1b2b4a;
+  --sc-stage-ready: #7ccfc9;
+  --sc-stage-ready-soft: #123a38;
+  --sc-stage-out: #f8a58c;
+  --sc-stage-out-soft: #3a1d14;
+  --sc-stage-done: #4cc48a;
+  --sc-stage-done-soft: #14321f;
+  --sc-stage-bad: #f07878;
+  --sc-stage-bad-soft: #3a1717;
+  --sc-whatsapp: #3ccf7a;
+  --sc-messenger: #5b9bff;
+  --sc-instagram: #e568b0;
+  --sc-focus: #88baba;
+  --sc-nav-bg: #031d1d;
+  --sc-nav-ink: #f5f5f5;
+  --sc-nav-ink-muted: #a8b7b7;
+  --sc-nav-hover: rgb(255 255 255 / 0.06);
+  --sc-nav-active: rgb(255 255 255 / 0.12);
+  --sc-nav-line: rgb(255 255 255 / 0.1);
+  --sc-nav-marker: #f2704c;
+  --sc-admin-nav-bg: #071a33;
 }
 
 /* 3. Typography and shape -------------------------------------------------------- */

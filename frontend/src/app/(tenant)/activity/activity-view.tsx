@@ -128,7 +128,7 @@ export function ActivityView() {
             )}
           </div>
 
-          {log.isLoading && <Spinner />}
+          {log.isPending && <Spinner />}
           {log.isError && <Alert>{message(log.error)}</Alert>}
           {data && data.total === 0 && (
             <div className="rounded-panel border border-line bg-surface">

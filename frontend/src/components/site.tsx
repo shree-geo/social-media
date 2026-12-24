@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { ContactLine } from "@/components/site-contact";
 import { brand } from "@/config/brand";
 
@@ -40,6 +41,7 @@ function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <ThemeSwitch className="ml-2" />
           <Link href="/login" className={`${PRIMARY_BUTTON} ml-3 min-h-10 px-4`}>
             Log in
           </Link>

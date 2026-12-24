@@ -18,7 +18,8 @@ function vars(block) {
 }
 
 const lightBlock = css.slice(css.indexOf(":root {"), css.indexOf("/* 2. Dark theme"));
-const darkStart = css.indexOf("@media (prefers-color-scheme: dark)");
+const darkStart = css.indexOf(':root[data-theme="dark"]');
+if (darkStart < 0) throw new Error("Dark theme block not found in theme.css");
 const darkBlock = css.slice(darkStart, css.indexOf("/* 3. Typography"));
 const light = vars(lightBlock);
 const dark = { ...light, ...vars(darkBlock) };

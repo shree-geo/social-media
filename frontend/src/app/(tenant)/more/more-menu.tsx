@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { BrandMark } from "@/components/brand-mark";
 import { PageHeader } from "@/components/molecules/panel";
+import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { NAV, roleName, splitPhoneNav, useMe } from "@/components/tenant-shell";
 import { brand } from "@/config/brand";
 import { api } from "@/lib/api";
@@ -55,6 +56,10 @@ export function MoreMenu() {
         <span className="flex-1">My account</span>
         <ChevronRight className="size-5 text-ink-subtle" aria-hidden />
       </Link>
+      <div className="flex items-center justify-between gap-3 rounded-panel border border-line bg-surface px-4 py-3 text-ink">
+        <span className="flex-1">Theme</span>
+        <ThemeSwitch />
+      </div>
       <button
         type="button"
         onClick={logout}

@@ -104,7 +104,7 @@ export function EmailsView() {
           ))}
         </TabList>
         <TabPanel value={tab}>
-          {list.isLoading && <Spinner />}
+          {list.isPending && <Spinner />}
           {list.isError && <Alert>{message(list.error)}</Alert>}
           {data && data.total === 0 && (
             <div className="flex items-center gap-2 rounded-panel border border-line bg-surface px-4 py-6 text-ink-muted">
