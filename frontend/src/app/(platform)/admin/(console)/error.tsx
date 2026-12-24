@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorPanel } from "@/components/ui";
+import { ErrorPanel } from "@/components/molecules/error-panel";
 
 /** A console page crashed. The sidebar (console layout) stays; only the content area is replaced. */
 export default function ConsoleError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

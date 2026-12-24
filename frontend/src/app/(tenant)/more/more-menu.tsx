@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { BrandMark } from "@/components/brand-mark";
+import { PageHeader } from "@/components/molecules/panel";
 import { NAV, roleName, splitPhoneNav, useMe } from "@/components/tenant-shell";
-import { PageHeader } from "@/components/ui";
 import { brand } from "@/config/brand";
 import { api } from "@/lib/api";
 

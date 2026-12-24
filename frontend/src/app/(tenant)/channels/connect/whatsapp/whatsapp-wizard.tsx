@@ -5,7 +5,8 @@ import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock, Loader2, ShieldCh
 import Link from "next/link";
 import { useState } from "react";
 
-import { Alert, Button, buttonClass, cx } from "@/components/ui";
+import { Button, buttonClass } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
 import { ApiError, api } from "@/lib/api";
 import {
   SETUP_ERRORS,
@@ -16,6 +17,7 @@ import {
   type SignupResult,
   type WhatsAppConnected,
 } from "@/lib/channels";
+import { cx } from "@/lib/cx";
 import type { ConversationPage } from "@/lib/inbox";
 
 type Mode = "new_number" | "coexistence";

@@ -6,9 +6,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { SubscriptionPill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { PageHeader } from "@/components/molecules/panel";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
-import { Alert, PageHeader, Spinner, SubscriptionPill, cx } from "@/components/ui";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { adDay, bsDay } from "@/lib/dates";
 import { CYCLE_LABEL, type AttentionItem, type MoneyTotal, type Overview } from "@/lib/platform";
 import { currencyPrefix, formatMoney } from "@/lib/sales";

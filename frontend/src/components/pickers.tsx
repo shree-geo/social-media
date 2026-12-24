@@ -7,8 +7,11 @@ import { Search, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
-import { Alert, Avatar, Button, cx } from "@/components/ui";
+import { Avatar } from "@/components/atoms/avatar";
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
 import { ApiError, api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import type { CustomerListItem } from "@/lib/inbox";
 import { formatMoney, type Product, type Variant } from "@/lib/sales";
 

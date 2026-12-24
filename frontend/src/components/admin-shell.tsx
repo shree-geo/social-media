@@ -7,9 +7,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { cx } from "@/components/ui";
 import { brand } from "@/config/brand";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
+import { cx } from "@/lib/cx";
 
 const NAV: { href: string; label: string; icon: LucideIcon; exact: boolean; hideFor?: string }[] = [
   { href: "/admin/overview", label: "Overview", icon: LayoutDashboard, exact: true, hideFor: "PLATFORM_SUPPORT" },

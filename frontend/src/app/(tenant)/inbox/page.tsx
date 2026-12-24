@@ -1,6 +1,7 @@
 import { MessagesSquare } from "lucide-react";
 
-import { EmptyState } from "@/components/ui";
+import { EmptyState } from "@/components/molecules/empty-state";
+
 
 export default function InboxHome() {
   return (

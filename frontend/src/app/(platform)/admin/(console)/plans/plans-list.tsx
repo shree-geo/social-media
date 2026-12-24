@@ -4,7 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Package, Plus } from "lucide-react";
 import Link from "next/link";
 
-import { buttonClass, EmptyState, PageHeader, Pill } from "@/components/ui";
+import { buttonClass } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { PageHeader } from "@/components/molecules/panel";
 import { api, type PlatformMe } from "@/lib/api";
 import { CYCLE_LABEL, LIMIT_LABEL, type Plan } from "@/lib/platform";
 import { formatCount, formatMoney } from "@/lib/sales";

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+
 import { AuthScreen } from "@/components/auth-screen";
 import { LinkPasswordForm } from "@/components/password-forms";
 

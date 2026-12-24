@@ -4,10 +4,16 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ClipboardList, X } from "lucide-react";
 import { useState } from "react";
 
+import { Avatar } from "@/components/atoms/avatar";
+import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { SelectField } from "@/components/molecules/form-fields";
+import { PageHeader } from "@/components/molecules/panel";
 import { Pager, type PageInfo } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, EmptyState, PageHeader, SelectField, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { ACTION_FILTERS, actionLabel, detailLines, subjectOf, type AuditItem } from "@/lib/audit";
 import { adDay, bsDate, clock } from "@/lib/dates";

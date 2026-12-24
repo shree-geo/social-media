@@ -4,8 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ExternalLink, FileText, RefreshCw, SendHorizontal } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 
-import { Button, Pill, Spinner, cx } from "@/components/ui";
+import { Button } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
 import { ApiError, api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import type { MessageItem, TemplateItem, TemplateList } from "@/lib/inbox";
 
 const WHATSAPP_MANAGER = "https://business.facebook.com/wa/manage/message-templates/";

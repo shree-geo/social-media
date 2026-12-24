@@ -3,7 +3,9 @@
 import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 
-import { Alert, Button, Panel } from "@/components/ui";
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { Panel } from "@/components/molecules/panel";
 import type { LoginDetails } from "@/lib/api";
 import { adDay } from "@/lib/dates";
 

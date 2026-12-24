@@ -1,173 +1,30 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, FileText, MessageCircle, Plus, ReceiptText, Truck, Undo2 } from "lucide-react";
+import { ArrowLeft, FileText, MessageCircle, Plus, ReceiptText, Truck, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useState } from "react";
 
-import { Modal } from "@/components/modal";
+import { Button, buttonClass } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
 import { ContactLine, DeliveryActions, NewDeliveryForm, RecordPaymentForm, VoidPaymentForm } from "@/components/fulfilment";
+import { Modal } from "@/components/modal";
+import { Alert } from "@/components/molecules/alert";
+import { Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, buttonClass, cx, Panel, Pill, Spinner } from "@/components/ui";
-import { ApiError, api } from "@/lib/api";
-import { bsDate, bsDay, clock, dateTime, shortDay } from "@/lib/dates";
-import {
-  DELIVERY_METHOD_LABEL,
-  DELIVERY_STATUS_LABEL,
-  DELIVERY_TONE,
-  LEAD_LABEL,
-  NEEDS_REASON,
-  PAYMENT_METHOD_LABEL,
-  PAYMENT_LABEL,
-  PAYMENT_TONE,
-  SOURCE_LABEL,
-  STATUS_ACTION,
-  STATUS_LABEL,
-  STATUS_TONE,
-  formatMoney,
-  formatQty,
-  addressText,
-  type Order,
-  type Payment,
-} from "@/lib/sales";
+import { api, ApiError } from "@/lib/api";
+import { cx } from "@/lib/cx";
+import { bsDate, bsDay, shortDay } from "@/lib/dates";
+import { addressText, DELIVERY_METHOD_LABEL, DELIVERY_STATUS_LABEL, DELIVERY_TONE, formatMoney, LEAD_LABEL, NEEDS_REASON, type Order, type Payment, PAYMENT_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_ACTION, STATUS_LABEL, STATUS_TONE } from "@/lib/sales";
 
-function ReasonDialog({ title, confirmLabel, onSubmit, onClose, busy }: {
-  title: string;
-  confirmLabel: string;
-  onSubmit: (reason: string) => void;
-  onClose: () => void;
-  busy: boolean;
-}) {
-  const [reason, setReason] = useState("");
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (reason.trim().length >= 3) onSubmit(reason.trim());
-  }
-  return (
-    <Modal title={title} onClose={onClose}>
-      <form onSubmit={submit}>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink">Reason</span>
-          <textarea
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            className="min-h-24 w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
-            placeholder="For example: customer changed their mind"
-          />
-        </label>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Keep it
-          </Button>
-          <Button type="submit" variant="danger" loading={busy} disabled={reason.trim().length < 3}>
-            {confirmLabel}
-          </Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-const STEP_RANK: Record<string, number> = {
-  NEW: 0,
-  CONFIRMED: 1,
-  PROCESSING: 2,
-  READY_FOR_DELIVERY: 3,
-  OUT_FOR_DELIVERY: 4,
-  DELIVERED: 5,
-};
-
-const STEPS = [
-  { label: "New", statuses: ["NEW"] },
-  { label: "Confirmed", statuses: ["CONFIRMED", "PROCESSING"] },
-  { label: "Ready", statuses: ["READY_FOR_DELIVERY"] },
-  { label: "Out for delivery", statuses: ["OUT_FOR_DELIVERY"] },
-  { label: "Delivered", statuses: ["DELIVERED"] },
-];
-
-/** Where the order is in its flow, with when each step happened. */
-function Progress({ order }: { order: Order }) {
-  const reached = (statuses: string[]) => order.history.filter((h) => statuses.includes(h.to_status)).at(-1)?.at ?? null;
-  const currentIndex = STEPS.findIndex((s) => s.statuses.includes(order.status));
-  const lastGood = Math.max(
-    currentIndex,
-    ...STEPS.map((s, i) => (reached(s.statuses) ? i : -1)),
-  );
-  const stoppedAt = ["CANCELLED", "REJECTED", "RETURNED"].includes(order.status) ? order.history.at(-1) : null;
-  return (
-    <section aria-label="Order progress" className="rounded-panel border border-line bg-surface px-5 py-4">
-      <ol className="grid grid-cols-5 gap-2">
-        {STEPS.map((step, i) => {
-          const at = reached(step.statuses);
-          const done = i < lastGood || (i === lastGood && step.statuses.includes("DELIVERED") && !!at);
-          const current = !stoppedAt && i === currentIndex && !done;
-          return (
-            <li key={step.label} className="relative min-w-0 pt-5" aria-current={current ? "step" : undefined}>
-              <span className={cx("absolute top-[5px] right-0 left-0 h-[3px] rounded-full", i <= lastGood ? "bg-stage-ready" : "bg-line")} aria-hidden />
-              <span
-                className={cx(
-                  "absolute top-0 left-0 size-[13px] rounded-full border-2",
-                  done ? "border-stage-ready bg-stage-ready" : current ? "border-stage-ready bg-surface ring-4 ring-stage-ready-soft" : "border-line-strong bg-surface",
-                )}
-                aria-hidden
-              />
-              <p className={cx("truncate text-xs sm:text-sm", done || current ? "font-semibold text-ink" : "text-ink-subtle")}>{step.label}</p>
-              <p className="truncate text-xs text-ink-subtle max-sm:hidden">{at ? `${shortDay(at)}, ${clock(at)}` : done || current ? "" : "Not yet"}</p>
-            </li>
-          );
-        })}
-      </ol>
-      {stoppedAt && (
-        <p className="mt-3 rounded-control bg-stage-bad-soft px-3 py-2 text-sm text-stage-bad">
-          <strong className="font-semibold">{STATUS_LABEL[order.status]}</strong> {shortDay(stoppedAt.at)}
-          {stoppedAt.reason && `: ${stoppedAt.reason}`}
-        </p>
-      )}
-    </section>
-  );
-}
-
-function SideBox({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="rounded-panel border border-line bg-surface px-5 py-4">
-      <header className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="font-semibold text-ink">{title}</h2>
-        {action}
-      </header>
-      {children}
-    </section>
-  );
-}
-
-/** Less common steps (skip ahead, cancel) live here so the main button stays obvious. */
-function MoreMenu({ actions }: { actions: { key: string; label: string; danger: boolean; run: () => void }[] }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  return (
-    <details ref={ref} className="relative">
-      <summary className={cx(buttonClass("secondary"), "cursor-pointer list-none")}>
-        More
-        <ChevronDown className="size-4" aria-hidden />
-      </summary>
-      <ul className="absolute right-0 z-menu mt-1 w-60 overflow-hidden rounded-panel border border-line bg-surface py-1 shadow-lg">
-        {actions.map((a) => (
-          <li key={a.key}>
-            <button
-              type="button"
-              onClick={() => {
-                ref.current?.removeAttribute("open");
-                a.run();
-              }}
-              className={cx("w-full px-4 py-2 text-left text-sm hover:bg-sunken", a.danger ? "text-danger" : "text-ink")}
-            >
-              {a.label}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
+import { MoreMenu } from "./_components/more-menu";
+import { OrderHistory } from "./_components/order-history";
+import { OrderItems } from "./_components/order-items";
+import { Progress, STEP_RANK } from "./_components/progress";
+import { ReasonDialog } from "./_components/reason-dialog";
+import { SideBox } from "./_components/side-box";
 
 export function OrderDetail() {
   const { id } = useParams<{ id: string }>();
@@ -315,89 +172,7 @@ export function OrderDetail() {
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-6">
-          <section className="rounded-panel border border-line bg-surface" aria-label="Items">
-            <div
-              role="region"
-              aria-label="Items in this order"
-              tabIndex={0}
-              className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-            >
-              <table className="tabular w-full text-sm">
-                <thead>
-                  <tr className="border-b border-line text-left text-xs font-semibold text-ink-muted">
-                    <th scope="col" className="px-5 py-3 font-semibold">Item</th>
-                    <th scope="col" className="px-3 py-3 text-right font-semibold">Qty</th>
-                    <th scope="col" className="px-3 py-3 text-right font-semibold max-sm:hidden">Rate</th>
-                    <th scope="col" className="px-5 py-3 text-right font-semibold">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {o.lines.map((l) => (
-                    <tr key={l.id} className="border-b border-line align-top">
-                      <td className="px-5 py-3">
-                        <p className="font-medium text-ink">{l.description}</p>
-                        <p className="text-xs text-ink-muted">
-                          {[
-                            l.sku,
-                            `${formatMoney(l.unit_price)} each`,
-                            Number(l.discount_amount) > 0 && `${formatMoney(l.discount_amount)} off`,
-                            Number(l.tax_rate) > 0 && `VAT ${formatQty(l.tax_rate)}%`,
-                          ]
-                            .filter(Boolean)
-                            .join(". ")}
-                        </p>
-                      </td>
-                      <td className="px-3 py-3 text-right whitespace-nowrap text-ink">
-                        {formatQty(l.quantity)} {l.unit}
-                      </td>
-                      <td className="px-3 py-3 text-right text-ink max-sm:hidden">{formatMoney(l.unit_price)}</td>
-                      <td className="px-5 py-3 text-right font-medium text-ink">{formatMoney(l.line_total)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot className="text-ink-muted">
-                  {Number(t.discount_total) > 0 && (
-                    <tr>
-                      <td colSpan={4} className="px-5 pt-3">
-                        <div className="flex justify-between gap-4">
-                          <span>Discount included</span>
-                          <span>− {formatMoney(t.discount_total)}</span>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                  {Number(t.tax_total) > 0 && (
-                    <tr>
-                      <td colSpan={4} className="px-5 pt-2">
-                        <div className="flex justify-between gap-4">
-                          <span>VAT</span>
-                          <span>{formatMoney(t.tax_total)}</span>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                  {Number(t.shipping_fee) > 0 && (
-                    <tr>
-                      <td colSpan={4} className="px-5 pt-2">
-                        <div className="flex justify-between gap-4">
-                          <span>Delivery</span>
-                          <span>{formatMoney(t.shipping_fee)}</span>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                  <tr>
-                    <td colSpan={4} className="px-5 pt-3 pb-4">
-                      <div className="flex items-baseline justify-between gap-4 border-t-2 border-ink pt-3">
-                        <span className="text-base font-semibold text-ink">Total</span>
-                        <span className="figure text-2xl text-ink">{formatMoney(t.grand_total, t.currency)}</span>
-                      </div>
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </section>
+          <OrderItems order={o} />
 
           {o.notes && (
             <Panel title="Notes">
@@ -405,26 +180,7 @@ export function OrderDetail() {
             </Panel>
           )}
 
-          <details className="group rounded-panel border border-line bg-surface">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3 font-semibold text-ink">
-              History
-              <span className="text-sm font-normal text-ink-muted group-open:hidden">
-                {o.history.length} {o.history.length === 1 ? "change" : "changes"}
-              </span>
-            </summary>
-            <ol className="grid gap-3 border-t border-line px-5 py-4">
-              {o.history.map((h, i) => (
-                <li key={i} className="flex gap-3 text-sm">
-                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
-                  <span>
-                    <span className="font-medium text-ink">{STATUS_LABEL[h.to_status] ?? h.to_status}</span>
-                    <span className="text-ink-subtle"> {dateTime(h.at)}</span>
-                    {h.reason && <span className="block text-ink-muted">{h.reason}</span>}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </details>
+          <OrderHistory order={o} />
         </div>
 
         <div className="grid min-w-0 gap-4">
@@ -642,3 +398,4 @@ export function OrderDetail() {
     </main>
   );
 }
+

@@ -5,10 +5,15 @@ import { MailCheck, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { ChannelTag } from "@/components/atoms/avatar";
+import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { PageHeader } from "@/components/molecules/panel";
 import { Pager } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, ChannelTag, EmptyState, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { bsDate, clock } from "@/lib/dates";
 import type { UndeliveredItem, UndeliveredPage } from "@/lib/undelivered";

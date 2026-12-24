@@ -8,8 +8,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
+import { Button } from "@/components/atoms/button";
 import { SetupLinkDetails } from "@/components/login-card";
-import { Alert, Button, Checkbox, Field, PageHeader, SelectField } from "@/components/ui";
+import { Alert } from "@/components/molecules/alert";
+import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields";
+import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
 import { adDay } from "@/lib/dates";
 import { CYCLE_LABEL, type Plan, type TenantCreated } from "@/lib/platform";

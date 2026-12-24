@@ -9,7 +9,10 @@ import { useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { Alert, Button, Field, PageHeader, TextArea } from "@/components/ui";
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { Field, TextArea } from "@/components/molecules/form-fields";
+import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
 import { CYCLE_LABEL, LIMIT_LABEL } from "@/lib/platform";
 

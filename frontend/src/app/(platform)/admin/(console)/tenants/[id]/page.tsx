@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { Spinner } from "@/components/ui";
+import { Spinner } from "@/components/atoms/spinner";
 
 import { TenantDetailView } from "./tenant-detail";
 

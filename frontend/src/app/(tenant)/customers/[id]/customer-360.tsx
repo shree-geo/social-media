@@ -6,14 +6,21 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { Avatar, ChannelTag } from "@/components/atoms/avatar";
+import { Button, buttonClass } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
 import { LeadSheet } from "@/components/lead-sheet";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, buttonClass, ChannelTag, cx, EmptyState, Panel, Pill, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { cx } from "@/lib/cx";
+import { bsDate, dateTime } from "@/lib/dates";
 import { formatPhone, formatTime, type Customer360 } from "@/lib/inbox";
 import { STAGE_LABEL, STAGE_TONE, type LeadPage } from "@/lib/leads";
 import { PAYMENT_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney } from "@/lib/sales";
-import { bsDate, dateTime } from "@/lib/dates";
 
 function CustomerLeads({ customer, conversationId }: { customer: { id: string; display_name: string }; conversationId: string | null }) {
   const me = useMe();

@@ -4,7 +4,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 
-import { cx } from "@/components/ui";
+import { cx } from "@/lib/cx";
+
 
 const SIZE = { sm: "sm:max-w-md", md: "sm:max-w-xl", lg: "sm:max-w-2xl" } as const;
 

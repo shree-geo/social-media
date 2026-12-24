@@ -6,12 +6,16 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
-import { Avatar, Chip, cx, EmptyState, Pill } from "@/components/ui";
+import { Avatar } from "@/components/atoms/avatar";
+import { Chip } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { LoadMore } from "@/components/molecules/load-more";
 import { api } from "@/lib/api";
 import { CHANNEL_DOT, CHANNEL_LABEL, CHAT_CHANNELS } from "@/lib/channel-meta";
+import { cx } from "@/lib/cx";
 import { formatTime, useInboxEvents, type ConversationPage } from "@/lib/inbox";
 import { LABEL_TEXT, STAGE_LABEL, STAGE_TONE } from "@/lib/leads";
-import { LoadMore } from "@/components/molecules/load-more";
 
 const VIEWS = [
   { key: "all", label: "All" },

@@ -6,11 +6,18 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState, type DragEvent } from "react";
 
+import { Avatar } from "@/components/atoms/avatar";
+import { Button, Chip } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
 import { LostDialog, leadErrorText, useLeadRefresh } from "@/components/lead-actions";
 import { LeadSheet } from "@/components/lead-sheet";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { LoadMore } from "@/components/molecules/load-more";
+import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, Chip, cx, EmptyState, PageHeader, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import {
   ALL_STAGES,
   OPEN_STAGES,
@@ -24,7 +31,6 @@ import {
   useHydrated,
 } from "@/lib/leads";
 import { SOURCE_LABEL, formatMoney } from "@/lib/sales";
-import { LoadMore } from "@/components/molecules/load-more";
 
 type Tab = "followups" | "list" | "board";
 type Who = "mine" | "all" | "unassigned";

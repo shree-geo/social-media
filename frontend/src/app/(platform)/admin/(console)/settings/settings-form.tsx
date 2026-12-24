@@ -6,8 +6,11 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { Field } from "@/components/molecules/form-fields";
+import { PageHeader } from "@/components/molecules/panel";
 import { useToast } from "@/components/toast";
-import { Alert, Button, Field, PageHeader } from "@/components/ui";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import type { SiteContact } from "@/lib/site-contact";
 

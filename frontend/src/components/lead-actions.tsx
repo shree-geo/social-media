@@ -5,10 +5,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Button } from "@/components/atoms/button";
 import { Modal } from "@/components/modal";
+import { Alert } from "@/components/molecules/alert";
 import { INPUT } from "@/components/pickers";
-import { Alert, Button, cx } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { LOST_REASON_LABEL, OPEN_STAGES, STAGE_LABEL, type Lead } from "@/lib/leads";
 
 export const leadErrorText = (err: unknown) =>

@@ -5,9 +5,15 @@ import { BellOff, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { TextArea } from "@/components/molecules/form-fields";
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { useToast } from "@/components/toast";
-import { Alert, Button, EmptyState, PageHeader, Panel, Pill, Spinner, TextArea } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { dateTime } from "@/lib/dates";
 import { KIND_HINT, KIND_LABEL, subjectHref, type Followup } from "@/lib/followups";

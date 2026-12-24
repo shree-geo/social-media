@@ -7,8 +7,10 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { Field } from "@/components/molecules/form-fields";
 import { PasswordInput } from "@/components/password-input";
-import { Alert, Button, Field } from "@/components/ui";
 import { ApiError, api, type LinkInfo, type Realm, type SessionResponse } from "@/lib/api";
 
 const PATHS: Record<Realm, { api: string; login: string; changePassword: string; home: string; changePage: string; loginPage: string; forgotPage: string; accountPage: string }> = {

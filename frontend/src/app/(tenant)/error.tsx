@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorPanel } from "@/components/ui";
+import { ErrorPanel } from "@/components/molecules/error-panel";
 
 /** A page crashed. The sidebar (tenant layout) stays; only the page area is replaced. */
 export default function TenantError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

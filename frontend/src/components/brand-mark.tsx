@@ -1,5 +1,5 @@
-import { cx } from "@/components/ui";
 import logo from "@/config/logo.json";
+import { cx } from "@/lib/cx";
 
 type Shape = {
   d: string;

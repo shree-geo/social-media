@@ -28,9 +28,9 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { SuspendedNotice } from "@/components/suspended-notice";
-import { cx } from "@/components/ui";
 import { brand } from "@/config/brand";
 import { ApiError, api, type Me } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import type { ConversationPage } from "@/lib/inbox";
 
 type NavGroup = "sell" | "deliver" | "setup" | null;

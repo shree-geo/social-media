@@ -1,4 +1,5 @@
-import type { StageTone } from "@/components/ui";
+import { type StageTone } from "@/components/atoms/pill";
+
 import { CHANNEL_LABEL } from "./channel-meta";
 
 export type Variant = {

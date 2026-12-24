@@ -66,3 +66,13 @@ About 15 `<Link>` elements are hand-styled as buttons (`inline-flex min-h-11 ...
 - Converted: 9 hand-styled link buttons to `buttonClass`, 6 "Show more" rows to `LoadMore`, 5 filter pills to `Chip`, 7 icon buttons to `IconButton`, 6 text actions to `Button`, the chat send button to `IconButton` (round, 44px).
 - Left raw on purpose: tabs and segmented controls and radios (Stage 5, Radix Tabs), whole-row buttons (pickers, products row), the two nav-coloured logout buttons and the notice dismiss (dark nav palette), qty steppers, pager numbers, inline text links in a sentence, the order "More" menu items, the marketing site buttons in `site.tsx`.
 - Not done: hand-rolled search inputs on a few list pages still use their own padding.
+
+## 4c as built (2026-12-24)
+Pure moves with no logic or markup changes (done by a small script that cuts named top-level blocks into new files and generates their imports, then checked by ESLint, tsc and the browser).
+- `ui.tsx` (370 lines) is now a barrel of 18 lines. Atoms: `button`, `avatar`, `pill`, `spinner`. Molecules: `form-fields`, `alert`, `error-panel`, `empty-state`, `panel`, `load-more`. Every existing `@/components/ui` import still works.
+- New `hooks/` (use-lead-patch) and `lib/` helpers: `cx`, `inbox-thread`, `report-format`, `admin-subscription`, `products`, `page-channel`.
+- Page-specific pieces live next to their page in `_components` (or `_report` for the dashboard): inbox thread, order detail, lead detail, products, messenger and Instagram wizard, admin tenant detail, dashboard report.
+- Largest files before to after: thread 798 to 189, business-report 729 to 124, tenant-detail 695 to 265, order-detail 644 to 395, lead-detail 533 to 129, products-view 492 to 68, messenger-wizard 466 to 134. No file is over 400 lines now.
+- Convention for new work: smallest reusable piece in `components/atoms`, combinations in `components/molecules`, page-only pieces in the page's `_components`, pure logic in `lib/`, React state logic in `hooks/`.
+- Checked in Chrome as the QA owner: inbox thread (bubbles, composer, Send product dialog, customer panel, sort buttons), dashboard (all sections, charts, tables), order detail (items, totals, history), products (expand row, extras), Instagram wizard intro, new lead and lead detail (stages, panels, stage change). No console errors from the app.
+- Not checked: admin tenant detail dialogs (the super admin session is gone from this browser; they compile and lint but I have not opened them), the messenger wizard past the intro, and `order-detail`'s payment, delivery and invoice side boxes were left inline on purpose (they share state with the page).

@@ -3,8 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { Checkbox, Field } from "@/components/molecules/form-fields";
+import { Panel } from "@/components/molecules/panel";
 import { useToast } from "@/components/toast";
-import { Alert, Button, Checkbox, Field, Panel, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import type { BusinessDetails } from "@/lib/business";
 

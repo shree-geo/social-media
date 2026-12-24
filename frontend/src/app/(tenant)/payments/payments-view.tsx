@@ -5,11 +5,14 @@ import { Wallet } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { Checkbox, EmptyState, PageHeader, cx } from "@/components/ui";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { Checkbox } from "@/components/molecules/form-fields";
+import { LoadMore } from "@/components/molecules/load-more";
+import { PageHeader } from "@/components/molecules/panel";
 import { api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { formatTime } from "@/lib/inbox";
 import { PAYMENT_METHOD_LABEL, formatMoney, type Payment } from "@/lib/sales";
-import { LoadMore } from "@/components/molecules/load-more";
 
 export function PaymentsView() {
   const [method, setMethod] = useState("");

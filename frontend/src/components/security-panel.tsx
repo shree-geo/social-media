@@ -4,8 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { Field } from "@/components/molecules/form-fields";
+import { Panel } from "@/components/molecules/panel";
 import { PasswordInput } from "@/components/password-input";
-import { Alert, Button, Field, Panel } from "@/components/ui";
 import { ApiError, api, type MfaSetup, type MfaStatus, type Realm } from "@/lib/api";
 
 const BASE: Record<Realm, string> = { tenant: "/api/v1/auth", platform: "/api/v1/platform/auth" };

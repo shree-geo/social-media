@@ -5,9 +5,13 @@ import { Building2, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { buttonClass } from "@/components/atoms/button";
+import { SubscriptionPill } from "@/components/atoms/pill";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { PageHeader } from "@/components/molecules/panel";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
-import { buttonClass, cx, EmptyState, PageHeader, SubscriptionPill } from "@/components/ui";
 import { api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { adDay } from "@/lib/dates";
 import type { TenantListItem } from "@/lib/platform";
 

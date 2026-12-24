@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { SecurityPanel } from "@/components/security-panel";
-import { PageHeader, Panel } from "@/components/ui";
 import { api, type PlatformMe } from "@/lib/api";
 
 export function AdminAccountView() {

@@ -1,7 +1,8 @@
 "use client";
 
+import { ErrorPanel } from "@/components/molecules/error-panel";
+
 import "./globals.css";
-import { ErrorPanel } from "@/components/ui";
 
 /** Last resort: the root layout itself failed, so this page brings its own <html>. */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

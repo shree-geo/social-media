@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorPanel } from "@/components/ui";
+import { ErrorPanel } from "@/components/molecules/error-panel";
 
 /** Crash on the public site or the sign-in pages. */
 export default function RootError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

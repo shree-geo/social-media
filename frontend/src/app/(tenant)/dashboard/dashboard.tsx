@@ -5,17 +5,21 @@ import { Check, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { SubscriptionPill } from "@/components/atoms/pill";
+import { Alert } from "@/components/molecules/alert";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, SubscriptionPill, cx } from "@/components/ui";
 import { ApiError, api, type Me } from "@/lib/api";
+import type { BusinessDetails } from "@/lib/business";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
+import { cx } from "@/lib/cx";
 import { adDay, bothDates, bsDate } from "@/lib/dates";
 import type { ConversationPage } from "@/lib/inbox";
-import type { BusinessDetails } from "@/lib/business";
 import type { Dashboard, Period } from "@/lib/reports";
 import { formatMoney } from "@/lib/sales";
 
-import { BusinessReport, PeriodPicker, SalesHero } from "./business-report";
+import { PeriodPicker, SalesHero } from "./_report/sales-hero";
+import { BusinessReport } from "./business-report";
 
 function SubscriptionNotice({ subscription }: { subscription: Me["subscription"] }) {
   const { status, days_remaining, expiry_date } = subscription;

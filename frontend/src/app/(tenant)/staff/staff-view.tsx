@@ -4,9 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Pencil, Plus, ShieldOff, UserCheck, UserCog, UserX } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
 import { LoginCard } from "@/components/login-card";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields";
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, Checkbox, EmptyState, Field, PageHeader, Panel, Pill, SelectField, Spinner } from "@/components/ui";
 import { ApiError, api, type LoginDetails } from "@/lib/api";
 import { STAFF_ROLES, roleLabel, type StaffMember } from "@/lib/staff";
 

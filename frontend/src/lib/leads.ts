@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-import type { StageTone } from "@/components/ui";
+import { type StageTone } from "@/components/atoms/pill";
+
 import { shortDay } from "./dates";
 
 export type LeadStage = "NEW" | "CONTACTED" | "INTERESTED" | "NEGOTIATING" | "WON" | "LOST";

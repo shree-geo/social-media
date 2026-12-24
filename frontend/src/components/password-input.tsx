@@ -3,7 +3,8 @@
 import { Eye, EyeOff } from "lucide-react";
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
 
-import { cx } from "@/components/ui";
+import { cx } from "@/lib/cx";
+
 
 /** Password field with a show/hide toggle (typing temporary passwords on a phone is error-prone). */
 export const PasswordInput = forwardRef<

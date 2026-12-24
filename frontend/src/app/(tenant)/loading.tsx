@@ -1,4 +1,4 @@
-import { Spinner } from "@/components/ui";
+import { Spinner } from "@/components/atoms/spinner";
 
 export default function TenantLoading() {
   return (

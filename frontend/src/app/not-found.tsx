@@ -1,6 +1,7 @@
 import { SearchX } from "lucide-react";
 
-import { ErrorPanel } from "@/components/ui";
+import { ErrorPanel } from "@/components/molecules/error-panel";
+
 
 export const metadata = { title: "Page not found" };
 

@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 
-import { Spinner } from "@/components/ui";
+import { Spinner } from "@/components/atoms/spinner";
 
 import { ConversationList } from "./conversation-list";
 

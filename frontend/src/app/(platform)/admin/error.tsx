@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorPanel } from "@/components/ui";
+import { ErrorPanel } from "@/components/molecules/error-panel";
 
 /** The admin shell is added by each page, so a crash shows a standalone panel with a way back. */
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

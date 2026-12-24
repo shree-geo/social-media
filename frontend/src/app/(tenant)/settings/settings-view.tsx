@@ -3,8 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
 
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { Checkbox, SelectField } from "@/components/molecules/form-fields";
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Checkbox, EmptyState, PageHeader, Panel, SelectField, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 
 import { BusinessDetailsForm } from "./business-details-form";

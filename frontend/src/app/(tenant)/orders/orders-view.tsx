@@ -5,12 +5,16 @@ import { Plus, Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
+import { buttonClass } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { LoadMore } from "@/components/molecules/load-more";
+import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { buttonClass, cx, EmptyState, PageHeader, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { formatTime } from "@/lib/inbox";
 import { PAYMENT_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney, type OrderSummary } from "@/lib/sales";
-import { LoadMore } from "@/components/molecules/load-more";
 
 const VIEWS = [
   { key: "open", label: "Open" },

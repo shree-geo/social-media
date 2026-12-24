@@ -10,11 +10,14 @@ import { CalendarClock, Minus, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { Avatar } from "@/components/atoms/avatar";
+import { Button, IconButton } from "@/components/atoms/button";
 import { Modal } from "@/components/modal";
+import { Alert } from "@/components/molecules/alert";
 import { CustomerPicker, INPUT, INPUT_BASE, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, cx, IconButton } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { followupPresets, fromLocalInput, toLocalInput, type Lead, type StaffMember } from "@/lib/leads";
 import { LEAD_LABEL, SOURCE_LABEL, formatMoney } from "@/lib/sales";
 

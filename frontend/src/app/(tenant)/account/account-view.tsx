@@ -4,9 +4,11 @@ import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { SecurityPanel } from "@/components/security-panel";
 import { roleName, useMe } from "@/components/tenant-shell";
-import { Alert, Button, PageHeader, Panel } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 
 function VerifyEmail({ email }: { email: string }) {

@@ -6,10 +6,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 
+import { Avatar, ChannelTag } from "@/components/atoms/avatar";
+import { Button, IconButton } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { PageHeader } from "@/components/molecules/panel";
 import { CustomerPicker, INPUT, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, ChannelTag, cx, IconButton, PageHeader, Spinner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import type { ConversationItem } from "@/lib/inbox";
 import { isOpen, type Lead, type LeadItem } from "@/lib/leads";
 import { LEAD_LABEL, SOURCE_LABEL, formatMoney, formatQty, type Order, type Product, type Variant } from "@/lib/sales";

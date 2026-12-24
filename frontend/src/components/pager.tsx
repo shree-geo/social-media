@@ -2,7 +2,9 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { Button, cx } from "@/components/ui";
+import { Button } from "@/components/atoms/button";
+import { cx } from "@/lib/cx";
+
 
 export type PageInfo = { total: number; page: number; page_size: number };
 

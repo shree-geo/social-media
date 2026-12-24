@@ -5,10 +5,15 @@ import { AlertTriangle, CheckCircle2, Clock, Plug, RefreshCw, Unplug } from "luc
 import Link from "next/link";
 import { useState } from "react";
 
+import { Avatar, ChannelTag } from "@/components/atoms/avatar";
+import { Button, buttonClass } from "@/components/atoms/button";
 import { Modal } from "@/components/modal";
-import { Alert, Avatar, Button, buttonClass, ChannelTag, cx, EmptyState, PageHeader } from "@/components/ui";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { PageHeader } from "@/components/molecules/panel";
 import { ApiError, api } from "@/lib/api";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
+import { cx } from "@/lib/cx";
 import { formatTime } from "@/lib/inbox";
 
 const HEALTH = {

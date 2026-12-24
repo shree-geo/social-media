@@ -5,8 +5,12 @@ import { Search, Users } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 
+import { Avatar, ChannelTag } from "@/components/atoms/avatar";
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { PageHeader } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, ChannelTag, EmptyState, PageHeader } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { formatPhone, formatTime, type CustomerListItem } from "@/lib/inbox";
 
