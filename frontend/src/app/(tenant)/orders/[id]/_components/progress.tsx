@@ -47,7 +47,7 @@ export function Progress({ order }: { order: Order }) {
                 )}
                 aria-hidden
               />
-              <p className={cx("truncate text-xs sm:text-sm", done || current ? "font-semibold text-ink" : "text-ink-subtle")}>{step.label}</p>
+              <p className={cx("text-xs leading-tight max-sm:break-words sm:truncate sm:text-sm", done || current ? "font-semibold text-ink" : "text-ink-subtle")}>{step.label}</p>
               <p className="truncate text-xs text-ink-subtle max-sm:hidden">{at ? `${shortDay(at)}, ${clock(at)}` : done || current ? "" : "Not yet"}</p>
             </li>
           );

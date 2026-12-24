@@ -30,6 +30,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { SuspendedNotice } from "@/components/suspended-notice";
 import { brand } from "@/config/brand";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { ApiError, api, type Me } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import type { ConversationPage } from "@/lib/inbox";
@@ -82,7 +83,11 @@ export function splitPhoneNav<T extends Pick<NavItem, "phone">>(items: T[]): { t
 const MORE: NavItem = { href: "/more", label: "More", icon: Menu, permission: null, phone: true, group: null };
 
 export function useMe() {
-  return useQuery({ queryKey: ["me"], queryFn: () => api<Me>("tenant", "GET", "/api/v1/auth/me") });
+  const query = useQuery({ queryKey: ["me"], queryFn: () => api<Me>("tenant", "GET", "/api/v1/auth/me") });
+  // Pages render before this loads. If it arrived before hydration finished, the browser would draw
+  // buttons the server HTML does not have, so hold the data back until hydration is done.
+  const hydrated = useHydrated();
+  return hydrated ? query : { ...query, data: undefined };
 }
 
 /** Number of conversations with unread customer messages (shown on the Inbox tab). */

@@ -62,3 +62,9 @@ ESLint, tsc, production build; in Chrome as the QA owner (read-only on the user'
 - Used by orders (tabs, status, search), leads list (search, stage, channel), customers (search) and payments (method, show voided). The leads "Mine / Everyone / No owner" chips stay beside the view tabs.
 - Left out: deliveries and not sent have only tabs, no search or dropdowns, so there is nothing to put in a bar.
 - Checked in Chrome (QA owner): orders, customers, payments, leads list; controls all 40px; no console errors. ESLint, tsc, production build pass. Not checked: phone width; typing in the filters on real data (the QA tenant has one order and one lead).
+
+## 7d as built (2026-12-24)
+- Checked at 432px wide in Chrome (QA owner): lead, order and customer detail; orders, leads, customers, payments, deliveries, staff, new order, settings. No sideways scroll anywhere; the main button is full width on the first row of the lead, customer headers; the Next step button is full width. The lead header needed no change.
+- Fixed: the order progress bar cut "Out for delivery" off on a phone; labels now wrap below `sm`.
+- Fixed (found while checking): a hydration mismatch on Orders, because pages render before `/auth/me` loads and, when it arrived before hydration finished, the browser drew buttons the server HTML lacked. `useMe` now holds its data back until hydration is done (`hooks/use-hydrated.ts`). Eight reloads clean. The cause predates Stage 7.
+- Not checked: admin pages at phone width (the super admin session had expired and the login needs the user's password); channel wizards.

@@ -31,6 +31,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 17 | Medium | Every page invented its own wrapper, width and header; detail pages hand-built theirs (Stage 7a, option A) | 28 views | A (option A) | Done (PageFrame, PageHeader with breadcrumbs, status and primary button) | Yes in Chrome on tenant and admin pages; phone width not checked |
 | 18 | Medium | Order detail showed eight equal cards with no hint what to do next; three detail pages used three column splits (Stage 7b) | order, lead, customer | A (option A) | Done for orders and the column layout; lead Next step waits for a decision | Yes in Chrome (QA owner); phone width not checked |
 | 19 | Low | Search boxes and dropdowns above lists differed in height, spacing and focus ring on every page (Stage 7c) | orders, leads, customers, payments | A (option A) | Done (FilterBar, SearchBox, FilterSelect) | Yes in Chrome (QA owner); phone width not checked |
+| 20 | Medium | Order progress labels cut off on a phone; intermittent hydration mismatch on pages that wait for the signed-in user (Stage 7d) | order detail, all tenant pages | A (option A) | Done | Yes at 432px in Chrome (QA owner); admin pages at phone width not checked |
 
 ## Open items
 
