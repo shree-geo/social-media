@@ -17,9 +17,9 @@ import { EmptyState } from "@/components/molecules/empty-state";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
+import { useDates } from "@/hooks/use-dates";
 import { ApiError, api } from "@/lib/api";
 import { cx } from "@/lib/cx";
-import { bsDate, dateTime } from "@/lib/dates";
 import { formatPhone, formatTime, type Customer360 } from "@/lib/inbox";
 import { STAGE_LABEL, STAGE_TONE, type LeadPage } from "@/lib/leads";
 import { PAYMENT_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney } from "@/lib/sales";
@@ -75,11 +75,8 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
   );
 }
 
-function longDate(iso: string): string {
-  return bsDate(iso);
-}
-
 export function CustomerProfile() {
+  const d = useDates();
   const { id } = useParams<{ id: string }>();
   const me = useMe();
   const queryClient = useQueryClient();
@@ -140,7 +137,7 @@ export function CustomerProfile() {
                 <ChannelTag key={ch} channel={ch} />
               ))}
             </div>
-            <p className="mt-1 text-sm text-ink-subtle">Customer since {longDate(c.first_seen_at)}</p>
+            <p className="mt-1 text-sm text-ink-subtle">Customer since {d.bsDate(c.first_seen_at)}</p>
           </>
         }
         primary={
@@ -280,7 +277,7 @@ export function CustomerProfile() {
                 {c.notes.map((n) => (
                   <li key={n.id} className="border-l-2 border-attention pl-3">
                     <p className="text-sm whitespace-pre-wrap text-ink">{n.body}</p>
-                    <p className="mt-0.5 text-xs text-ink-subtle">{dateTime(n.created_at)}</p>
+                    <p className="mt-0.5 text-xs text-ink-subtle">{d.dateTime(n.created_at)}</p>
                   </li>
                 ))}
               </ul>

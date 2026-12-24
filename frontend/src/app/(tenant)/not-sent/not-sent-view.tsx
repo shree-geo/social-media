@@ -15,8 +15,9 @@ import { PageHeader } from "@/components/molecules/panel";
 import { Pager } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useMe } from "@/components/tenant-shell";
+import { useDates } from "@/hooks/use-dates";
 import { ApiError, api } from "@/lib/api";
-import { bsDate, clock } from "@/lib/dates";
+import { clock } from "@/lib/dates";
 import type { UndeliveredItem, UndeliveredPage } from "@/lib/undelivered";
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
@@ -87,6 +88,7 @@ function Action({ item, canSend, onSent, onError }: { item: UndeliveredItem; can
 }
 
 export function NotSentView() {
+  const d = useDates();
   const me = useMe();
   const canRead = me.data?.permissions.includes("conversation.read") ?? false;
   const canSend = me.data?.permissions.includes("conversation.write") ?? false;
@@ -145,7 +147,7 @@ export function NotSentView() {
                     {data.items.map((item) => (
                       <Tr key={item.id}>
                         <Td>
-                          <p className="tabular text-ink">{bsDate(item.created_at)}</p>
+                          <p className="tabular text-ink">{d.bsDate(item.created_at)}</p>
                           <p className="tabular text-sm text-ink-muted">{clock(item.created_at)}</p>
                         </Td>
                         <Td>

@@ -7,12 +7,12 @@ import { Button } from "@/components/atoms/button";
 import { useLeadRefresh } from "@/components/lead-actions";
 import { Panel } from "@/components/molecules/panel";
 import { INPUT } from "@/components/pickers";
+import { useDates } from "@/hooks/use-dates";
 import { api } from "@/lib/api";
-import { dateTime } from "@/lib/dates";
 import { type Lead, type LeadActivity, LOST_REASON_LABEL, STAGE_LABEL } from "@/lib/leads";
 import { formatMoney } from "@/lib/sales";
 
-export function describe(a: LeadActivity, currency: string): string {
+export function describe(a: LeadActivity, currency: string, d: { dateTime: (value: string) => string }): string {
   switch (a.event) {
     case "created":
       return "Created the lead";
@@ -23,7 +23,7 @@ export function describe(a: LeadActivity, currency: string): string {
     case "note":
       return "Note";
     case "followup_set":
-      return a.to_value ? `Follow-up set for ${dateTime(a.to_value)}` : "Cleared the follow-up";
+      return a.to_value ? `Follow-up set for ${d.dateTime(a.to_value)}` : "Cleared the follow-up";
     case "items_changed":
       return `Changed the products (now ${formatMoney(a.to_value, currency)})`;
     case "converted":
@@ -36,6 +36,7 @@ export function describe(a: LeadActivity, currency: string): string {
 }
 
 export function Timeline({ lead, canWrite }: { lead: Lead; canWrite: boolean }) {
+  const d = useDates();
   const refresh = useLeadRefresh();
   const [text, setText] = useState("");
   const add = useMutation({
@@ -65,12 +66,12 @@ export function Timeline({ lead, canWrite }: { lead: Lead; canWrite: boolean }) 
             <span className="mt-1.5 size-2 shrink-0 rounded-full bg-line-strong" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="text-ink">
-                {describe(a, lead.currency)}
+                {describe(a, lead.currency, d)}
                 {a.body && a.event !== "note" && <span className="text-ink-muted"> — {a.body}</span>}
               </p>
               {a.event === "note" && a.body && <p className="mt-0.5 rounded-control bg-sunken px-3 py-2 whitespace-pre-wrap text-ink">{a.body}</p>}
               <p className="text-xs text-ink-subtle">
-                {a.actor?.full_name ?? "System"} · {dateTime(a.created_at)}
+                {a.actor?.full_name ?? "System"} · {d.dateTime(a.created_at)}
               </p>
             </div>
           </li>

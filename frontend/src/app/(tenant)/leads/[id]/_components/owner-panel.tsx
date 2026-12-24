@@ -8,13 +8,14 @@ import { Alert } from "@/components/molecules/alert";
 import { Panel } from "@/components/molecules/panel";
 import { INPUT } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
+import { useDates } from "@/hooks/use-dates";
 import { usePatch } from "@/hooks/use-lead-patch";
 import { api } from "@/lib/api";
-import { dateTime } from "@/lib/dates";
 import { isOpen, type Lead, type StaffMember } from "@/lib/leads";
 import { LEAD_LABEL, SOURCE_LABEL } from "@/lib/sales";
 
 export function OwnerPanel({ lead }: { lead: Lead }) {
+  const d = useDates();
   const me = useMe();
   const refresh = useLeadRefresh();
   const canAssign = me.data?.permissions.includes("lead.assign") ?? false;
@@ -89,7 +90,7 @@ export function OwnerPanel({ lead }: { lead: Lead }) {
         <div>
           <dt className="text-ink-muted">Created</dt>
           <dd className="text-base text-ink">
-            {dateTime(lead.created_at)}
+            {d.dateTime(lead.created_at)}
             {lead.created_by && <span className="text-ink-muted"> by {lead.created_by.full_name}</span>}
           </dd>
         </div>

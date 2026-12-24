@@ -1,32 +1,37 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
+import { useLabels } from "@/hooks/use-labels";
+import { useReportFormat } from "@/hooks/use-report-format";
 import { cx } from "@/lib/cx";
-import { LOST_REASON_LABEL } from "@/lib/leads";
-import { compactMoney, compactNumber, type Dashboard } from "@/lib/reports";
+import { type Dashboard } from "@/lib/reports";
 import { formatMoney } from "@/lib/sales";
 
 import { BarList } from "./breakdowns";
 import { Delta, Panel, Strip, Tile } from "./report-parts";
 
 export function Funnel({ data }: { data: Dashboard }) {
+  const t = useTranslations("Reports");
+  const fmt = useReportFormat();
   const f = data.funnel;
   const rate = f.conversations ? Math.round((f.converted_conversations / f.conversations) * 100) : 0;
   const steps = [
-    { label: "Chats with customers", value: f.conversations, display: compactNumber(f.conversations) },
+    { label: t("funnelChats"), value: f.conversations, display: fmt.number(f.conversations) },
     {
-      label: "Chats that became leads",
+      label: t("funnelLeads"),
       value: f.leads,
-      display: `${compactNumber(f.leads)} · ${f.conversations ? Math.round((f.leads / f.conversations) * 100) : 0}%`,
+      display: `${fmt.number(f.leads)} · ${f.conversations ? Math.round((f.leads / f.conversations) * 100) : 0}%`,
     },
     {
-      label: "Chats that became orders",
+      label: t("funnelOrdersChats"),
       value: f.converted_conversations,
-      display: `${compactNumber(f.converted_conversations)} · ${rate}%`,
+      display: `${fmt.number(f.converted_conversations)} · ${rate}%`,
     },
-    { label: "Orders from chats", value: f.orders, display: compactNumber(f.orders) },
+    { label: t("funnelOrders"), value: f.orders, display: fmt.number(f.orders) },
   ];
-  if (!f.conversations) return <p className="text-sm text-ink-muted">No customer chats in this period yet.</p>;
+  if (!f.conversations) return <p className="text-sm text-ink-muted">{t("noChats")}</p>;
   return (
     <div>
       <ol className="grid gap-3">
@@ -43,7 +48,7 @@ export function Funnel({ data }: { data: Dashboard }) {
         ))}
       </ol>
       <p className="mt-4 border-t border-line pt-3 text-sm text-ink-muted">
-        Sales from chats <span className="tabular float-right font-semibold text-ink">{formatMoney(f.sales, data.currency)}</span>
+        {t("salesFromChats")} <span className="tabular float-right font-semibold text-ink">{formatMoney(f.sales, data.currency)}</span>
       </p>
     </div>
   );
@@ -52,49 +57,54 @@ export function Funnel({ data }: { data: Dashboard }) {
 /* Leads ------------------------------------------------------------------------------------- */
 
 export function LeadsSection({ data, against }: { data: Dashboard; against: string }) {
+  const t = useTranslations("Reports");
+  const labels = useLabels();
+  const fmt = useReportFormat();
   const l = data.leads;
   const reasons = Object.entries(l.lost_reasons);
   return (
     <section className="grid min-w-0 gap-4" aria-labelledby="leads-heading">
       <h2 id="leads-heading" className="font-semibold text-ink">
-        Leads
+        {t("leadsHeading")}
       </h2>
       <Strip columns="sm:grid-cols-4">
-        <Tile label="New leads" value={compactNumber(data.totals.new_leads)} href="/leads">
+        <Tile label={t("newLeads")} value={fmt.number(data.totals.new_leads)} href="/leads">
           <Delta current={data.totals.new_leads} previous={data.previous.new_leads} against={against} />
         </Tile>
-        <Tile label="Win rate" value={l.win_rate === null ? "–" : `${Math.round(l.win_rate * 100)}%`} href="/leads">
+        <Tile label={t("winRate")} value={l.win_rate === null ? "–" : `${Math.round(l.win_rate * 100)}%`} href="/leads">
           <p className="mt-1 text-xs text-ink-muted">
-            {l.won} won, {l.lost} lost in this period
+            {t("wonLost", { won: l.won, lost: l.lost })}
           </p>
         </Tile>
-        <Tile label="Value won" value={compactMoney(l.won_value, data.currency)}>
-          <p className="mt-1 text-xs text-ink-muted">Confirmed orders that came from leads</p>
+        <Tile label={t("valueWon")} value={fmt.money(l.won_value, data.currency)}>
+          <p className="mt-1 text-xs text-ink-muted">{t("valueWonHint")}</p>
         </Tile>
-        <Tile label="Open leads" value={compactNumber(l.open_now)} href="/leads">
+        <Tile label={t("openLeads")} value={fmt.number(l.open_now)} href="/leads">
           <p className="mt-1 text-xs text-ink-muted">
             {l.avg_days_to_win === null
-              ? "Right now"
-              : `Right now. A win takes ${l.avg_days_to_win < 1 ? "under a day" : `${l.avg_days_to_win} days`} on average`}
+              ? t("rightNow")
+              : t("rightNowWin", {
+                  time: l.avg_days_to_win < 1 ? t("underADay") : t("daysCount", { count: l.avg_days_to_win }),
+                })}
           </p>
         </Tile>
       </Strip>
       <div className="grid min-w-0 gap-6 lg:grid-cols-[3fr_2fr]">
-        <Panel title="Team" description="Leads each person looks after">
+        <Panel title={t("teamTitle")} description={t("teamDesc")}>
           {l.staff.length === 0 ? (
-            <p className="text-sm text-ink-muted">No leads yet. Create one from a chat with “Create lead”.</p>
+            <p className="text-sm text-ink-muted">{t("noLeadsYet")}</p>
           ) : (
             <div className="overflow-x-auto">
               <Table variant="plain" minWidth={480}>
                 <Thead>
                   <Tr>
-                    <Th className="pb-2">Person</Th>
-                    <Th align="right" className="pb-2">Open</Th>
-                    <Th align="right" className="pb-2">Won</Th>
-                    <Th align="right" className="pb-2">Lost</Th>
-                    <Th align="right" className="pb-2">Win rate</Th>
-                    <Th align="right" className="pb-2">Value won</Th>
-                    <Th align="right" className="pb-2">Overdue</Th>
+                    <Th className="pb-2">{t("colPerson")}</Th>
+                    <Th align="right" className="pb-2">{t("colOpen")}</Th>
+                    <Th align="right" className="pb-2">{t("colWon")}</Th>
+                    <Th align="right" className="pb-2">{t("colLost")}</Th>
+                    <Th align="right" className="pb-2">{t("colWinRate")}</Th>
+                    <Th align="right" className="pb-2">{t("colValueWon")}</Th>
+                    <Th align="right" className="pb-2">{t("colOverdue")}</Th>
                   </Tr>
                 </Thead>
                 <Tbody>
@@ -107,7 +117,7 @@ export function LeadsSection({ data, against }: { data: Dashboard; against: stri
                         <Td align="right" className="py-2.5 text-ink">{s.won}</Td>
                         <Td align="right" className="py-2.5 text-ink">{s.lost}</Td>
                         <Td align="right" className="py-2.5 text-ink">{closed ? `${Math.round((s.won / closed) * 100)}%` : "–"}</Td>
-                        <Td align="right" className="py-2.5 text-ink">{compactMoney(s.won_value, data.currency)}</Td>
+                        <Td align="right" className="py-2.5 text-ink">{fmt.money(s.won_value, data.currency)}</Td>
                         <Td className={cx("py-2.5 text-right", s.overdue_followups ? "font-semibold text-danger" : "text-ink-muted")}>
                           {s.overdue_followups || "–"}
                         </Td>
@@ -119,12 +129,12 @@ export function LeadsSection({ data, against }: { data: Dashboard; against: stri
             </div>
           )}
         </Panel>
-        <Panel title="Why leads were lost" description="Leads marked lost in this period">
+        <Panel title={t("lostTitle")} description={t("lostDesc")}>
           <BarList
-            empty="No lost leads in this period."
+            empty={t("noLost")}
             rows={reasons
               .sort((a, b) => b[1] - a[1])
-              .map(([reason, n]) => ({ key: reason, label: LOST_REASON_LABEL[reason] ?? reason, value: n, display: String(n) }))}
+              .map(([reason, n]) => ({ key: reason, label: labels.lostReason(reason), value: n, display: String(n) }))}
           />
         </Panel>
       </div>

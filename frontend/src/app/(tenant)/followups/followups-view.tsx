@@ -15,13 +15,14 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
 import { useToast } from "@/components/toast";
+import { useDates } from "@/hooks/use-dates";
 import { ApiError, api } from "@/lib/api";
-import { dateTime } from "@/lib/dates";
 import { KIND_HINT, KIND_LABEL, subjectHref, type Followup } from "@/lib/followups";
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
 
 function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; onDone: (text: string) => void }) {
+  const d = useDates();
   const qc = useQueryClient();
   const [text, setText] = useState(item.body);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +106,7 @@ function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; o
           </>
         )}
       </div>
-      <p className="text-xs text-muted">Drafted {dateTime(item.created_at)}. Nothing is sent until you press Send.</p>
+      <p className="text-xs text-muted">Drafted {d.dateTime(item.created_at)}. Nothing is sent until you press Send.</p>
     </Panel>
   );
 }

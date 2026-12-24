@@ -1,0 +1,48 @@
+{
+  "Labels": {
+    "Status": {
+      "NEW": "नयाँ",
+      "CONFIRMED": "पुष्टि भयो",
+      "PROCESSING": "तयारी हुँदैछ",
+      "READY_FOR_DELIVERY": "डेलिभरीका लागि तयार",
+      "OUT_FOR_DELIVERY": "डेलिभरीमा निस्कियो",
+      "DELIVERED": "डेलिभर भयो",
+      "CANCELLED": "रद्द भयो",
+      "REJECTED": "अस्वीकार गरियो",
+      "RETURNED": "फिर्ता भयो"
+    },
+    "LeadSource": {
+      "tiktok": "टिकटक",
+      "facebook_post": "फेसबुक पोस्ट",
+      "instagram": "इन्स्टाग्राम",
+      "referral": "कसैले सिफारिस गरे",
+      "walk_in": "पसल देखेर",
+      "other": "अन्य"
+    },
+    "Channel": {
+      "whatsapp": "ह्वाट्सएप",
+      "messenger": "मेसेन्जर",
+      "instagram": "इन्स्टाग्राम",
+      "phone": "फोन कल",
+      "walk_in": "पसलमै आएर",
+      "other": "अन्य"
+    },
+    "LostReason": {
+      "price": "मूल्य धेरै भयो",
+      "out_of_stock": "स्टक सकियो",
+      "no_reply": "जवाफ दिन छाडे",
+      "bought_elsewhere": "अन्त्र किने",
+      "delivery_area": "त्यहाँ डेलिभरी गर्दैनौं",
+      "not_serious": "सोधपुछ मात्र",
+      "other": "अन्य"
+    },
+    "Stage": {
+      "NEW": "नयाँ",
+      "CONTACTED": "सम्पर्क भयो",
+      "INTERESTED": "चासो देखाए",
+      "NEGOTIATING": "मोलमोलाइ हुँदैछ",
+      "WON": "जित्यो",
+      "LOST": "हरायो"
+    }
+  }
+}

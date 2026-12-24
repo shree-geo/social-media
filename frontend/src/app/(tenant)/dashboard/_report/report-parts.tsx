@@ -2,6 +2,7 @@
 
 import { type UseQueryResult } from "@tanstack/react-query";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { type ReactNode } from "react";
 
@@ -38,6 +39,7 @@ export function Panel({
 /* Stat tiles ------------------------------------------------------------------------------ */
 
 export function Delta({ current, previous, against }: { current: string | number; previous: string | number; against: string }) {
+  const t = useTranslations("Reports");
   const pct = change(current, previous);
   if (pct === null) return null; // one note under the strip explains missing comparisons
   const Icon = pct > 0 ? ArrowUpRight : pct < 0 ? ArrowDownRight : Minus;
@@ -45,7 +47,7 @@ export function Delta({ current, previous, against }: { current: string | number
     <p className="mt-1 flex items-center gap-1 text-xs text-ink-muted">
       <Icon className={cx("size-3.5", pct > 0 ? "text-success" : pct < 0 ? "text-danger" : "text-ink-subtle")} aria-hidden />
       <span>
-        {pct > 0 ? "Up" : pct < 0 ? "Down" : "Same as"} {pct !== 0 && `${Math.abs(pct)}% on`} the {against}
+        {pct > 0 ? t("deltaUp", { pct: Math.abs(pct), against }) : pct < 0 ? t("deltaDown", { pct: Math.abs(pct), against }) : t("deltaSame", { against })}
       </span>
     </p>
   );

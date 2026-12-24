@@ -32,5 +32,37 @@
     "DELIVERY": "Delivery",
     "SUPPORT": "Support",
     "VIEWER": "Viewer"
+  },
+  "Dates": {
+    "bsMonths": [
+      "Baisakh",
+      "Jestha",
+      "Asar",
+      "Shrawan",
+      "Bhadra",
+      "Aswin",
+      "Kartik",
+      "Mangsir",
+      "Poush",
+      "Magh",
+      "Falgun",
+      "Chaitra"
+    ],
+    "adMonths": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sept",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "today": "Today",
+    "yesterday": "Yesterday"
   }
 }

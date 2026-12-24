@@ -1,7 +1,8 @@
 "use client";
 
+import { useDates } from "@/hooks/use-dates";
 import { cx } from "@/lib/cx";
-import { clock, shortDay } from "@/lib/dates";
+import { clock } from "@/lib/dates";
 import { type Order, STATUS_LABEL } from "@/lib/sales";
 
 export const STEP_RANK: Record<string, number> = {
@@ -23,6 +24,7 @@ export const STEPS = [
 
 /** Where the order is in its flow, with when each step happened. */
 export function Progress({ order }: { order: Order }) {
+  const d = useDates();
   const reached = (statuses: string[]) => order.history.filter((h) => statuses.includes(h.to_status)).at(-1)?.at ?? null;
   const currentIndex = STEPS.findIndex((s) => s.statuses.includes(order.status));
   const lastGood = Math.max(
@@ -48,14 +50,14 @@ export function Progress({ order }: { order: Order }) {
                 aria-hidden
               />
               <p className={cx("text-xs leading-tight max-sm:break-words sm:truncate sm:text-sm", done || current ? "font-semibold text-ink" : "text-ink-subtle")}>{step.label}</p>
-              <p className="truncate text-xs text-ink-subtle max-sm:hidden">{at ? `${shortDay(at)}, ${clock(at)}` : done || current ? "" : "Not yet"}</p>
+              <p className="truncate text-xs text-ink-subtle max-sm:hidden">{at ? `${d.shortDay(at)}, ${clock(at)}` : done || current ? "" : "Not yet"}</p>
             </li>
           );
         })}
       </ol>
       {stoppedAt && (
         <p className="mt-3 rounded-control bg-stage-bad-soft px-3 py-2 text-sm text-stage-bad">
-          <strong className="font-semibold">{STATUS_LABEL[order.status]}</strong> {shortDay(stoppedAt.at)}
+          <strong className="font-semibold">{STATUS_LABEL[order.status]}</strong> {d.shortDay(stoppedAt.at)}
           {stoppedAt.reason && `: ${stoppedAt.reason}`}
         </p>
       )}

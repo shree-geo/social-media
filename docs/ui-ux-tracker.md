@@ -33,6 +33,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 19 | Low | Search boxes and dropdowns above lists differed in height, spacing and focus ring on every page (Stage 7c) | orders, leads, customers, payments | A (option A) | Done (FilterBar, SearchBox, FilterSelect) | Yes in Chrome (QA owner); phone width not checked |
 | 20 | Medium | Order progress labels cut off on a phone; intermittent hydration mismatch on pages that wait for the signed-in user (Stage 7d) | order detail, all tenant pages | A (option A) | Done | Yes at 432px in Chrome (QA owner); admin pages at phone width not checked |
 | 21 | High | The app was English only (Stage 6b phase 1: language switch, shell and navigation, login screens, shared states, dashboard top half in Nepali) | shell, auth, dashboard | next-intl, cookie | Done for phase 1 (messages split per feature in `frontend/locales/`, `npm run check:locales`); rest of the pages are phase 2 | Yes in Chrome (both languages); Nepali wording awaiting the user's review |
+| 22 | High | Dates and the dashboard report were English only (Stage 6b step 2a: Nepali month names, Today/Yesterday, report cards, chart labels, status and channel words from locale files) | dashboard, all pages with dates | next-intl, `useDates`, `useLabels`, `useReportFormat` | Done, awaiting commit |
 
 ## Open items
 

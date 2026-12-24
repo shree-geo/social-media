@@ -6,15 +6,16 @@ import Link from "next/link";
 
 import { Pill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
+import { useDates } from "@/hooks/use-dates";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
-import { bsDate } from "@/lib/dates";
 import { type Customer360, formatPhone } from "@/lib/inbox";
 import { followupText, type Lead, STAGE_LABEL, STAGE_TONE } from "@/lib/leads";
 import { formatMoney, STATUS_LABEL, STATUS_TONE } from "@/lib/sales";
 
 /** Who you're talking to, beside the chat on wide screens: spend, money owed, open lead, latest note. */
 export function CustomerPanel({ customerId, openLeadId, canOrder }: { customerId: string; openLeadId: string | null; canOrder: boolean }) {
+  const d = useDates();
   const customer = useQuery({
     queryKey: ["customer", customerId],
     queryFn: () => api<Customer360>("tenant", "GET", `/api/v1/customers/${customerId}`),
@@ -41,7 +42,7 @@ export function CustomerPanel({ customerId, openLeadId, canOrder }: { customerId
               {[formatPhone(c.phone_e164), place ? [place.area, place.city].filter(Boolean).join(", ") : null].filter(Boolean).join(". ") ||
                 "No phone or address yet"}
             </p>
-            <p className="text-xs text-ink-subtle">Customer since {bsDate(c.first_seen_at)}</p>
+            <p className="text-xs text-ink-subtle">Customer since {d.bsDate(c.first_seen_at)}</p>
           </div>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-sm">
             <dt className="text-ink-muted">Orders</dt>

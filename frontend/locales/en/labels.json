@@ -1,0 +1,48 @@
+{
+  "Labels": {
+    "Status": {
+      "NEW": "New",
+      "CONFIRMED": "Confirmed",
+      "PROCESSING": "Processing",
+      "READY_FOR_DELIVERY": "Ready for delivery",
+      "OUT_FOR_DELIVERY": "Out for delivery",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled",
+      "REJECTED": "Rejected",
+      "RETURNED": "Returned"
+    },
+    "LeadSource": {
+      "tiktok": "TikTok",
+      "facebook_post": "Facebook post",
+      "instagram": "Instagram",
+      "referral": "Someone referred them",
+      "walk_in": "Saw the shop",
+      "other": "Other"
+    },
+    "Channel": {
+      "whatsapp": "WhatsApp",
+      "messenger": "Messenger",
+      "instagram": "Instagram",
+      "phone": "Phone call",
+      "walk_in": "Walk-in",
+      "other": "Other"
+    },
+    "LostReason": {
+      "price": "Price too high",
+      "out_of_stock": "Out of stock",
+      "no_reply": "Stopped replying",
+      "bought_elsewhere": "Bought elsewhere",
+      "delivery_area": "We don't deliver there",
+      "not_serious": "Just asking",
+      "other": "Other"
+    },
+    "Stage": {
+      "NEW": "New",
+      "CONTACTED": "Contacted",
+      "INTERESTED": "Interested",
+      "NEGOTIATING": "Negotiating",
+      "WON": "Won",
+      "LOST": "Lost"
+    }
+  }
+}

@@ -1,14 +1,18 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
+import { useReportFormat } from "@/hooks/use-report-format";
 import { cx } from "@/lib/cx";
 import { bucketLabel, isCurrent, niceMax } from "@/lib/report-format";
-import { compactMoney, type Dashboard } from "@/lib/reports";
+import { type Dashboard } from "@/lib/reports";
 import { formatMoney } from "@/lib/sales";
 
 export function SalesChart({ data, height = 220 }: { data: Dashboard; height?: number }) {
+  const t = useTranslations("Reports");
+  const fmt = useReportFormat();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0); // measured before drawing, so the chart never widens its panel
   const [hover, setHover] = useState<number | null>(null);
@@ -35,12 +39,12 @@ export function SalesChart({ data, height = 220 }: { data: Dashboard; height?: n
   return (
     <div ref={box} className="relative w-full min-w-0" style={{ height }} onMouseLeave={() => setHover(null)}>
       {width > 0 && (
-        <svg width={width} height={height} role="img" aria-label="Sales over the period" className="block">
-          {ticks.map((t) => (
-            <g key={t}>
-              <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1} />
-              <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-ink-subtle text-2xs tabular-nums">
-                {t === 0 ? "0" : compactMoney(t, data.currency)}
+        <svg width={width} height={height} role="img" aria-label={t("chartLabel")} className="block">
+          {ticks.map((tick) => (
+            <g key={tick}>
+              <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="stroke-line" strokeWidth={1} />
+              <text x={pad.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-ink-subtle text-2xs tabular-nums">
+                {tick === 0 ? "0" : fmt.money(tick, data.currency)}
               </text>
             </g>
           ))}
@@ -62,7 +66,7 @@ export function SalesChart({ data, height = 220 }: { data: Dashboard; height?: n
                 )}
                 {i % every === 0 && (
                   <text x={pad.left + i * band + band / 2} y={height - 8} textAnchor="middle" className="fill-ink-subtle text-2xs">
-                    {bucketLabel(p.start, data.window.bucket)}
+                    {bucketLabel(p.start, data.window.bucket, false, fmt.chart)}
                   </text>
                 )}
                 {/* Hit target: the whole column, bigger than the bar. */}
@@ -80,10 +84,10 @@ export function SalesChart({ data, height = 220 }: { data: Dashboard; height?: n
             width: 160,
           }}
         >
-          <p className="text-xs text-ink-muted">{bucketLabel(active.start, data.window.bucket, true)}</p>
+          <p className="text-xs text-ink-muted">{bucketLabel(active.start, data.window.bucket, true, fmt.chart)}</p>
           <p className="tabular font-semibold text-ink">{formatMoney(active.sales, data.currency)}</p>
           <p className="text-xs text-ink-muted">
-            {active.orders} {active.orders === 1 ? "order" : "orders"}
+            {t("orderCount", { count: active.orders })}
           </p>
         </div>
       )}
@@ -92,22 +96,24 @@ export function SalesChart({ data, height = 220 }: { data: Dashboard; height?: n
 }
 
 export function SalesTable({ data }: { data: Dashboard }) {
+  const t = useTranslations("Reports");
+  const fmt = useReportFormat();
   return (
     <div className="max-h-64 overflow-auto">
       <Table variant="plain">
         <Thead sticky>
           <Tr>
             <Th className="py-1.5">
-              {data.window.bucket === "hour" ? "Hour" : data.window.bucket === "week" ? "Week" : "Day"}
+              {data.window.bucket === "hour" ? t("tableHour") : data.window.bucket === "week" ? t("tableWeek") : t("tableDay")}
             </Th>
-            <Th align="right" className="py-1.5">Orders</Th>
-            <Th align="right" className="py-1.5">Sales</Th>
+            <Th align="right" className="py-1.5">{t("colOrders")}</Th>
+            <Th align="right" className="py-1.5">{t("colSales")}</Th>
           </Tr>
         </Thead>
         <Tbody>
           {data.series.map((p) => (
             <Tr key={p.start}>
-              <Td className="py-1.5 text-ink">{bucketLabel(p.start, data.window.bucket, true)}</Td>
+              <Td className="py-1.5 text-ink">{bucketLabel(p.start, data.window.bucket, true, fmt.chart)}</Td>
               <Td align="right" className="py-1.5 text-ink">{p.orders}</Td>
               <Td align="right" className="py-1.5 text-ink">{formatMoney(p.sales, data.currency)}</Td>
             </Tr>

@@ -15,9 +15,10 @@ import { PageHeader } from "@/components/molecules/panel";
 import { Pager, type PageInfo } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useMe } from "@/components/tenant-shell";
+import { useDates } from "@/hooks/use-dates";
 import { ApiError, api } from "@/lib/api";
 import { ACTION_FILTERS, actionLabel, detailLines, subjectOf, type AuditItem } from "@/lib/audit";
-import { adDay, bsDate, clock } from "@/lib/dates";
+import { clock } from "@/lib/dates";
 import type { StaffMember } from "@/lib/staff";
 
 type AuditPage = PageInfo & { items: AuditItem[] };
@@ -47,6 +48,7 @@ function Changes({ item }: { item: AuditItem }) {
 }
 
 export function ActivityView() {
+  const d = useDates();
   const me = useMe();
   const canRead = me.data?.permissions.includes("audit.read") ?? false;
   const [action, setAction] = useState("");
@@ -160,8 +162,8 @@ export function ActivityView() {
                       const subject = subjectOf(item);
                       return (
                         <Tr key={item.id}>
-                          <Td title={`${adDay(item.created_at)}, ${clock(item.created_at)}`}>
-                            <p className="tabular text-ink">{bsDate(item.created_at)}</p>
+                          <Td title={`${d.adDay(item.created_at)}, ${clock(item.created_at)}`}>
+                            <p className="tabular text-ink">{d.bsDate(item.created_at)}</p>
                             <p className="tabular text-sm text-ink-muted">{clock(item.created_at)}</p>
                           </Td>
                           <Td>

@@ -17,9 +17,9 @@ import { NextStep } from "@/components/molecules/next-step";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
+import { useDates } from "@/hooks/use-dates";
 import { api, ApiError } from "@/lib/api";
 import { cx } from "@/lib/cx";
-import { bsDate, bsDay, shortDay } from "@/lib/dates";
 import { ORDER_NEXT_STEP_TEXT } from "@/lib/next-step";
 import { addressText, DELIVERY_METHOD_LABEL, DELIVERY_STATUS_LABEL, DELIVERY_TONE, formatMoney, LEAD_LABEL, NEEDS_REASON, type Order, type Payment, PAYMENT_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_TONE, SOURCE_LABEL, STATUS_ACTION, STATUS_LABEL, STATUS_TONE } from "@/lib/sales";
 
@@ -31,6 +31,7 @@ import { ReasonDialog } from "./_components/reason-dialog";
 import { SideBox } from "./_components/side-box";
 
 export function OrderDetail() {
+  const dates = useDates();
   const { id } = useParams<{ id: string }>();
   const me = useMe();
   const queryClient = useQueryClient();
@@ -143,7 +144,7 @@ export function OrderDetail() {
               {o.customer.display_name}
             </Link>
             , {SOURCE_LABEL[o.source_channel] ?? o.source_channel}
-            {placedAt && <>. Ordered {shortDay(placedAt)}</>}
+            {placedAt && <>. Ordered {dates.shortDay(placedAt)}</>}
             {o.lead_source && <>. Found you via {LEAD_LABEL[o.lead_source] ?? o.lead_source}</>}
           </p>
         }
@@ -243,7 +244,7 @@ export function OrderDetail() {
                           </span>
                         </p>
                         <p className="text-xs text-ink-subtle">
-                          {[p.payment_number, shortDay(p.paid_at), p.reference && `Ref ${p.reference}`, p.recorded_by?.name].filter(Boolean).join(". ")}
+                          {[p.payment_number, dates.shortDay(p.paid_at), p.reference && `Ref ${p.reference}`, p.recorded_by?.name].filter(Boolean).join(". ")}
                         </p>
                         {p.status === "voided" && <p className="text-xs text-danger">Voided: {p.void_reason}</p>}
                       </div>
@@ -288,7 +289,7 @@ export function OrderDetail() {
                         {[
                           d.method === "courier" ? d.courier_name : DELIVERY_METHOD_LABEL[d.method],
                           d.assigned_to?.name,
-                          d.scheduled_date && bsDay(d.scheduled_date),
+                          d.scheduled_date && dates.bsDay(d.scheduled_date),
                         ]
                           .filter(Boolean)
                           .join(". ")}
@@ -335,7 +336,7 @@ export function OrderDetail() {
                         {v.invoice_number ?? "Draft"}
                       </p>
                       <p className="text-xs text-ink-subtle">
-                        {v.status === "CANCELLED" ? "Cancelled" : `Issued ${v.issue_date ? bsDate(v.issue_date) : ""}`}.{" "}
+                        {v.status === "CANCELLED" ? "Cancelled" : `Issued ${v.issue_date ? dates.bsDate(v.issue_date) : ""}`}.{" "}
                         {formatMoney(v.grand_total, t.currency)}
                       </p>
                     </div>

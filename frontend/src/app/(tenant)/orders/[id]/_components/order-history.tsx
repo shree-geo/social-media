@@ -1,8 +1,9 @@
-import { dateTime } from "@/lib/dates";
+import { useDates } from "@/hooks/use-dates";
 import { STATUS_LABEL, type Order } from "@/lib/sales";
 
 /** Every status change on an order, collapsed by default. */
 export function OrderHistory({ order }: { order: Order }) {
+  const d = useDates();
   const history = order.history;
   return (
     <details className="group rounded-panel border border-line bg-surface">
@@ -18,7 +19,7 @@ export function OrderHistory({ order }: { order: Order }) {
             <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
             <span>
               <span className="font-medium text-ink">{STATUS_LABEL[h.to_status] ?? h.to_status}</span>
-              <span className="text-ink-subtle"> {dateTime(h.at)}</span>
+              <span className="text-ink-subtle"> {d.dateTime(h.at)}</span>
               {h.reason && <span className="block text-ink-muted">{h.reason}</span>}
             </span>
           </li>

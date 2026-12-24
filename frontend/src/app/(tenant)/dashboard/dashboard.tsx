@@ -10,11 +10,11 @@ import { Button } from "@/components/atoms/button";
 import { SubscriptionPill } from "@/components/atoms/pill";
 import { Alert } from "@/components/molecules/alert";
 import { useMe } from "@/components/tenant-shell";
+import { useDates } from "@/hooks/use-dates";
 import { ApiError, api, type Me } from "@/lib/api";
 import type { BusinessDetails } from "@/lib/business";
 import { useCheckChannel, type ChannelCard, type ChannelsResponse } from "@/lib/channels";
 import { cx } from "@/lib/cx";
-import { adDay, bothDates, bsDate } from "@/lib/dates";
 import type { ConversationPage } from "@/lib/inbox";
 import type { Dashboard, Period } from "@/lib/reports";
 import { formatMoney } from "@/lib/sales";
@@ -23,9 +23,10 @@ import { PeriodPicker, SalesHero } from "./_report/sales-hero";
 import { BusinessReport } from "./business-report";
 
 function SubscriptionNotice({ subscription }: { subscription: Me["subscription"] }) {
+  const d = useDates();
   const t = useTranslations("Dashboard");
   const { status, days_remaining, expiry_date } = subscription;
-  const date = expiry_date ? bothDates(expiry_date) : "";
+  const date = expiry_date ? d.bothDates(expiry_date) : "";
   if (status === "GRACE") {
     return (
       <Alert tone="warning" title={t("endedTitle")}>
@@ -320,6 +321,7 @@ function NeedsNow({ me, report }: { me: Me; report: Dashboard | undefined }) {
 }
 
 export function Dashboard() {
+  const d = useDates();
   const t = useTranslations("Dashboard");
   const me = useMe(); // session checks and redirects live in TenantShell
   const [period, setPeriod] = useState<Period>("7d");
@@ -342,8 +344,8 @@ export function Dashboard() {
           <h1 className="font-display text-2xl font-semibold text-ink sm:text-title">{t("greeting", { name: firstName })}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
             <span>
-              {t(`weekday_${today.getDay()}`)}, {bsDate(today)}{" "}
-              <span className="text-ink-subtle">({adDay(today)})</span>
+              {t(`weekday_${today.getDay()}`)}, {d.bsDate(today)}{" "}
+              <span className="text-ink-subtle">({d.adDay(today)})</span>
             </span>
             {me.data.subscription.status !== "ACTIVE" && <SubscriptionPill status={me.data.subscription.status} />}
           </p>
