@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,15 +14,21 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { Pager } from "@/components/pager";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
+import { useDates } from "@/hooks/use-dates";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
-import { dateTime } from "@/lib/dates";
 import type { WebhookEventItem, WebhookEventPage } from "@/lib/platform";
 
-const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+/** Server text as sent; our own fallback follows the screen language. */
+function useMessage() {
+  const t = useTranslations("AdminForms");
+  return (e: unknown) => (e instanceof ApiError ? e.message : t("failed"));
+}
 
 const PROVIDER: Record<string, string> = { whatsapp: "WhatsApp", messenger: "Messenger", instagram: "Instagram" };
 
 function RetryCell({ item, onDone, onError }: { item: WebhookEventItem; onDone: () => void; onError: (m: string) => void }) {
+  const t = useTranslations("AdminForms");
+  const message = useMessage();
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
   const retry = useMutation({
@@ -40,19 +47,19 @@ function RetryCell({ item, onDone, onError }: { item: WebhookEventItem; onDone: 
   if (!asking) {
     return (
       <Button size="sm" variant="secondary" onClick={() => setAsking(true)}>
-        Send again
+        {t("fi_again")}
       </Button>
     );
   }
   return (
     <div className="space-y-2">
-      <p className="text-sm text-ink">Process this message again? It gets a fresh set of attempts.</p>
+      <p className="text-sm text-ink">{t("fi_ask")}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" loading={retry.isPending} onClick={() => retry.mutate()}>
-          Yes, process it
+          {t("fi_yes")}
         </Button>
         <Button size="sm" variant="ghost" disabled={retry.isPending} onClick={() => setAsking(false)}>
-          Cancel
+          {t("cancel")}
         </Button>
       </div>
     </div>
@@ -60,6 +67,9 @@ function RetryCell({ item, onDone, onError }: { item: WebhookEventItem; onDone: 
 }
 
 export function DeliveriesView() {
+  const t = useTranslations("AdminForms");
+  const d = useDates();
+  const message = useMessage();
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -83,8 +93,8 @@ export function DeliveriesView() {
   return (
     <PageFrame as="div" width="wide">
       <PageHeader
-        title="Failed incoming messages"
-        description="Messages from WhatsApp, Messenger or Instagram that we received but couldn't process after several tries."
+        title={t("fi_title")}
+        description={t("fi_desc")}
       />
       {note && <Alert tone={note.tone}>{note.text}</Alert>}
       {list.isPending && <Spinner />}
@@ -92,12 +102,12 @@ export function DeliveriesView() {
       {data && data.total === 0 && (
         <div className="flex items-center gap-2 rounded-panel border border-line bg-surface px-4 py-6 text-ink-muted">
           <CheckCircle2 className="size-5 text-success" aria-hidden />
-          Nothing has given up. Every incoming message was processed.
+          {t("fi_none")}
         </div>
       )}
       {data && data.total > 0 && (
         <TableCard
-          label="Messages that could not be processed"
+          label={t("fi_table")}
           dimmed={list.isPlaceholderData}
           footer={
             <Pager data={data} onPage={setPage} onSize={(n) => { setPageSize(n); setPage(1); }} />
@@ -106,17 +116,17 @@ export function DeliveriesView() {
             <Table minWidth={860}>
               <Thead>
                 <Tr>
-                  <Th>Received</Th>
-                  <Th>From</Th>
-                  <Th>Business</Th>
-                  <Th>What went wrong</Th>
-                  <Th>Action</Th>
+                  <Th>{t("fi_colReceived")}</Th>
+                  <Th>{t("fi_colFrom")}</Th>
+                  <Th>{t("fi_colBusiness")}</Th>
+                  <Th>{t("fi_colWrong")}</Th>
+                  <Th>{t("fi_colAction")}</Th>
                 </Tr>
               </Thead>
               <Tbody>
                 {data.items.map((item) => (
                   <Tr key={item.id}>
-                    <Td numeric className="whitespace-nowrap text-sm text-ink-muted">{dateTime(item.received_at)}</Td>
+                    <Td numeric className="whitespace-nowrap text-sm text-ink-muted">{d.dateTime(item.received_at)}</Td>
                     <Td>
                       <p className="font-medium text-ink">{PROVIDER[item.provider] ?? item.provider}</p>
                       {item.event_type && <p className="text-xs text-ink-subtle">{item.event_type}</p>}
@@ -127,17 +137,17 @@ export function DeliveriesView() {
                           {item.business_name}
                         </Link>
                       ) : (
-                        <span className="text-ink-subtle">Not known</span>
+                        <span className="text-ink-subtle">{t("fi_unknown")}</span>
                       )}
                     </Td>
                     <Td className="max-w-md text-sm">
-                      <p className="break-words text-ink">{item.error_message ?? "No reason was recorded."}</p>
-                      <p className="text-xs text-ink-subtle">Tried {item.retry_count} times</p>
+                      <p className="break-words text-ink">{item.error_message ?? t("fi_noReason")}</p>
+                      <p className="text-xs text-ink-subtle">{t("fi_tried", { count: item.retry_count })}</p>
                     </Td>
                     <Td>
                       <RetryCell
                         item={item}
-                        onDone={() => setNote({ tone: "success", text: "Sent for processing again. It will leave this list once it succeeds." })}
+                        onDone={() => setNote({ tone: "success", text: t("fi_done") })}
                         onError={(m) => setNote({ tone: "error", text: m })}
                       />
                     </Td>

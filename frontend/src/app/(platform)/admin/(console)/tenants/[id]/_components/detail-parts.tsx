@@ -1,9 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
 
 import { Alert } from "@/components/molecules/alert";
-import { addDays, showDay } from "@/lib/admin-subscription";
+import { useAdminText } from "@/hooks/use-admin-text";
+import { addDays } from "@/lib/admin-subscription";
 import { type SubscriptionDetail } from "@/lib/platform";
 
 export function Item({ term, children }: { term: string; children: ReactNode }) {
@@ -16,23 +18,25 @@ export function Item({ term, children }: { term: string; children: ReactNode }) 
 }
 
 export function StatusAdvice({ sub }: { sub: SubscriptionDetail }) {
+  const t = useTranslations("AdminBusiness");
+  const { day } = useAdminText();
   switch (sub.effective_status) {
     case "EXPIRED":
       return (
-        <Alert tone="error" title="Expired: the business can only view and export">
-          Record their payment to start a new period from today, or extend the expiry date if you are giving them extra time.
+        <Alert tone="error" title={t("adv_expiredTitle")}>
+          {t("adv_expiredBody")}
         </Alert>
       );
     case "GRACE":
       return (
-        <Alert tone="warning" title="In the grace period">
-          They can still use everything until {showDay(addDays(sub.expiry_date, sub.grace_period_days))}. Record their payment to renew.
+        <Alert tone="warning" title={t("adv_graceTitle")}>
+          {t("adv_graceBody", { date: day(addDays(sub.expiry_date, sub.grace_period_days)) })}
         </Alert>
       );
     case "SUSPENDED":
       return (
-        <Alert tone="error" title="Suspended: the business can't use the app">
-          A payment alone does not lift a suspension. Reactivate when you are ready.
+        <Alert tone="error" title={t("adv_suspendedTitle")}>
+          {t("adv_suspendedBody")}
         </Alert>
       );
     default:

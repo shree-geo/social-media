@@ -1,17 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ErrorPanel } from "@/components/molecules/error-panel";
 
 /** A console page crashed. The sidebar (console layout) stays; only the content area is replaced. */
 export default function ConsoleError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const t = useTranslations("States");
   return (
     <ErrorPanel
-      title="Something went wrong on this page"
+      title={t("pageError")}
       onRetry={reset}
-      links={[{ href: "/admin/overview", label: "Go to Overview" }]}
+      retryLabel={t("tryAgain")}
+      referenceLabel={t("referenceLabel")}
+      links={[{ href: "/admin/overview", label: t("goOverview") }]}
       reference={error.digest}
     >
-      Try again, and if it keeps happening, check the server log.
+      {t("consoleErrorBody")}
     </ErrorPanel>
   );
 }

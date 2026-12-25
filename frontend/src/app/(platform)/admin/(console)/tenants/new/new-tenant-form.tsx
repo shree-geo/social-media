@@ -2,8 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -13,9 +14,10 @@ import { Alert } from "@/components/molecules/alert";
 import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
+import { useDates } from "@/hooks/use-dates";
+import { useLabels } from "@/hooks/use-labels";
 import { ApiError, api } from "@/lib/api";
-import { adDay } from "@/lib/dates";
-import { CYCLE_LABEL, type Plan, type TenantCreated } from "@/lib/platform";
+import { CYCLES, SUBSCRIPTION_PAYMENT_METHODS, type Plan, type TenantCreated } from "@/lib/platform";
 import { formatMoney } from "@/lib/sales";
 
 /** Today's date in the browser's own timezone, as YYYY-MM-DD for <input type="date">. */
@@ -25,40 +27,44 @@ function localToday(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-const schema = z
+type SchemaWords = Record<"name" | "email" | "plan" | "start" | "ownerName" | "ownerEmail" | "amount", string>;
+
+const makeSchema = (w: SchemaWords) =>
+  z
   .object({
-    business_name: z.string().min(1, "Enter the business name"),
+    business_name: z.string().min(1, w.name),
     legal_name: z.string().optional(),
     phone: z.string().optional(),
-    email: z.union([z.email("Enter a valid email"), z.literal("")]).optional(),
+    email: z.union([z.email(w.email), z.literal("")]).optional(),
     tax_number: z.string().optional(),
     vat_registered: z.boolean(),
     numbering_period: z.enum(["ad_year", "np_fiscal_year"]),
-    plan_id: z.string().min(1, "Choose a package"),
-    billing_cycle: z.enum(["monthly", "quarterly", "half_yearly", "yearly"]),
-    start_date: z.string().min(1, "Choose a start date"),
+    plan_id: z.string().min(1, w.plan),
+    billing_cycle: z.enum(CYCLES),
+    start_date: z.string().min(1, w.start),
     trial_days: z.string().optional(),
-    owner_full_name: z.string().min(1, "Enter the owner's name"),
-    owner_email: z.email("Enter the owner's email — they log in with it"),
+    owner_full_name: z.string().min(1, w.ownerName),
+    owner_email: z.email(w.ownerEmail),
     owner_phone: z.string().optional(),
     send_owner_email: z.boolean(),
     record_payment: z.boolean(),
     payment_amount: z.string().optional(),
-    payment_method: z.enum(["bank_transfer", "esewa", "khalti", "fonepay", "cash", "cheque", "other"]),
+    payment_method: z.enum(SUBSCRIPTION_PAYMENT_METHODS),
     payment_reference: z.string().optional(),
   })
   .refine((v) => !v.record_payment || Number(v.payment_amount) > 0, {
     path: ["payment_amount"],
-    message: "Enter the amount you received",
+    message: w.amount,
   });
 
-type FormValues = z.infer<typeof schema>;
+type FormValues = z.infer<ReturnType<typeof makeSchema>>;
 
 function Step({ number, title, description, children }: { number: number; title: string; description: string; children: ReactNode }) {
+  const t = useTranslations("AdminForms");
   return (
     <section className="grid gap-4 border-b border-line py-8 first:pt-0 last:border-b-0 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-10">
       <div>
-        <p className="tabular text-sm font-semibold text-primary">Step {number}</p>
+        <p className="tabular text-sm font-semibold text-primary">{t("step", { number })}</p>
         <h2 className="text-lg font-semibold text-ink">{title}</h2>
         <p className="mt-1 text-sm text-ink-muted">{description}</p>
       </div>
@@ -68,22 +74,25 @@ function Step({ number, title, description, children }: { number: number; title:
 }
 
 function LoginDetails({ created }: { created: TenantCreated }) {
+  const t = useTranslations("AdminForms");
+  const d = useDates();
+  const labels = useLabels();
   const login = created.owner_login;
   return (
     <PageFrame as="div" width="narrow">
       <PageHeader
-        title={`${created.business_name} is ready`}
-        description={`Subscription ${created.subscription.status.toLowerCase()} until ${adDay(created.subscription.expiry_date)}${created.receipt_number ? `. Receipt ${created.receipt_number}.` : "."}`}
+        title={t("nt_ready", { name: created.business_name })}
+        description={t("nt_readyDesc", { status: labels.subscriptionStatus(created.subscription.status).toLowerCase(), date: d.adDay(created.subscription.expiry_date) }) + (created.receipt_number ? t("nt_readyReceipt", { receipt: created.receipt_number }) : "")}
       />
       {login.setup_link ? (
         <section className="rounded-panel border border-primary bg-surface px-5 py-4">
-          <h2 className="mb-1 text-base font-semibold text-ink">Owner&apos;s login</h2>
-          <p className="mb-3 text-sm text-ink-muted">Shown only this once. The owner chooses their own password; you never see it.</p>
+          <h2 className="mb-1 text-base font-semibold text-ink">{t("nt_ownerLogin")}</h2>
+          <p className="mb-3 text-sm text-ink-muted">{t("nt_shownOnce")}</p>
           <SetupLinkDetails login={login} />
         </section>
       ) : (
-        <Alert tone="info" title="The owner already has a login">
-          {login.email} already uses the app for another business, so they keep their current password and will see {created.business_name} after logging in.
+        <Alert tone="info" title={t("nt_hasLogin")}>
+          {t("nt_hasLoginBody", { email: login.email, name: created.business_name })}
         </Alert>
       )}
     </PageFrame>
@@ -91,6 +100,15 @@ function LoginDetails({ created }: { created: TenantCreated }) {
 }
 
 export function NewTenantForm() {
+  const t = useTranslations("AdminForms");
+  const tAdmin = useTranslations("Admin");
+  const tBiz = useTranslations("AdminBusiness");
+  const labels = useLabels();
+  const schema = useMemo(
+    () =>
+      makeSchema({ name: t("nt_nameErr"), email: t("nt_emailErr"), plan: t("nt_planErr"), start: t("nt_startErr"), ownerName: t("nt_ownerNameErr"), ownerEmail: t("nt_ownerEmailErr"), amount: t("nt_amountErr") }),
+    [t],
+  );
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<TenantCreated | null>(null);
   const plans = useQuery({
@@ -151,7 +169,7 @@ export function NewTenantForm() {
       setCreated(result);
       window.scrollTo({ top: 0 });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Can't reach the server. Check your connection and try again.");
+      setError(err instanceof ApiError ? err.message : t("offline"));
     }
   });
 
@@ -159,100 +177,98 @@ export function NewTenantForm() {
 
   return (
     <PageFrame as="div" width="default">
-      <PageHeader breadcrumbs={[{ label: "Businesses", href: "/admin/tenants" }, { label: "Add a business" }]} title="Add a business" description="Set up the account, choose their package, and create the owner's login." />
+      <PageHeader breadcrumbs={[{ label: tAdmin("businesses"), href: "/admin/tenants" }, { label: t("nt_title") }]} title={t("nt_title")} description={t("nt_desc")} />
       {error && <Alert tone="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
-        <Step number={1} title="Business" description="Shown on invoices and in the app.">
-          <Field label="Business name" error={errors.business_name?.message} {...form.register("business_name")} />
-          <Field label="Registered name (optional)" {...form.register("legal_name")} />
+        <Step number={1} title={t("nt_s1")} description={t("nt_s1d")}>
+          <Field label={t("nt_businessName")} error={errors.business_name?.message} {...form.register("business_name")} />
+          <Field label={t("nt_registered")} {...form.register("legal_name")} />
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <Field label="Phone" type="tel" placeholder="+977 98XXXXXXXX" {...form.register("phone")} />
-            <Field label="Business email (optional)" type="email" error={errors.email?.message} {...form.register("email")} />
-            <Field label="PAN / VAT number" {...form.register("tax_number")} />
-            <SelectField label="Number invoices by" {...form.register("numbering_period")}>
-              <option value="ad_year">Calendar year (2026)</option>
-              <option value="np_fiscal_year">Nepali fiscal year (2083-84)</option>
+            <Field label={t("nt_phone")} type="tel" placeholder="+977 98XXXXXXXX" {...form.register("phone")} />
+            <Field label={t("nt_businessEmail")} type="email" error={errors.email?.message} {...form.register("email")} />
+            <Field label={t("nt_tax")} {...form.register("tax_number")} />
+            <SelectField label={t("nt_numberBy")} {...form.register("numbering_period")}>
+              <option value="ad_year">{t("nt_calYear")}</option>
+              <option value="np_fiscal_year">{t("nt_fiscalYear")}</option>
             </SelectField>
           </div>
-          <Checkbox label="VAT registered" hint="Adds 13% VAT to invoices by default." {...form.register("vat_registered")} />
+          <Checkbox label={t("nt_vat")} hint={t("nt_vatHint")} {...form.register("vat_registered")} />
         </Step>
 
-        <Step number={2} title="Package" description="The renewal date is worked out from the start date and how often they pay.">
+        <Step number={2} title={t("nt_s2")} description={t("nt_s2d")}>
           {plans.data && activePlans.length === 0 && (
             <Alert tone="warning">
-              No packages exist yet. A super admin needs to <Link href="/admin/plans/new" className="font-medium underline">create one</Link> first.
+              {t.rich("nt_noPlans", { link: (c) => <Link href="/admin/plans/new" className="font-medium underline">{c}</Link> })}
             </Alert>
           )}
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <SelectField label="Package" error={errors.plan_id?.message} {...form.register("plan_id")}>
-              <option value="">Choose a package</option>
+            <SelectField label={t("nt_package")} error={errors.plan_id?.message} {...form.register("plan_id")}>
+              <option value="">{t("nt_choosePackage")}</option>
               {activePlans.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
             </SelectField>
-            <SelectField label="Pays" {...form.register("billing_cycle")}>
-              {Object.entries(CYCLE_LABEL).map(([value, label]) => (
+            <SelectField label={t("nt_pays")} {...form.register("billing_cycle")}>
+              {CYCLES.map((value) => (
                 <option key={value} value={value}>
-                  {label}
+                  {labels.billingCycle(value)}
                 </option>
               ))}
             </SelectField>
-            <Field label="Starts on" type="date" error={errors.start_date?.message} {...form.register("start_date")} />
-            <Field label="Free trial days (optional)" type="number" min={1} max={90} inputMode="numeric" {...form.register("trial_days")} />
+            <Field label={t("nt_starts")} type="date" error={errors.start_date?.message} {...form.register("start_date")} />
+            <Field label={t("nt_trial")} type="number" min={1} max={90} inputMode="numeric" {...form.register("trial_days")} />
           </div>
           {planId && (
             <p className="tabular rounded-control bg-sunken px-3 py-2 text-sm text-ink">
-              {price ? `${formatMoney(price.amount, price.currency)} ${CYCLE_LABEL[cycle].toLowerCase()}` : "This package has no price for that payment schedule."}
+              {price ? `${formatMoney(price.amount, price.currency)} ${labels.billingCycle(cycle)}` : t("nt_noPrice")}
             </p>
           )}
         </Step>
 
-        <Step number={3} title="Owner's login" description="They get a link to choose their own password.">
-          <Field label="Owner's name" error={errors.owner_full_name?.message} {...form.register("owner_full_name")} />
+        <Step number={3} title={t("nt_s3")} description={t("nt_s3d")}>
+          <Field label={t("nt_ownerName")} error={errors.owner_full_name?.message} {...form.register("owner_full_name")} />
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Field
-              label="Email they log in with"
+              label={t("nt_ownerEmail")}
               type="email"
               autoComplete="off"
               error={errors.owner_email?.message}
               {...form.register("owner_email")}
             />
-            <Field label="Mobile (optional)" type="tel" placeholder="+977 98XXXXXXXX" {...form.register("owner_phone")} />
+            <Field label={t("nt_mobile")} type="tel" placeholder="+977 98XXXXXXXX" {...form.register("owner_phone")} />
           </div>
           <Checkbox
-            label="Email them the link now"
-            hint="Untick if they have no working email yet. You can still copy the link and send it on WhatsApp."
+            label={t("nt_emailLink")}
+            hint={t("nt_emailLinkHint")}
             {...form.register("send_owner_email")}
           />
         </Step>
 
-        <Step number={4} title="Payment" description="Record money already received. You can also add it later.">
-          <Checkbox label="I've received a payment" {...form.register("record_payment")} />
+        <Step number={4} title={t("nt_s4")} description={t("nt_s4d")}>
+          <Checkbox label={t("nt_received")} {...form.register("record_payment")} />
           {recordPayment && (
             <div className="grid gap-x-4 sm:grid-cols-3">
-              <Field label="Amount (NPR)" inputMode="decimal" error={errors.payment_amount?.message} {...form.register("payment_amount")} />
-              <SelectField label="Paid by" {...form.register("payment_method")}>
-                <option value="esewa">eSewa</option>
-                <option value="khalti">Khalti</option>
-                <option value="fonepay">Fonepay</option>
-                <option value="bank_transfer">Bank transfer</option>
-                <option value="cash">Cash</option>
-                <option value="cheque">Cheque</option>
-                <option value="other">Other</option>
+              <Field label={t("nt_amount")} inputMode="decimal" error={errors.payment_amount?.message} {...form.register("payment_amount")} />
+              <SelectField label={t("nt_paidBy")} {...form.register("payment_method")}>
+                {SUBSCRIPTION_PAYMENT_METHODS.map((m) => (
+                  <option key={m} value={m}>
+                    {tBiz(`method_${m}`)}
+                  </option>
+                ))}
               </SelectField>
-              <Field label="Reference (optional)" {...form.register("payment_reference")} />
+              <Field label={t("nt_reference")} {...form.register("payment_reference")} />
             </div>
           )}
         </Step>
 
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-6">
           <Link href="/admin/tenants" className="px-3 py-2 text-ink-muted hover:text-ink">
-            Cancel
+            {t("cancel")}
           </Link>
           <Button type="submit" loading={isSubmitting}>
-            Create business and login
+            {t("nt_create")}
           </Button>
         </div>
       </form>

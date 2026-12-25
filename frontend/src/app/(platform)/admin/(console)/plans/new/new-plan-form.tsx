@@ -2,8 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -12,22 +13,21 @@ import { Alert } from "@/components/molecules/alert";
 import { Field, TextArea } from "@/components/molecules/form-fields";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
+import { useLabels } from "@/hooks/use-labels";
 import { ApiError, api } from "@/lib/api";
-import { CYCLE_LABEL, LIMIT_LABEL } from "@/lib/platform";
+import { CYCLES, LIMIT_KEYS } from "@/lib/platform";
 
-const amount = z.string().regex(/^(\d+(\.\d{1,2})?)?$/, "Enter an amount like 1500 or 1500.50");
-const count = z.string().regex(/^\d*$/, "Enter a whole number, or leave empty for unlimited");
-
-const schema = z
-  .object({
-    name: z.string().trim().min(1, "Enter the package name"),
-    code: z.string().regex(/^PLAN_[A-Z0-9_]{2,40}$/, "Use PLAN_ then 2–40 capital letters, digits or _"),
-    description: z.string().max(1000).optional(),
-    prices: z.record(z.string(), amount),
-    limits: z.record(z.string(), count),
-  })
-  .refine((v) => Object.values(v.prices).some(Boolean), { path: ["prices"], message: "Give a price for at least one payment schedule." });
-type Values = z.infer<typeof schema>;
+const makeSchema = (words: Record<"amount" | "count" | "name" | "code" | "prices", string>) =>
+  z
+    .object({
+      name: z.string().trim().min(1, words.name),
+      code: z.string().regex(/^PLAN_[A-Z0-9_]{2,40}$/, words.code),
+      description: z.string().max(1000).optional(),
+      prices: z.record(z.string(), z.string().regex(/^(\d+(\.\d{1,2})?)?$/, words.amount)),
+      limits: z.record(z.string(), z.string().regex(/^\d*$/, words.count)),
+    })
+    .refine((v) => Object.values(v.prices).some(Boolean), { path: ["prices"], message: words.prices });
+type Values = z.infer<ReturnType<typeof makeSchema>>;
 
 /** "Business Plus" → "PLAN_BUSINESS_PLUS" (the code is permanent and used in reports). */
 function codeFor(name: string): string {
@@ -48,6 +48,13 @@ function Step({ title, description, children }: { title: string; description: st
 }
 
 export function NewPlanForm() {
+  const t = useTranslations("AdminForms");
+  const tAdmin = useTranslations("Admin");
+  const labels = useLabels();
+  const schema = useMemo(
+    () => makeSchema({ amount: t("np_amountErr"), count: t("np_countErr"), name: t("np_nameErr"), code: t("np_codeErr"), prices: t("np_pricesErr") }),
+    [t],
+  );
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
@@ -81,19 +88,19 @@ export function NewPlanForm() {
       await queryClient.invalidateQueries({ queryKey: ["platform-plans"] });
       router.push("/admin/plans");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Can't reach the server. Check your connection and try again.");
+      setError(err instanceof ApiError ? err.message : t("offline"));
     }
   });
 
   return (
     <PageFrame as="div" width="default">
-      <PageHeader breadcrumbs={[{ label: "Packages", href: "/admin/plans" }, { label: "New package" }]} title="New package" description="Businesses are put on a package when you add them. Prices are in NPR." />
+      <PageHeader breadcrumbs={[{ label: tAdmin("packages"), href: "/admin/plans" }, { label: t("np_title") }]} title={t("np_title")} description={t("np_desc")} />
       {error && <Alert>{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
-        <Step title="Package" description="The name businesses see. The code is permanent.">
+        <Step title={t("np_s1")} description={t("np_s1d")}>
           <Field
-            label="Name"
-            placeholder="e.g. Business"
+            label={t("np_name")}
+            placeholder={t("np_nameEg")}
             error={errors.name?.message}
             {...name}
             onChange={(e) => {
@@ -102,8 +109,8 @@ export function NewPlanForm() {
             }}
           />
           <Field
-            label="Code"
-            hint="Filled in from the name. Can't be changed later."
+            label={t("np_code")}
+            hint={t("np_codeHint")}
             error={errors.code?.message}
             {...code}
             onChange={(e) => {
@@ -112,16 +119,16 @@ export function NewPlanForm() {
               void code.onChange(e);
             }}
           />
-          <TextArea label="Description (optional)" hint="What's included, in a sentence or two." {...form.register("description")} />
+          <TextArea label={t("np_description")} hint={t("np_descriptionHint")} {...form.register("description")} />
         </Step>
 
-        <Step title="Prices" description="Leave a schedule empty if this package isn't sold that way.">
+        <Step title={t("np_s2")} description={t("np_s2d")}>
           {pricesError && <Alert>{pricesError}</Alert>}
           <div className="grid gap-x-4 sm:grid-cols-2">
-            {Object.entries(CYCLE_LABEL).map(([cycle, label]) => (
+            {CYCLES.map((cycle) => (
               <Field
                 key={cycle}
-                label={`${label} (Rs.)`}
+                label={t("np_priceFor", { cycle: labels.billingCycle(cycle) })}
                 inputMode="decimal"
                 error={errors.prices?.[cycle]?.message}
                 {...form.register(`prices.${cycle}`)}
@@ -130,14 +137,14 @@ export function NewPlanForm() {
           </div>
         </Step>
 
-        <Step title="Limits" description="Leave empty for unlimited. Businesses see a clear message when they reach a limit.">
+        <Step title={t("np_s3")} description={t("np_s3d")}>
           <div className="grid gap-x-4 sm:grid-cols-2">
-            {Object.entries(LIMIT_LABEL).map(([key, label]) => (
+            {LIMIT_KEYS.map((key) => (
               <Field
                 key={key}
-                label={label}
+                label={labels.planLimit(key)}
                 inputMode="numeric"
-                placeholder="Unlimited"
+                placeholder={t("np_unlimited")}
                 error={errors.limits?.[key]?.message}
                 {...form.register(`limits.${key}`)}
               />
@@ -147,7 +154,7 @@ export function NewPlanForm() {
 
         <div className="flex justify-end pt-2">
           <Button type="submit" loading={isSubmitting}>
-            Create package
+            {t("np_create")}
           </Button>
         </div>
       </form>

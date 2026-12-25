@@ -32,7 +32,9 @@
     "pageError": "Something went wrong on this page",
     "pageErrorBody": "Nothing you entered elsewhere is lost. Try again, and if it keeps happening, contact support.",
     "goHome": "Go to Home",
-    "referenceLabel": "Reference"
+    "referenceLabel": "Reference",
+    "goOverview": "Go to Overview",
+    "consoleErrorBody": "Try again, and if it keeps happening, check the server log."
   },
   "Roles": {
     "OWNER": "Owner",

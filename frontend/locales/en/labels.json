@@ -115,6 +115,44 @@
       "DELIVERY": "Their own deliveries",
       "ACCOUNTANT": "Invoices and payments",
       "VIEWER": "Can look, can't change"
+    },
+    "SubscriptionStatus": {
+      "TRIAL": "Trial",
+      "ACTIVE": "Active",
+      "GRACE": "Grace period",
+      "EXPIRED": "Expired",
+      "SUSPENDED": "Suspended",
+      "CANCELLED": "Cancelled"
+    },
+    "BillingCycle": {
+      "monthly": "Monthly",
+      "quarterly": "Every 3 months",
+      "half_yearly": "Every 6 months",
+      "yearly": "Yearly"
+    },
+    "PlanLimit": {
+      "max_users": "Staff logins",
+      "max_products": "Products",
+      "max_monthly_orders": "Orders per month",
+      "max_messenger_pages": "Facebook Pages",
+      "max_whatsapp_numbers": "WhatsApp numbers",
+      "max_instagram_accounts": "Instagram accounts"
+    },
+    "EmailKind": {
+      "setup_invite": "Set-password link",
+      "password_reset": "Password reset",
+      "verify_email": "Confirm email",
+      "password_changed": "Password changed notice",
+      "mfa_enabled": "Two-step turned on",
+      "mfa_disabled": "Two-step turned off",
+      "mfa_recovery_used": "Recovery code used",
+      "mfa_reset": "Two-step reset",
+      "renewal_reminder": "Renewal reminder"
+    },
+    "PlatformRole": {
+      "PLATFORM_SUPER_ADMIN": "Super admin",
+      "PLATFORM_ADMIN": "Admin",
+      "PLATFORM_SUPPORT": "Support"
     }
   }
 }

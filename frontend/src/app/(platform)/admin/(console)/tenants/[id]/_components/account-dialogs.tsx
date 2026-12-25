@@ -1,18 +1,24 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Modal } from "@/components/modal";
 import { Alert } from "@/components/molecules/alert";
 import { Field, SelectField } from "@/components/molecules/form-fields";
-import { errorText, money, showDay } from "@/lib/admin-subscription";
+import { useAdminText } from "@/hooks/use-admin-text";
+import { useLabels } from "@/hooks/use-labels";
+import { money } from "@/lib/admin-subscription";
 import { api } from "@/lib/api";
-import { CYCLE_LABEL, type Plan, type TenantDetail } from "@/lib/platform";
+import { CYCLES, type Plan, type TenantDetail } from "@/lib/platform";
 
 import { DialogActions, type DialogProps } from "./billing-dialogs";
 
 export function PlanDialog({ sub, onClose, onDone }: DialogProps) {
+  const t = useTranslations("AdminBusiness");
+  const labels = useLabels();
+  const { day: showDay, errorText } = useAdminText();
   const plans = useQuery({
     queryKey: ["platform-plans"],
     queryFn: () => api<Plan[]>("platform", "GET", "/api/v1/platform/plans"),
@@ -36,11 +42,11 @@ export function PlanDialog({ sub, onClose, onDone }: DialogProps) {
         discount_amount: discount || "0",
         reason: reason || null,
       }),
-    onSuccess: () => onDone("Package updated."),
+    onSuccess: () => onDone(t("packageUpdated")),
   });
 
   return (
-    <Modal title="Change package" onClose={onClose}>
+    <Modal title={t("dlgPackage")} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -50,61 +56,63 @@ export function PlanDialog({ sub, onClose, onDone }: DialogProps) {
       >
         {save.isError && <Alert tone="error">{errorText(save.error)}</Alert>}
         <p className="mb-4 text-sm text-ink-muted">
-          Takes effect now; the paid-until date ({showDay(sub.expiry_date)}) stays the same. The new price applies from the next payment.
+          {t("dlgPackageNote", { date: showDay(sub.expiry_date) })}
         </p>
-        <SelectField label="Package" value={planId} onChange={(e) => setPlanId(e.target.value)}>
+        <SelectField label={t("package")} value={planId} onChange={(e) => setPlanId(e.target.value)}>
           {available.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
-              {p.is_active ? "" : " (no longer offered)"}
+              {p.is_active ? "" : t("noLongerOffered")}
             </option>
           ))}
         </SelectField>
-        <SelectField label="Pays" value={cycle} onChange={(e) => setCycle(e.target.value)}>
-          {Object.entries(CYCLE_LABEL).map(([value, label]) => (
+        <SelectField label={t("pays")} value={cycle} onChange={(e) => setCycle(e.target.value)}>
+          {CYCLES.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {labels.billingCycle(value)}
             </option>
           ))}
         </SelectField>
         <p className="tabular -mt-2 mb-5 rounded-control bg-sunken px-3 py-2 text-sm text-ink">
           {plans.isPending
-            ? "Loading prices…"
+            ? t("loadingPrices")
             : price
-              ? `${money(price.amount, price.currency)} ${CYCLE_LABEL[cycle]?.toLowerCase()}`
-              : "This package has no price for that payment schedule. Pick another."}
+              ? `${money(price.amount, price.currency)} ${labels.billingCycle(cycle)}`
+              : t("noPrice")}
         </p>
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field
-            label="Grace period (days)"
+            label={t("graceDays")}
             inputMode="numeric"
             value={grace}
             onChange={(e) => setGrace(e.target.value)}
-            error={graceValid ? undefined : "0 to 60 days"}
+            error={graceValid ? undefined : t("graceRange")}
           />
           <Field
-            label={`Discount per period (${sub.currency})`}
+            label={t("discountPer", { currency: sub.currency })}
             inputMode="decimal"
             value={discount}
             onChange={(e) => setDiscount(e.target.value)}
-            error={discountValid ? undefined : "Enter 0 or more"}
+            error={discountValid ? undefined : t("enter0")}
           />
         </div>
-        <Field label="Reason (optional)" value={reason} onChange={(e) => setReason(e.target.value)} />
-        <DialogActions onClose={onClose} loading={save.isPending} label="Save package" />
+        <Field label={t("reasonOptional")} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <DialogActions onClose={onClose} loading={save.isPending} label={t("savePackage")} />
       </form>
     </Modal>
   );
 }
 
 export function StatusDialog({ action, sub, onClose, onDone }: DialogProps & { action: "suspend" | "cancel" }) {
+  const t = useTranslations("AdminBusiness");
+  const { errorText } = useAdminText();
   const [reason, setReason] = useState("");
   const save = useMutation({
     mutationFn: () => api("platform", "POST", `/api/v1/platform/subscriptions/${sub.id}/status`, { action, reason: reason || null }),
-    onSuccess: () => onDone(action === "suspend" ? "Subscription suspended." : "Subscription cancelled."),
+    onSuccess: () => onDone(action === "suspend" ? t("suspended") : t("cancelled")),
   });
   return (
-    <Modal title={action === "suspend" ? "Suspend this business?" : "Cancel the subscription?"} onClose={onClose}>
+    <Modal title={action === "suspend" ? t("suspendQ") : t("cancelQ")} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -114,18 +122,18 @@ export function StatusDialog({ action, sub, onClose, onDone }: DialogProps & { a
       >
         {save.isError && <Alert tone="error">{errorText(save.error)}</Alert>}
         <Alert tone="warning">
-          {action === "suspend"
-            ? "Everyone at this business is blocked from the app until you reactivate. Their data is kept."
-            : "This ends the subscription for good and blocks the app. It can't be undone from this screen; their data is kept."}
+          {action === "suspend" ? t("suspendWarn") : t("cancelWarn")}
         </Alert>
-        <Field label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} error={reason.trim() ? undefined : "Say why, for the history"} />
-        <DialogActions onClose={onClose} loading={save.isPending} label={action === "suspend" ? "Suspend" : "Cancel subscription"} variant="danger" />
+        <Field label={t("reason")} value={reason} onChange={(e) => setReason(e.target.value)} error={reason.trim() ? undefined : t("sayWhy")} />
+        <DialogActions onClose={onClose} loading={save.isPending} label={action === "suspend" ? t("suspend") : t("cancelSub")} variant="danger" />
       </form>
     </Modal>
   );
 }
 
 export function BusinessDialog({ tenant, onClose, onDone }: { tenant: TenantDetail; onClose: () => void; onDone: (message: string) => void }) {
+  const t = useTranslations("AdminBusiness");
+  const { errorText } = useAdminText();
   const [values, setValues] = useState({
     business_name: tenant.business_name,
     legal_name: tenant.legal_name ?? "",
@@ -144,10 +152,10 @@ export function BusinessDialog({ tenant, onClose, onDone }: { tenant: TenantDeta
         email: values.email.trim() || null,
         tax_number: values.tax_number.trim() || null,
       }),
-    onSuccess: () => onDone("Business details saved."),
+    onSuccess: () => onDone(t("saved")),
   });
   return (
-    <Modal title="Edit business details" onClose={onClose}>
+    <Modal title={t("dlgBusiness")} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -157,18 +165,18 @@ export function BusinessDialog({ tenant, onClose, onDone }: { tenant: TenantDeta
       >
         {save.isError && <Alert tone="error">{errorText(save.error)}</Alert>}
         <Field
-          label="Business name"
+          label={t("businessName")}
           value={values.business_name}
           onChange={set("business_name")}
-          error={values.business_name.trim() ? undefined : "Enter the business name"}
+          error={values.business_name.trim() ? undefined : t("enterName")}
         />
-        <Field label="Registered name (optional)" value={values.legal_name} onChange={set("legal_name")} />
+        <Field label={t("registeredOptional")} value={values.legal_name} onChange={set("legal_name")} />
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <Field label="Phone" type="tel" value={values.phone} onChange={set("phone")} />
-          <Field label="Email" type="email" value={values.email} onChange={set("email")} error={emailValid ? undefined : "Enter a valid email"} />
+          <Field label={t("phone")} type="tel" value={values.phone} onChange={set("phone")} />
+          <Field label={t("email")} type="email" value={values.email} onChange={set("email")} error={emailValid ? undefined : t("validEmail")} />
         </div>
-        <Field label="PAN / VAT number" value={values.tax_number} onChange={set("tax_number")} />
-        <DialogActions onClose={onClose} loading={save.isPending} label="Save" />
+        <Field label={t("taxNumber")} value={values.tax_number} onChange={set("tax_number")} />
+        <DialogActions onClose={onClose} loading={save.isPending} label={t("save")} />
       </form>
     </Modal>
   );

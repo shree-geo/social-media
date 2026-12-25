@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, CalendarPlus, CircleCheck, KeyRound, Pencil, Repeat, Wallet, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
@@ -15,10 +16,12 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useToast } from "@/components/toast";
-import { daysText, describeEvent, errorText, money, showDay } from "@/lib/admin-subscription";
+import { useAdminText } from "@/hooks/use-admin-text";
+import { useDates } from "@/hooks/use-dates";
+import { useLabels } from "@/hooks/use-labels";
+import { money } from "@/lib/admin-subscription";
 import { api, type LoginDetails } from "@/lib/api";
-import { adDateTime, adDay } from "@/lib/dates";
-import { CYCLE_LABEL, SUBSCRIPTION_PAYMENT_METHODS, type TenantDetail } from "@/lib/platform";
+import type { TenantDetail } from "@/lib/platform";
 
 import { BusinessDialog, PlanDialog, StatusDialog } from "./_components/account-dialogs";
 import { ExpiryDialog, RenewDialog } from "./_components/billing-dialogs";
@@ -27,6 +30,10 @@ import { Item, StatusAdvice } from "./_components/detail-parts";
 type Dialog = "renew" | "plan" | "expiry" | "suspend" | "cancel" | "business" | null;
 
 export function TenantDetailView() {
+  const t = useTranslations("AdminBusiness");
+  const labels = useLabels();
+  const d = useDates();
+  const { day: showDay, errorText, daysText, describeEvent } = useAdminText();
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -38,7 +45,7 @@ export function TenantDetailView() {
 
   const done = (message: string) => {
     setDialog(null);
-    toast({ title: message, description: "The business sees the change the next time their app loads." });
+    toast({ title: message, description: t("seesChange") });
     void queryClient.invalidateQueries({ queryKey: ["platform-tenant", id] });
     void queryClient.invalidateQueries({ queryKey: ["platform-tenants"] });
   };
@@ -46,7 +53,7 @@ export function TenantDetailView() {
   const reactivate = useMutation({
     mutationFn: (subscriptionId: string) =>
       api("platform", "POST", `/api/v1/platform/subscriptions/${subscriptionId}/status`, { action: "reactivate" }),
-    onSuccess: () => done("Subscription reactivated."),
+    onSuccess: () => done(t("reactivated")),
   });
 
   const [ownerLogin, setOwnerLogin] = useState<LoginDetails | null>(null);
@@ -63,26 +70,26 @@ export function TenantDetailView() {
   if (tenant.isError || !tenant.data)
     return (
       <PageFrame as="div" width="default">
-        <Breadcrumbs items={[{ label: "Businesses", href: "/admin/tenants" }]} />
+        <Breadcrumbs items={[{ label: t("businesses"), href: "/admin/tenants" }]} />
         <Alert tone="error">{errorText(tenant.error)}</Alert>
       </PageFrame>
     );
 
-  const t = tenant.data;
-  const sub = t.subscription;
+  const biz = tenant.data;
+  const sub = biz.subscription;
   const status = sub?.effective_status ?? null;
 
   return (
     <PageFrame as="div" width="default">
       <PageHeader
-        breadcrumbs={[{ label: "Businesses", href: "/admin/tenants" }, { label: t.business_name }]}
-        title={t.business_name}
+        breadcrumbs={[{ label: t("businesses"), href: "/admin/tenants" }, { label: biz.business_name }]}
+        title={biz.business_name}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             <SubscriptionPill status={status} />
             {sub && (
               <span className="text-sm">
-                {sub.plan_name} · {CYCLE_LABEL[sub.billing_cycle]?.toLowerCase() ?? sub.billing_cycle} · {daysText(sub.days_remaining)}
+                {sub.plan_name} · {labels.billingCycle(sub.billing_cycle)} · {daysText(sub.days_remaining)}
               </span>
             )}
           </span>
@@ -95,33 +102,33 @@ export function TenantDetailView() {
       <div className="grid gap-6">
         {sub ? (
           <Panel
-            title="Subscription"
+            title={t("subscription")}
             actions={
               <div className="flex flex-wrap justify-end gap-2">
                 <Button size="sm" icon={Wallet} onClick={() => setDialog("renew")}>
-                  Record payment
+                  {t("recordPayment")}
                 </Button>
                 <Button size="sm" variant="secondary" icon={CalendarPlus} onClick={() => setDialog("expiry")}>
-                  Extend
+                  {t("extend")}
                 </Button>
                 <Button size="sm" variant="secondary" icon={Repeat} onClick={() => setDialog("plan")}>
-                  Change package
+                  {t("changePackage")}
                 </Button>
               </div>
             }
           >
             <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Item term="Package">{sub.plan_name}</Item>
-              <Item term="Pays">{CYCLE_LABEL[sub.billing_cycle] ?? sub.billing_cycle}</Item>
-              <Item term="Price">
+              <Item term={t("package")}>{sub.plan_name}</Item>
+              <Item term={t("pays")}>{labels.billingCycle(sub.billing_cycle)}</Item>
+              <Item term={t("price")}>
                 {money(sub.price_amount, sub.currency)}
-                {Number(sub.discount_amount) > 0 && <span className="text-ink-muted"> − {money(sub.discount_amount, sub.currency)} discount</span>}
+                {Number(sub.discount_amount) > 0 && <span className="text-ink-muted">{t("discountOff", { amount: money(sub.discount_amount, sub.currency) })}</span>}
               </Item>
-              <Item term="Started">{showDay(sub.start_date)}</Item>
-              <Item term={sub.status === "TRIAL" ? "Trial ends" : "Paid until"}>
+              <Item term={t("started")}>{showDay(sub.start_date)}</Item>
+              <Item term={sub.status === "TRIAL" ? t("trialEnds") : t("paidUntil")}>
                 {showDay(sub.expiry_date)} <span className="text-ink-muted">({daysText(sub.days_remaining)})</span>
               </Item>
-              <Item term="Grace period">{sub.grace_period_days} days after expiry</Item>
+              <Item term={t("gracePeriod")}>{t("graceAfter", { count: sub.grace_period_days })}</Item>
             </dl>
             <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
               {sub.status === "SUSPENDED" ? (
@@ -132,62 +139,62 @@ export function TenantDetailView() {
                   loading={reactivate.isPending}
                   onClick={() => reactivate.mutate(sub.id)}
                 >
-                  Reactivate
+                  {t("reactivate")}
                 </Button>
               ) : (
                 <Button size="sm" variant="ghost" icon={Ban} onClick={() => setDialog("suspend")}>
-                  Suspend
+                  {t("suspend")}
                 </Button>
               )}
               <Button size="sm" variant="ghost" icon={XCircle} onClick={() => setDialog("cancel")}>
-                Cancel subscription
+                {t("cancelSub")}
               </Button>
             </div>
           </Panel>
         ) : (
-          <Alert tone="warning" title="No current subscription">
-            This business has no active or past-due subscription (it may have been cancelled), so it can&apos;t use the app.
+          <Alert tone="warning" title={t("noSub")}>
+            {t("noSubBody")}
           </Alert>
         )}
 
-        {ownerLogin && <LoginCard name={t.owner?.full_name ?? "the owner"} login={ownerLogin} onClose={() => setOwnerLogin(null)} />}
+        {ownerLogin && <LoginCard name={biz.owner?.full_name ?? t("theOwner")} login={ownerLogin} onClose={() => setOwnerLogin(null)} />}
         {resetOwner.isError && <Alert tone="error">{errorText(resetOwner.error)}</Alert>}
 
         <Panel
-          title="Business details"
+          title={t("businessDetails")}
           actions={
             <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setDialog("business")}>
-              Edit
+              {t("edit")}
             </Button>
           }
         >
           <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Item term="Business name">{t.business_name}</Item>
-            <Item term="Registered name">{t.legal_name || "—"}</Item>
-            <Item term="PAN / VAT number">{t.tax_number || "—"}</Item>
-            <Item term="Phone">{t.phone || "—"}</Item>
-            <Item term="Email">{t.email || "—"}</Item>
-            <Item term="VAT registered">{t.vat_registered ? "Yes" : "No"}</Item>
-            <Item term="Owner">
-              {t.owner ? (
+            <Item term={t("businessName")}>{biz.business_name}</Item>
+            <Item term={t("registeredName")}>{biz.legal_name || "—"}</Item>
+            <Item term={t("taxNumber")}>{biz.tax_number || "—"}</Item>
+            <Item term={t("phone")}>{biz.phone || "—"}</Item>
+            <Item term={t("email")}>{biz.email || "—"}</Item>
+            <Item term={t("vatRegistered")}>{biz.vat_registered ? t("yes") : t("no")}</Item>
+            <Item term={t("owner")}>
+              {biz.owner ? (
                 <>
-                  {t.owner.full_name}
-                  <span className="block text-sm text-ink-muted">{t.owner.email}</span>
-                  {t.owner.phone && <span className="block text-sm text-ink-muted">{t.owner.phone}</span>}
+                  {biz.owner.full_name}
+                  <span className="block text-sm text-ink-muted">{biz.owner.email}</span>
+                  {biz.owner.phone && <span className="block text-sm text-ink-muted">{biz.owner.phone}</span>}
                   <span className="mt-2 flex flex-wrap items-center gap-2">
                     {confirmReset ? (
                       <>
-                        <span className="text-sm text-ink-muted">Their old password stops working.</span>
+                        <span className="text-sm text-ink-muted">{t("oldPasswordStops")}</span>
                         <Button size="sm" variant="danger" loading={resetOwner.isPending} onClick={() => resetOwner.mutate()}>
-                          Yes, reset
+                          {t("yesReset")}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>
-                          Cancel
+                          {t("cancel")}
                         </Button>
                       </>
                     ) : (
                       <Button size="sm" variant="secondary" icon={KeyRound} onClick={() => setConfirmReset(true)}>
-                        Reset login
+                        {t("resetLogin")}
                       </Button>
                     )}
                   </span>
@@ -196,35 +203,35 @@ export function TenantDetailView() {
                 "—"
               )}
             </Item>
-            <Item term="Joined">{adDay(t.created_at)}</Item>
+            <Item term={t("joined")}>{d.adDay(biz.created_at)}</Item>
           </dl>
         </Panel>
 
-        <Panel title="Payments">
-          {t.payments.length === 0 ? (
-            <p className="text-ink-muted">No payments recorded yet.</p>
+        <Panel title={t("payments")}>
+          {biz.payments.length === 0 ? (
+            <p className="text-ink-muted">{t("noPayments")}</p>
           ) : (
-            <div role="region" aria-label="Payments" tabIndex={0} className="-mx-5 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+            <div role="region" aria-label={t("payments")} tabIndex={0} className="-mx-5 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
               <Table variant="plain" minWidth={620}>
                 <Thead className="border-b border-line">
                   <Tr>
-                    <Th className="px-5 py-2">Receipt</Th>
-                    <Th className="px-5 py-2">Paid on</Th>
-                    <Th className="px-5 py-2">Method</Th>
-                    <Th className="px-5 py-2">Covers</Th>
-                    <Th align="right" className="px-5 py-2">Amount</Th>
+                    <Th className="px-5 py-2">{t("colReceipt")}</Th>
+                    <Th className="px-5 py-2">{t("colPaidOn")}</Th>
+                    <Th className="px-5 py-2">{t("colMethod")}</Th>
+                    <Th className="px-5 py-2">{t("colCovers")}</Th>
+                    <Th align="right" className="px-5 py-2">{t("colAmount")}</Th>
                   </Tr>
                 </Thead>
                 <Tbody>
-                  {t.payments.map((p) => (
+                  {biz.payments.map((p) => (
                     <Tr key={p.id}>
                       <Td numeric className="px-5 py-2.5 text-ink">
                         {p.receipt_number}
-                        {p.voided_at && <span className="ml-2 text-danger">void</span>}
+                        {p.voided_at && <span className="ml-2 text-danger">{t("void")}</span>}
                       </Td>
-                      <Td className="px-5 py-2.5 text-ink-muted">{adDay(p.paid_at)}</Td>
+                      <Td className="px-5 py-2.5 text-ink-muted">{d.adDay(p.paid_at)}</Td>
                       <Td className="px-5 py-2.5 text-ink-muted">
-                        {SUBSCRIPTION_PAYMENT_METHODS.find(([k]) => k === p.payment_method)?.[1] ?? p.payment_method}
+                        {t.has(`method_${p.payment_method}`) ? t(`method_${p.payment_method}`) : p.payment_method}
                         {p.transaction_reference && <span className="block text-xs">{p.transaction_reference}</span>}
                       </Td>
                       <Td className="px-5 py-2.5 text-ink-muted">
@@ -239,18 +246,18 @@ export function TenantDetailView() {
           )}
         </Panel>
 
-        {t.history.length > 0 && (
-          <Panel title="History">
+        {biz.history.length > 0 && (
+          <Panel title={t("history")}>
             <ol className="space-y-3">
-              {t.history.map((h) => (
+              {biz.history.map((h) => (
                 <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                   <span className="text-ink">
                     {describeEvent(h)}
                     {h.reason && <span className="text-ink-muted"> — {h.reason}</span>}
                   </span>
                   <span className="text-sm text-ink-subtle">
-                    {adDateTime(h.created_at)}
-                    {h.actor_type === "system" && " · automatic"}
+                    {d.adDateTime(h.created_at)}
+                    {h.actor_type === "system" && ` · ${t("automatic")}`}
                   </span>
                 </li>
               ))}
@@ -265,7 +272,7 @@ export function TenantDetailView() {
       {(dialog === "suspend" || dialog === "cancel") && sub && (
         <StatusDialog action={dialog} sub={sub} onClose={() => setDialog(null)} onDone={done} />
       )}
-      {dialog === "business" && <BusinessDialog tenant={t} onClose={() => setDialog(null)} onDone={done} />}
+      {dialog === "business" && <BusinessDialog tenant={biz} onClose={() => setDialog(null)} onDone={done} />}
     </PageFrame>
   );
 }

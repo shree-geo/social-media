@@ -1,5 +1,7 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { useLabels } from "@/hooks/use-labels";
 import { cx } from "@/lib/cx";
 
 const PILL = {
@@ -44,18 +46,12 @@ const SUBSCRIPTION_TONE: Record<string, keyof typeof PILL> = {
   CANCELLED: "neutral",
 };
 
-const SUBSCRIPTION_LABEL: Record<string, string> = {
-  TRIAL: "Trial",
-  ACTIVE: "Active",
-  GRACE: "Grace period",
-  EXPIRED: "Expired",
-  SUSPENDED: "Suspended",
-  CANCELLED: "Cancelled",
-};
-
+/** Used only inside the language scope (the business app and the admin console). */
 export function SubscriptionPill({ status }: { status: string | null }) {
-  if (!status) return <Pill>No subscription</Pill>;
-  return <Pill tone={SUBSCRIPTION_TONE[status] ?? "neutral"}>{SUBSCRIPTION_LABEL[status] ?? status}</Pill>;
+  const t = useTranslations("Admin");
+  const labels = useLabels();
+  if (!status) return <Pill>{t("noSubscription")}</Pill>;
+  return <Pill tone={SUBSCRIPTION_TONE[status] ?? "neutral"}>{labels.subscriptionStatus(status)}</Pill>;
 }
 
 export { cx };

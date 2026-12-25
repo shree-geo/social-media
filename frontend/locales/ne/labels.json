@@ -115,6 +115,44 @@
       "DELIVERY": "आफ्नै डेलिभरी",
       "ACCOUNTANT": "इन्भ्वाइस र भुक्तानी",
       "VIEWER": "हेर्न सक्छन्, बदल्न सक्दैनन्"
+    },
+    "SubscriptionStatus": {
+      "TRIAL": "परीक्षण",
+      "ACTIVE": "सक्रिय",
+      "GRACE": "छुटको अवधि",
+      "EXPIRED": "म्याद सकियो",
+      "SUSPENDED": "निलम्बित",
+      "CANCELLED": "रद्द"
+    },
+    "BillingCycle": {
+      "monthly": "मासिक",
+      "quarterly": "हरेक ३ महिना",
+      "half_yearly": "हरेक ६ महिना",
+      "yearly": "वार्षिक"
+    },
+    "PlanLimit": {
+      "max_users": "कर्मचारीका लगइन",
+      "max_products": "सामान",
+      "max_monthly_orders": "मासिक अर्डर",
+      "max_messenger_pages": "फेसबुक पेज",
+      "max_whatsapp_numbers": "ह्वाट्सएप नम्बर",
+      "max_instagram_accounts": "इन्स्टाग्राम खाता"
+    },
+    "EmailKind": {
+      "setup_invite": "पासवर्ड राख्ने लिङ्क",
+      "password_reset": "पासवर्ड रिसेट",
+      "verify_email": "इमेल पुष्टि",
+      "password_changed": "पासवर्ड बदलिएको सूचना",
+      "mfa_enabled": "दुई-चरण खोलियो",
+      "mfa_disabled": "दुई-चरण बन्द भयो",
+      "mfa_recovery_used": "रिकभरी कोड प्रयोग भयो",
+      "mfa_reset": "दुई-चरण रिसेट",
+      "renewal_reminder": "नवीकरणको सम्झना"
+    },
+    "PlatformRole": {
+      "PLATFORM_SUPER_ADMIN": "सुपर एडमिन",
+      "PLATFORM_ADMIN": "एडमिन",
+      "PLATFORM_SUPPORT": "सहयोग"
     }
   }
 }

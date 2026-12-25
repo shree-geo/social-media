@@ -1,9 +1,6 @@
-import { ApiError } from "@/lib/api";
-import { adDay } from "@/lib/dates";
-import { CYCLE_MONTHS, type SubscriptionEvent } from "@/lib/platform";
+import { adDay, type DateLabels, EN_LABELS } from "@/lib/dates";
+import { CYCLE_MONTHS } from "@/lib/platform";
 import { formatMoney } from "@/lib/sales";
-
-export const errorText = (err: unknown) => (err instanceof ApiError ? err.message : "That didn't work. Check your connection and try again.");
 
 /* Dates are plain YYYY-MM-DD calendar days; never let a timezone shift them. */
 
@@ -18,8 +15,8 @@ export function formatDay(value: string | Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function showDay(value: string | null): string {
-  return value ? adDay(parseDay(value)) : "—";
+export function showDay(value: string | null, labels: DateLabels = EN_LABELS): string {
+  return value ? adDay(parseDay(value), labels) : "—";
 }
 
 export function addDays(value: string, days: number): string {
@@ -50,39 +47,3 @@ export function todayDay(): string {
 export function money(amount: string, currency = "NPR"): string {
   return formatMoney(amount, currency);
 }
-
-export function daysText(days: number): string {
-  if (days < 0) return `ended ${-days} day${days === -1 ? "" : "s"} ago`;
-  if (days === 0) return "ends today";
-  return `${days} day${days === 1 ? "" : "s"} left`;
-}
-
-/* Page ---------------------------------------------------------------------------------- */
-
-export const STATUS_WORD: Record<string, string> = {
-  TRIAL: "trial",
-  ACTIVE: "active",
-  GRACE: "grace period",
-  EXPIRED: "expired",
-  SUSPENDED: "suspended",
-  CANCELLED: "cancelled",
-};
-
-export function describeEvent(h: SubscriptionEvent): string {
-  switch (h.event_type) {
-    case "created":
-      return `Subscription started on ${h.to_plan_name ?? "a package"}, until ${showDay(h.to_expiry_date)}`;
-    case "renewed":
-      return `Renewed until ${showDay(h.to_expiry_date)}`;
-    case "plan_changed":
-      return h.from_plan_name === h.to_plan_name
-        ? `Payment schedule or price changed on ${h.to_plan_name ?? "the package"}`
-        : `Package changed from ${h.from_plan_name ?? "?"} to ${h.to_plan_name ?? "?"}`;
-    case "dates_changed":
-      return `Expiry moved from ${showDay(h.from_expiry_date)} to ${showDay(h.to_expiry_date)}`;
-    case "status_changed":
-      return `Status changed from ${STATUS_WORD[h.from_status ?? ""] ?? h.from_status} to ${STATUS_WORD[h.to_status ?? ""] ?? h.to_status}`;
-  }
-}
-
-/* Dialogs --------------------------------------------------------------------------------- */

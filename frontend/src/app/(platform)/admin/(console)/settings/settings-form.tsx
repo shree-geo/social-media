@@ -2,7 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -15,19 +16,22 @@ import { useToast } from "@/components/toast";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import type { SiteContact } from "@/lib/site-contact";
 
-const schema = z.object({
-  support_phone: z.union([
-    z
-      .string()
-      .trim()
-      .regex(/^\+?[0-9 ()-]{6,30}$/, "Enter a phone number like +977 9851234567"),
-    z.literal(""),
-  ]),
-  support_email: z.union([z.email("Enter a valid email"), z.literal("")]),
-});
-type Values = z.infer<typeof schema>;
+const makeSchema = (words: { phone: string; email: string }) =>
+  z.object({
+    support_phone: z.union([
+      z
+        .string()
+        .trim()
+        .regex(/^\+?[0-9 ()-]{6,30}$/, words.phone),
+      z.literal(""),
+    ]),
+    support_email: z.union([z.email(words.email), z.literal("")]),
+  });
+type Values = z.infer<ReturnType<typeof makeSchema>>;
 
 export function SettingsForm() {
+  const t = useTranslations("Admin");
+  const schema = useMemo(() => makeSchema({ phone: t("phoneError"), email: t("emailError") }), [t]);
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ["platform-me"], queryFn: () => api<PlatformMe>("platform", "GET", "/api/v1/platform/auth/me") });
   const settings = useQuery({
@@ -53,33 +57,32 @@ export function SettingsForm() {
       });
       queryClient.setQueryData(["platform-settings"], result);
       void queryClient.invalidateQueries({ queryKey: ["site-contact"] });
-      toast({ title: "Saved", description: "The website now shows the new contact details." });
+      toast({ title: t("saved"), description: t("savedBody") });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Can't reach the server. Check your connection and try again.");
+      setError(err instanceof ApiError ? err.message : t("offline"));
     }
   });
 
   return (
     <PageFrame as="div" width="form">
-      <PageHeader title="Settings" description="Platform-wide details. Changes show on the website and login screens straight away." />
+      <PageHeader title={t("stTitle")} description={t("stDesc")} />
       {error && <Alert>{error}</Alert>}
-      {me.data && !canEdit && <Alert tone="warning">Only a super admin can change these settings.</Alert>}
+      {me.data && !canEdit && <Alert tone="warning">{t("stOnlySuper")}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
-        <h2 className="text-lg font-semibold text-ink">Support contact</h2>
+        <h2 className="text-lg font-semibold text-ink">{t("support")}</h2>
         <p className="mt-1 mb-6 text-sm text-ink-muted">
-          Shown on the Contact us page, in the footer, the privacy policy and on the login screens. The phone number is also used for the
-          WhatsApp button. Leave a field empty to hide it.
+          {t("supportBody")}
         </p>
         <fieldset disabled={!canEdit} className="grid gap-x-4 sm:grid-cols-2">
           <Field
-            label="Support phone"
+            label={t("supportPhone")}
             inputMode="tel"
             placeholder="+977 9851234567"
             error={errors.support_phone?.message}
             {...form.register("support_phone")}
           />
           <Field
-            label="Support email"
+            label={t("supportEmail")}
             type="email"
             placeholder="support@myleadtoday.cloud"
             error={errors.support_email?.message}
@@ -89,7 +92,7 @@ export function SettingsForm() {
         {canEdit && (
           <div className="flex justify-end pt-2">
             <Button type="submit" loading={isSubmitting}>
-              Save
+              {t("save")}
             </Button>
           </div>
         )}

@@ -54,3 +54,10 @@ production build, Chrome check in both languages, tracker row, then ask before c
 - `ErrorPanel` is shared with pages outside the language scope, so it takes `retryLabel` and `referenceLabel` as props (English defaults). The tenant `error.tsx` passes translated words (`States.pageError`, `tryAgain`, `referenceLabel`, `goHome`).
 - Server-written text stays as sent: why a message was not delivered, and the "24 hours have passed" note.
 - Quick chip, side box and loading page have no words of their own.
+
+## 3f as built
+- Three files: `admin.json` (shell, overview, lists, settings, account), `admin-business.json` (business page, history lines, all dialogs), `admin-forms.json` (add business, new package, emails, failed incoming).
+- `Labels` gained SubscriptionStatus, BillingCycle, PlanLimit, EmailKind, PlatformRole. `lib/platform.ts` now only keeps the codes (`CYCLES`, `LIMIT_KEYS`, `SUBSCRIPTION_PAYMENT_METHODS`); `useAdminText` gives dates, time left, history lines and the error fallback.
+- Form checks (zod) are built inside the component so their messages follow the screen language.
+- Server-written text stays as sent (error messages, email send errors, webhook error text). Business and package names are data.
+- Not seen in a browser: every page behind the super-admin login. Verified by lint, types, locale check and the production build only.

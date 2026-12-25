@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,14 +12,19 @@ import { Spinner } from "@/components/atoms/spinner";
 import { Alert } from "@/components/molecules/alert";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
+import { useLabels } from "@/hooks/use-labels";
 import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { adDay, bsDay } from "@/lib/dates";
-import { CYCLE_LABEL, type AttentionItem, type MoneyTotal, type Overview } from "@/lib/platform";
+import { type AttentionItem, type MoneyTotal, type Overview } from "@/lib/platform";
 import { currencyPrefix, formatMoney } from "@/lib/sales";
 
-const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+/** Server text as sent; our own fallback follows the screen language. */
+function useMessage() {
+  const t = useTranslations("Admin");
+  return (e: unknown) => (e instanceof ApiError ? e.message : t("failed"));
+}
 
 const money = (totals: MoneyTotal[]) =>
   totals.length === 0 ? "Rs. 0" : totals.map((t) => `${currencyPrefix(t.currency)} ${formatMoney(t.amount)}`).join(" + ");
@@ -33,11 +39,14 @@ function Tile({ label, value, hint, tone }: { label: string; value: string; hint
   );
 }
 
-function when(item: AttentionItem): string {
-  const d = item.days_remaining;
-  if (d < 0) return `${-d} day${d === -1 ? "" : "s"} ago`;
-  if (d === 0) return "Today";
-  return `In ${d} day${d === 1 ? "" : "s"}`;
+function useWhen() {
+  const t = useTranslations("Admin");
+  return (item: AttentionItem): string => {
+    const d = item.days_remaining;
+    if (d < 0) return t("daysAgo", { count: -d });
+    if (d === 0) return t("today");
+    return t("inDays", { count: d });
+  };
 }
 
 function ContactCell({ item }: { item: AttentionItem }) {
@@ -60,6 +69,9 @@ function ContactCell({ item }: { item: AttentionItem }) {
 }
 
 function AttentionTable({ items, empty, label }: { items: AttentionItem[]; empty: string; label: string }) {
+  const t = useTranslations("Admin");
+  const labels = useLabels();
+  const when = useWhen();
   if (items.length === 0) {
     return (
       <div className="flex items-center gap-2 rounded-panel border border-line bg-surface px-4 py-6 text-ink-muted">
@@ -73,11 +85,11 @@ function AttentionTable({ items, empty, label }: { items: AttentionItem[]; empty
       <Table minWidth={760}>
         <Thead>
           <Tr>
-            <Th>Business</Th>
-            <Th>Package</Th>
-            <Th>Runs out</Th>
-            <Th align="right">Renewal</Th>
-            <Th>Owner</Th>
+            <Th>{t("colBusiness")}</Th>
+            <Th>{t("colPackage")}</Th>
+            <Th>{t("colRunsOut")}</Th>
+            <Th align="right">{t("colRenewal")}</Th>
+            <Th>{t("colOwner")}</Th>
           </Tr>
         </Thead>
         <Tbody>
@@ -93,7 +105,7 @@ function AttentionTable({ items, empty, label }: { items: AttentionItem[]; empty
               </Td>
               <Td className="text-ink-muted">
                 {item.plan_name}
-                <p className="text-xs text-ink-subtle">{CYCLE_LABEL[item.billing_cycle] ?? item.billing_cycle}</p>
+                <p className="text-xs text-ink-subtle">{labels.billingCycle(item.billing_cycle)}</p>
               </Td>
               <Td title={adDay(item.expiry_date)}>
                 <p className={cx("tabular font-medium", item.days_remaining <= 3 ? "text-attention-ink" : "text-ink")}>{when(item)}</p>
@@ -114,6 +126,8 @@ function AttentionTable({ items, empty, label }: { items: AttentionItem[]; empty
 }
 
 export function OverviewView() {
+  const t = useTranslations("Admin");
+  const message = useMessage();
   const router = useRouter();
   const [days, setDays] = useState(14);
   const me = useQuery({ queryKey: ["platform-me"], queryFn: () => api<PlatformMe>("platform", "GET", "/api/v1/platform/auth/me") });
@@ -131,28 +145,28 @@ export function OverviewView() {
   const data = overview.data;
   return (
     <PageFrame as="div" width="wide">
-      <PageHeader title="Overview" description="How the platform is doing, and which businesses need a call." />
+      <PageHeader title={t("ovTitle")} description={t("ovDesc")} />
       {overview.isPending && <Spinner />}
       {overview.isError && <Alert>{message(overview.error)}</Alert>}
       {data && (
         <>
           <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Tile
-              label="Monthly recurring revenue"
+              label={t("mrr")}
               value={money(data.mrr)}
-              hint="Paying businesses: package price minus discount, spread per month. Trials and lapsed businesses are not counted."
+              hint={t("mrrHint")}
             />
             <Tile
-              label="At risk"
+              label={t("atRisk")}
               value={money(data.at_risk)}
-              hint="Monthly value of businesses in their grace period"
+              hint={t("atRiskHint")}
               tone={data.at_risk.length > 0 ? "attention" : undefined}
             />
-            <Tile label="Paying businesses" value={String(data.counts.ACTIVE ?? 0)} hint={`${data.counts.TRIAL ?? 0} on trial`} />
+            <Tile label={t("paying")} value={String(data.counts.ACTIVE ?? 0)} hint={t("onTrial", { count: data.counts.TRIAL ?? 0 })} />
             <Tile
-              label="Lapsed or suspended"
+              label={t("lapsed")}
               value={String((data.counts.GRACE ?? 0) + (data.counts.EXPIRED ?? 0) + (data.counts.SUSPENDED ?? 0))}
-              hint={`${data.counts.GRACE ?? 0} grace · ${data.counts.EXPIRED ?? 0} expired · ${data.counts.SUSPENDED ?? 0} suspended`}
+              hint={t("lapsedHint", { grace: data.counts.GRACE ?? 0, expired: data.counts.EXPIRED ?? 0, suspended: data.counts.SUSPENDED ?? 0 })}
             />
           </div>
 
@@ -160,11 +174,11 @@ export function OverviewView() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
                 <CalendarClock className="size-5 text-ink-muted" aria-hidden />
-                Running out soon
+                {t("runningOut")}
                 <span className="tabular text-sm font-normal text-ink-muted">{data.expiring.length}</span>
               </h2>
               <label className="flex items-center gap-2 text-sm text-ink-muted">
-                Show the next
+                {t("showNext")}
                 <select
                   value={days}
                   onChange={(e) => setDays(Number(e.target.value))}
@@ -172,21 +186,21 @@ export function OverviewView() {
                 >
                   {[7, 14, 30, 60, 90].map((n) => (
                     <option key={n} value={n}>
-                      {n} days
+                      {t("daysOption", { count: n })}
                     </option>
                   ))}
                 </select>
               </label>
             </div>
-            <AttentionTable label="Running out soon" items={data.expiring} empty={`Nobody runs out in the next ${data.expiring_within_days} days.`} />
+            <AttentionTable label={t("runningOut")} items={data.expiring} empty={t("nobodyRunsOut", { days: data.expiring_within_days })} />
           </section>
 
           <section>
             <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
-              Overdue: grace or expired
+              {t("overdue")}
               <span className="tabular text-sm font-normal text-ink-muted">{data.overdue.length}</span>
             </h2>
-            <AttentionTable label="Overdue" items={data.overdue} empty="No overdue businesses." />
+            <AttentionTable label={t("overdue")} items={data.overdue} empty={t("noOverdue")} />
           </section>
         </>
       )}
