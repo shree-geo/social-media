@@ -1,6 +1,7 @@
 import { NewTenantForm } from "./new-tenant-form";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Add a business · Admin" };
+export const generateMetadata = () => pageTitle("add_a_business_admin");
 
 export default function NewTenantPage() {
   return <NewTenantForm />;

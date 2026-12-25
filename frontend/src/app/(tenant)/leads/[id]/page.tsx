@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { Spinner } from "@/components/atoms/spinner";
 
 import { LeadDetail } from "./lead-detail";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Lead" };
+export const generateMetadata = () => pageTitle("lead");
 
 export default function LeadPage() {
   return (

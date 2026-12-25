@@ -75,3 +75,11 @@ production build, Chrome check in both languages, tracker row, then ask before c
 - Legal pages (privacy, terms, data deletion) stay English; in Nepali mode a short Nepali note at the top says the full text is in English. `ReachUs` has an `english` option so the sentences inside them stay English.
 - Lists of strings are written as `_p1`, `_p2`, ... keys; `t.raw` arrays did not survive the Nepali-over-English merge.
 - The public site now renders per request (language cookie), same as the app; it was static before.
+
+## 3g-3 as built
+- Tab titles: `export const generateMetadata = () => pageTitle("key")` in 46 pages; words in `titles.json`.
+- Not found page reads the language on the server, in its own Suspense so the rest stays static.
+- Root crash page, global crash page and toast labels sit outside the language scope, so `hooks/use-error-words.ts` holds a tiny English/Nepali word list and reads only the language cookie.
+- Suspended-account notice uses `Site` messages (it renders inside the app's scope).
+- 3g-2 (legal pages) was decided as: stay English with a Nepali note, so nothing more is needed there.
+- Not seen on screen: suspended notice and the two crash screens (they need a suspended account or a crash).

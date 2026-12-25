@@ -2,6 +2,7 @@
 
 import * as RadixToast from "@radix-ui/react-toast";
 import { AlertCircle, CheckCircle2, Info, X, type LucideIcon } from "lucide-react";
+import { useErrorWords } from "@/hooks/use-error-words";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 /**
@@ -28,6 +29,7 @@ export function useToast() {
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const w = useErrorWords();
   const [items, setItems] = useState<Item[]>([]);
   const toast = useCallback((input: ToastInput) => {
     const item: Item = { ...input, tone: input.tone ?? "success", id: Date.now() + Math.random() };
@@ -38,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext.Provider value={value}>
-      <RadixToast.Provider label="Notifications" swipeDirection="down">
+      <RadixToast.Provider label={w.notifications} swipeDirection="down">
         {children}
         {items.map((item) => {
           const { box, icon: Icon, ms } = TONES[item.tone];
@@ -58,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 )}
               </div>
               <RadixToast.Close
-                aria-label="Dismiss"
+                aria-label={w.dismiss}
                 className="-m-1 grid size-8 shrink-0 place-items-center rounded-control hover:bg-surface/50"
               >
                 <X className="size-4" aria-hidden />

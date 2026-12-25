@@ -1,6 +1,7 @@
 import { Dashboard } from "./dashboard";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Home" };
+export const generateMetadata = () => pageTitle("home");
 
 export default function DashboardPage() {
   return (

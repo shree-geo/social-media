@@ -45,6 +45,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 31 | High | Activity log, follow-ups, not-sent list and the page-crash screen were English only (Stage 6b step 3e) | activity, follow-ups, not sent, tenant error page | next-intl, `audit.json`, `followups.json`, `not-sent.json`, `useAuditText`; error panel takes its words as props | Done, awaiting commit |
 | 32 | High | Platform admin console was English only (Stage 6b step 3f) | admin shell, overview, businesses, business page and dialogs, packages, emails, failed incoming, settings, account | next-intl, `admin.json`, `admin-business.json`, `admin-forms.json`, `useAdminText`; subscription, billing-cycle, limit, email-kind and role words in `Labels` | Done, awaiting commit; checked by build only (needs super-admin login for a browser check) |
 | 33 | High | Public website was English only, with no language switch (Stage 6b step 3g-1) | header, footer, home, about, contact, contact cards, legal-page note | `site.json`; English/नेपाली switch in the site header and phone menu; the three legal pages stay English with a Nepali note | Done, awaiting commit |
+| 34 | Medium | Browser-tab titles, not-found page, root crash screens, toasts and the suspended-account notice were English only (Stage 6b step 3g-3) | all pages' tab titles, not found, crash screens, notifications, suspended notice | `titles.json` + `pageTitle()`; `useErrorWords` (cookie only) for screens outside the language scope | Done, awaiting commit |
 
 ## Open items
 

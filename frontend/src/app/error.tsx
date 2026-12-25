@@ -1,18 +1,22 @@
 "use client";
 
+import { useErrorWords } from "@/hooks/use-error-words";
 import { ErrorPanel } from "@/components/molecules/error-panel";
 
 /** Crash on the public site or the sign-in pages. */
 export default function RootError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const w = useErrorWords();
   return (
     <main className="min-h-dvh bg-paper">
       <ErrorPanel
-        title="Something went wrong"
+        title={w.title}
         onRetry={reset}
-        links={[{ href: "/", label: "Go to the home page" }]}
+        retryLabel={w.retry}
+        referenceLabel={w.reference}
+        links={[{ href: "/", label: w.home }]}
         reference={error.digest}
       >
-        This page could not be shown. Try again in a moment.
+        {w.body}
       </ErrorPanel>
     </main>
   );
