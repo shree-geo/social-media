@@ -89,6 +89,14 @@
       "bank_transfer": "बैंक ट्रान्सफर",
       "cheque": "चेक",
       "other": "अन्य"
+    },
+    "DeliveryAction": {
+      "PICKED_UP": "कुरियरले उठायो",
+      "OUT_FOR_DELIVERY": "बाटोमा छ",
+      "DELIVERED": "डेलिभर भयो",
+      "FAILED": "डेलिभर गर्न सकिएन",
+      "RETURNED": "ग्राहकले फिर्ता गरे",
+      "CANCELLED": "डेलिभरी रद्द गर्नुहोस्"
     }
   }
 }

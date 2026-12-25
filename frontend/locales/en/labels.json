@@ -89,6 +89,14 @@
       "bank_transfer": "Bank transfer",
       "cheque": "Cheque",
       "other": "Other"
+    },
+    "DeliveryAction": {
+      "PICKED_UP": "Courier picked up",
+      "OUT_FOR_DELIVERY": "On the way",
+      "DELIVERED": "Delivered",
+      "FAILED": "Couldn't deliver",
+      "RETURNED": "Customer returned it",
+      "CANCELLED": "Cancel delivery"
     }
   }
 }

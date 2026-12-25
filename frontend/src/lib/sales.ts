@@ -1,7 +1,5 @@
 import { type StageTone } from "@/components/atoms/pill";
 
-import { CHANNEL_LABEL } from "./channel-meta";
-
 export type Variant = {
   id: string;
   sku: string;
@@ -141,22 +139,6 @@ export const PAYMENT_TONE: Record<string, StageTone> = {
 
 export const NEEDS_REASON = new Set(["CANCELLED", "REJECTED", "RETURNED"]);
 
-export const SOURCE_LABEL: Record<string, string> = {
-  ...CHANNEL_LABEL,
-  phone: "Phone call",
-  walk_in: "Walk-in",
-  other: "Other",
-};
-
-export const LEAD_LABEL: Record<string, string> = {
-  tiktok: "TikTok",
-  facebook_post: "Facebook post",
-  instagram: "Instagram",
-  referral: "Someone referred them",
-  walk_in: "Saw the shop",
-  other: "Other",
-};
-
 export type Person = { id: string; name: string };
 
 export type OrderRef = {
@@ -207,23 +189,6 @@ export type Payment = {
   recorded_by: Person | null;
 };
 
-export const DELIVERY_METHOD_LABEL: Record<string, string> = {
-  own_staff: "Our staff",
-  courier: "Courier",
-  customer_pickup: "Customer picks up",
-};
-
-export const DELIVERY_STATUS_LABEL: Record<string, string> = {
-  PENDING: "Not assigned",
-  ASSIGNED: "Assigned",
-  PICKED_UP: "Picked up",
-  OUT_FOR_DELIVERY: "On the way",
-  DELIVERED: "Delivered",
-  FAILED: "Failed",
-  RETURNED: "Returned",
-  CANCELLED: "Cancelled",
-};
-
 export const DELIVERY_TONE: Record<string, StageTone> = {
   PENDING: "new",
   ASSIGNED: "confirmed",
@@ -235,28 +200,7 @@ export const DELIVERY_TONE: Record<string, StageTone> = {
   CANCELLED: "bad",
 };
 
-/** Button wording for each next delivery status. */
-export const DELIVERY_ACTION: Record<string, string> = {
-  PICKED_UP: "Courier picked up",
-  OUT_FOR_DELIVERY: "On the way",
-  DELIVERED: "Delivered",
-  FAILED: "Couldn't deliver",
-  RETURNED: "Customer returned it",
-  CANCELLED: "Cancel delivery",
-};
-
 export const DELIVERY_NEEDS_NOTE = new Set(["FAILED", "RETURNED", "CANCELLED"]);
-
-export const PAYMENT_METHOD_LABEL: Record<string, string> = {
-  cash: "Cash",
-  cod: "Cash on delivery",
-  esewa: "eSewa",
-  khalti: "Khalti",
-  fonepay: "Fonepay / QR",
-  bank_transfer: "Bank transfer",
-  cheque: "Cheque",
-  other: "Other",
-};
 
 export function addressText(address: Record<string, string> | null | undefined): string {
   return address ? Object.values(address).filter(Boolean).join(", ") : "";

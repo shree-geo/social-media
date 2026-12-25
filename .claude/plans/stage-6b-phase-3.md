@@ -1,0 +1,30 @@
+# Stage 6b phase 3: translate the rest of the app
+
+Goal: every screen that is still English gets Nepali, using the same pattern as phase 2
+(`locales/<lang>/<feature>.json`, one `useTranslations`, shared words via `useLabels`).
+Wording review by the user happens once, after phase 3 is done.
+
+Rules carried over: no barrel files, small steps with one commit each after the user's yes,
+Rs. stays, server error text stays English, keys in code and words in locale files.
+
+## Steps (about 2,900 lines in the tenant app, then admin and public)
+- 3a Deliveries, payments and the shared `components/fulfilment.tsx` (delivery, payment, void dialogs).
+- 3b Products (list, add product, variants, photo picker, extras).
+- 3c Channels (list, WhatsApp wizard, Messenger wizard and its parts).
+- 3d Staff, settings, business details, account, security panel.
+- 3e Activity, follow-ups, not-sent, tenant error and loading pages, small leftovers (quick chip, side box).
+- 3f Admin console (tenants, plans, overview, emails, deliveries, settings, dialogs).
+- 3g Public site, login card, contact form, toasts, root error pages, browser-tab titles.
+
+3f and 3g sit outside the language scope today (`IntlScope` wraps tenant, auth and admin only).
+Before 3g I will ask whether the public site should get a language switch and how.
+
+## Each step
+Plan note here ("as built"), locale files, `NAMESPACES`, lint, tsc, `npm run check:locales`,
+production build, Chrome check in both languages, tracker row, then ask before committing.
+
+## 3a as built
+- `locales/*/{fulfilment,deliveries,payments}.json`; `Labels.DeliveryAction` and `useLabels().deliveryAction`.
+- `components/fulfilment.tsx` uses a local `useErrorText()` (server message as sent, our fallback translated).
+- Removed unused English maps from `lib/sales.ts`: delivery action/method/status, payment method, source and lead labels.
+- Not seen on screen (needs data): the void-payment dialog and the delivery status buttons on a live delivery; both use the same keys as the dialogs that were checked.

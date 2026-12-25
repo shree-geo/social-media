@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -11,12 +12,15 @@ import { Checkbox } from "@/components/molecules/form-fields";
 import { LoadMore } from "@/components/molecules/load-more";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
+import { useLabels } from "@/hooks/use-labels";
 import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
-import { PAYMENT_METHOD_LABEL, formatMoney, type Payment } from "@/lib/sales";
+import { formatMoney, type Payment } from "@/lib/sales";
 
 export function PaymentsView() {
+  const t = useTranslations("Payments");
+  const labels = useLabels();
   const time = useTimeText();
   const [method, setMethod] = useState("");
   const [voided, setVoided] = useState(false);
@@ -37,25 +41,25 @@ export function PaymentsView() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader title="Payments" description="Money received and returned, as recorded on each order." />
+      <PageHeader title={t("title")} description={t("description")} />
       <FilterBar className="gap-x-4">
-        <FilterSelect label="Method" value={method} onChange={(e) => setMethod(e.target.value)}>
-          <option value="">Any method</option>
-          {Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => (
+        <FilterSelect label={t("method")} value={method} onChange={(e) => setMethod(e.target.value)}>
+          <option value="">{t("anyMethod")}</option>
+          {["cash", "cod", "esewa", "khalti", "fonepay", "bank_transfer", "cheque", "other"].map((value) => (
             <option key={value} value={value}>
-              {label}
+              {labels.paymentMethod(value)}
             </option>
           ))}
         </FilterSelect>
         <div className="-mb-5">
-          <Checkbox label="Show voided" checked={voided} onChange={(e) => setVoided(e.target.checked)} />
+          <Checkbox label={t("showVoided")} checked={voided} onChange={(e) => setVoided(e.target.checked)} />
         </div>
       </FilterBar>
 
       {payments.isPending ? null : items.length === 0 ? (
         <div className="rounded-panel border border-line bg-surface">
-          <EmptyState icon={Wallet} title="No payments recorded">
-            Record payments on each order as they come in: cash, eSewa, Khalti, bank transfer or cash on delivery.
+          <EmptyState icon={Wallet} title={t("emptyTitle")}>
+            {t("emptyBody")}
           </EmptyState>
         </div>
       ) : (
@@ -66,10 +70,10 @@ export function PaymentsView() {
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-ink">{p.order.customer.name}</span>
                   <span className="block truncate text-sm text-ink-muted">
-                    {PAYMENT_METHOD_LABEL[p.method] ?? p.method}
+                    {labels.paymentMethod(p.method)}
                     {p.reference && ` · ${p.reference}`} · <span className="tabular">{p.order.order_number}</span>
                   </span>
-                  {p.status === "voided" && <span className="block text-xs text-danger">Voided: {p.void_reason}</span>}
+                  {p.status === "voided" && <span className="block text-xs text-danger">{t("voided", { reason: p.void_reason ?? "" })}</span>}
                 </span>
                 <span className="text-right">
                   <span
