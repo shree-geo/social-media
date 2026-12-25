@@ -1,0 +1,27 @@
+{
+  "Followups": {
+    "title": "Follow-ups",
+    "description": "Drafted for you when a lead goes quiet, a payment is late or a delivery is delayed. Read, edit and send.",
+    "failed": "Something went wrong. Please try again.",
+    "sentTo": "Sent to {name}.",
+    "about": "About",
+    "kind_lead_silent": "No reply to a lead",
+    "kind_payment_overdue": "Payment overdue",
+    "kind_delivery_late": "Delivery late",
+    "hint_lead_silent": "The customer hasn't written back about this lead.",
+    "hint_payment_overdue": "This order still has money due.",
+    "hint_delivery_late": "This delivery is past its planned date.",
+    "messageNe": "Message (Nepali)",
+    "messageEn": "Message (English)",
+    "closedBody": "The 24-hour reply window for this chat has closed, so only an approved WhatsApp template can be sent.",
+    "openTheChat": "Open the chat",
+    "send": "Send",
+    "openChat": "Open chat",
+    "tomorrow": "Tomorrow",
+    "nextWeek": "Next week",
+    "dismiss": "Dismiss",
+    "drafted": "Drafted {when}. Nothing is sent until you press Send.",
+    "emptyTitle": "Nothing to follow up",
+    "emptyBody": "Customers are up to date. New drafts appear here when something needs a nudge."
+  }
+}

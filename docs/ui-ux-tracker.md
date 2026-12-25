@@ -42,6 +42,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 28 | High | Products were English only (Stage 6b step 3b: list, add product, options, stock, photo, website link) | products | next-intl, `products.json`; units in `labels.json` | Done, awaiting commit |
 | 29 | High | Channels list and the WhatsApp, Messenger and Instagram connect wizards were English only (Stage 6b step 3c) | channels, connect pages | next-intl, `channels.json`, `connect.json`, `useSetupError` hook | Done, awaiting commit |
 | 30 | High | Staff, settings, business details, account, two-step panel and the login-link card were English only (Stage 6b step 3d) | staff, settings, account, shared login card and security panel | next-intl, `staff.json`, `settings.json`, `account.json`, `login-card.json`; role hints in `labels.json` | Done, awaiting commit |
+| 31 | High | Activity log, follow-ups, not-sent list and the page-crash screen were English only (Stage 6b step 3e) | activity, follow-ups, not sent, tenant error page | next-intl, `audit.json`, `followups.json`, `not-sent.json`, `useAuditText`; error panel takes its words as props | Done, awaiting commit |
 
 ## Open items
 

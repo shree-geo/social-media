@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellOff, Send } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -17,11 +18,17 @@ import { useMe } from "@/components/tenant-shell";
 import { useToast } from "@/components/toast";
 import { useDates } from "@/hooks/use-dates";
 import { ApiError, api } from "@/lib/api";
-import { KIND_HINT, KIND_LABEL, subjectHref, type Followup } from "@/lib/followups";
+import { subjectHref, type Followup } from "@/lib/followups";
 
-const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+/** Server text as sent; our own fallback follows the screen language. */
+function useMessage() {
+  const t = useTranslations("Followups");
+  return (e: unknown) => (e instanceof ApiError ? e.message : t("failed"));
+}
 
 function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; onDone: (text: string) => void }) {
+  const t = useTranslations("Followups");
+  const message = useMessage();
   const d = useDates();
   const qc = useQueryClient();
   const [text, setText] = useState(item.body);
@@ -37,7 +44,7 @@ function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; o
   const send = useMutation({
     mutationFn: () => api("tenant", "POST", `/api/v1/followups/${item.id}/send`, { text: text.trim() === item.body ? null : text.trim() }),
     onSuccess: () => {
-      onDone(`Sent to ${item.customer_name}.`);
+      onDone(t("sentTo", { name: item.customer_name }));
       refresh();
     },
     onError: fail,
@@ -58,17 +65,17 @@ function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; o
   return (
     <Panel
       title={item.customer_name}
-      description={KIND_HINT[item.kind]}
-      actions={<Pill tone={item.kind === "lead_silent" ? "neutral" : "attention"}>{KIND_LABEL[item.kind]}</Pill>}
+      description={t(`hint_${item.kind}`)}
+      actions={<Pill tone={item.kind === "lead_silent" ? "neutral" : "attention"}>{t(`kind_${item.kind}`)}</Pill>}
     >
       <p className="text-sm text-ink-muted">
-        About{" "}
+        {t("about")}{" "}
         <Link href={subjectHref(item)} className="text-primary hover:underline">
           {item.subject_number}
         </Link>
       </p>
       <TextArea
-        label={item.language === "ne" ? "Message (Nepali)" : "Message (English)"}
+        label={item.language === "ne" ? t("messageNe") : t("messageEn")}
         value={text}
         onChange={(e) => setText(e.target.value)}
         disabled={!canWrite || closed}
@@ -76,9 +83,9 @@ function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; o
       />
       {closed && (
         <Alert tone="info">
-          The 24-hour reply window for this chat has closed, so only an approved WhatsApp template can be sent.{" "}
+          {t("closedBody")}{" "}
           <Link href={`/inbox/${item.conversation_id}`} className="font-medium underline">
-            Open the chat
+            {t("openTheChat")}
           </Link>
         </Alert>
       )}
@@ -86,33 +93,35 @@ function Card({ item, canWrite, onDone }: { item: Followup; canWrite: boolean; o
       <div className="flex flex-wrap items-center gap-2">
         {canWrite && !closed && (
           <Button icon={Send} loading={send.isPending} disabled={busy || !text.trim()} onClick={() => send.mutate()}>
-            Send
+            {t("send")}
           </Button>
         )}
         <Link href={`/inbox/${item.conversation_id}`} className="px-2 text-sm text-primary hover:underline">
-          Open chat
+          {t("openChat")}
         </Link>
         {canWrite && (
           <>
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => snooze.mutate(1)}>
-              Tomorrow
+              {t("tomorrow")}
             </Button>
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => snooze.mutate(7)}>
-              Next week
+              {t("nextWeek")}
             </Button>
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => dismiss.mutate()}>
-              Dismiss
+              {t("dismiss")}
             </Button>
           </>
         )}
       </div>
-      <p className="text-xs text-muted">Drafted {d.dateTime(item.created_at)}. Nothing is sent until you press Send.</p>
+      <p className="text-xs text-muted">{t("drafted", { when: d.dateTime(item.created_at) })}</p>
     </Panel>
   );
 }
 
 /** Messages the system drafted for stalled leads, unpaid orders and late deliveries. A person sends them. */
 export function FollowupsView() {
+  const t = useTranslations("Followups");
+  const message = useMessage();
   const me = useMe();
   const toast = useToast();
   const canWrite = me.data?.permissions.includes("lead.write") ?? false;
@@ -125,16 +134,16 @@ export function FollowupsView() {
   return (
     <PageFrame width="narrow">
       <PageHeader
-        title="Follow-ups"
-        description="Drafted for you when a lead goes quiet, a payment is late or a delivery is delayed. Read, edit and send."
+        title={t("title")}
+        description={t("description")}
       />
       {list.isPending ? (
         <Spinner />
       ) : list.isError ? (
         <Alert tone="error">{message(list.error)}</Alert>
       ) : list.data.items.length === 0 ? (
-        <EmptyState icon={BellOff} title="Nothing to follow up">
-          Customers are up to date. New drafts appear here when something needs a nudge.
+        <EmptyState icon={BellOff} title={t("emptyTitle")}>
+          {t("emptyBody")}
         </EmptyState>
       ) : (
         <div className="space-y-4">

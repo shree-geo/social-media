@@ -47,3 +47,10 @@ production build, Chrome check in both languages, tracker row, then ask before c
 - `lib/staff.ts` now only lists the role codes. `components/login-card.tsx` and `components/security-panel.tsx` are shared with the admin console, so admin screens that use them already show Nepali when that language is chosen (the rest of admin stays English until 3f).
 - Checked in Chrome (Nepali): staff list and add form, settings (business details, orders, follow-up rules), account. Not clicked: edit/reset/disable buttons, the two-step setup flow.
 - Business details toast: title and text are translated before they are handed to the toast, so the toast needs no language of its own.
+
+## 3e as built
+- `locales/*/{audit,followups,not-sent}.json`; `hooks/use-audit.ts` (`useAuditText`: action names, group names, words in change lines). `lib/audit.ts` keeps the data rules; `lib/followups.ts` lost its English kind labels.
+- Unknown audit actions show the code made readable; unknown field names in change lines show the code made readable (English). Only common field names have Nepali words so far.
+- `ErrorPanel` is shared with pages outside the language scope, so it takes `retryLabel` and `referenceLabel` as props (English defaults). The tenant `error.tsx` passes translated words (`States.pageError`, `tryAgain`, `referenceLabel`, `goHome`).
+- Server-written text stays as sent: why a message was not delivered, and the "24 hours have passed" note.
+- Quick chip, side box and loading page have no words of their own.

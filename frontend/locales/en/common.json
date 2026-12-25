@@ -27,7 +27,12 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "Same as device",
-    "nextStep": "Next step"
+    "nextStep": "Next step",
+    "tryAgain": "Try again",
+    "pageError": "Something went wrong on this page",
+    "pageErrorBody": "Nothing you entered elsewhere is lost. Try again, and if it keeps happening, contact support.",
+    "goHome": "Go to Home",
+    "referenceLabel": "Reference"
   },
   "Roles": {
     "OWNER": "Owner",

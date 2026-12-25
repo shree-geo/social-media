@@ -12,6 +12,8 @@ export function ErrorPanel({
   onRetry,
   links = [],
   reference,
+  retryLabel = "Try again",
+  referenceLabel = "Reference",
 }: {
   icon?: LucideIcon;
   title: string;
@@ -20,6 +22,9 @@ export function ErrorPanel({
   links?: { href: string; label: string }[];
   /** Short code support can look up in the server log. */
   reference?: string;
+  /** Words for the buttons and code; pages inside the language scope pass them translated. */
+  retryLabel?: string;
+  referenceLabel?: string;
 }) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 py-16 text-center" role="alert">
@@ -31,7 +36,7 @@ export function ErrorPanel({
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {onRetry && (
           <Button icon={RotateCw} onClick={onRetry}>
-            Try again
+            {retryLabel}
           </Button>
         )}
         {links.map((link, index) => (
@@ -40,7 +45,7 @@ export function ErrorPanel({
           </Link>
         ))}
       </div>
-      {reference && <p className="mt-6 text-xs text-ink-subtle">Reference: {reference}</p>}
+      {reference && <p className="mt-6 text-xs text-ink-subtle">{referenceLabel}: {reference}</p>}
     </div>
   );
 }
