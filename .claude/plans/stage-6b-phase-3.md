@@ -61,3 +61,17 @@ production build, Chrome check in both languages, tracker row, then ask before c
 - Form checks (zod) are built inside the component so their messages follow the screen language.
 - Server-written text stays as sent (error messages, email send errors, webhook error text). Business and package names are data.
 - Not seen in a browser: every page behind the super-admin login. Verified by lint, types, locale check and the production build only.
+
+## 3g plan (public site and leftovers) - split in three commits
+- 3g-1 public pages: wrap `(site)` layout in `IntlScope`; header/footer/nav, ContactBand, PageIntro, contact cards and phone/email lines; home, about, contact pages. Language switch (existing `LanguageSwitch`) in the site header and in the phone menu and footer. Files: `site.json`, `site-pages.json`.
+- 3g-2 legal pages (privacy, terms, data deletion, about 470 lines): see the decision below.
+- 3g-3 leftovers: toast close/notification labels, suspended notice, shared table/pager words, tab titles via `generateMetadata` reading the cookie, root error pages and not-found (they sit outside the scope; get their own small scope).
+- Pages stay mostly static; only the language-reading part is dynamic (same pattern as the app).
+- Decisions needed: Nepali legal text (a draft by me is not legal advice and needs the user's lawyer), and whether tab titles follow the language.
+
+## 3g-1 as built
+- `(site)` layout is wrapped in `IntlScope`; header, footer, band, legal layout and the home/about/contact pages are server components using `getTranslations("Site")`. Home, about and contact titles follow the language (`generateMetadata`).
+- Language switch added to the site header (desktop and phone menu). It re-renders the page like in the app.
+- Legal pages (privacy, terms, data deletion) stay English; in Nepali mode a short Nepali note at the top says the full text is in English. `ReachUs` has an `english` option so the sentences inside them stay English.
+- Lists of strings are written as `_p1`, `_p2`, ... keys; `t.raw` arrays did not survive the Nepali-over-English merge.
+- The public site now renders per request (language cookie), same as the app; it was static before.

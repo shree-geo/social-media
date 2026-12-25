@@ -1,6 +1,7 @@
 "use client";
 
 import { Mail, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { phoneDigits, useSiteContact } from "@/lib/site-contact";
@@ -8,7 +9,8 @@ import { phoneDigits, useSiteContact } from "@/lib/site-contact";
 const LINK = "text-primary underline";
 
 /** Inline "email … or call …" for sentences; falls back to the contact page when nothing is set. */
-export function ReachUs({ linkClassName = LINK }: { linkClassName?: string }) {
+export function ReachUs({ linkClassName = LINK, english = false }: { linkClassName?: string; english?: boolean }) {
+  const t = useTranslations("Site");
   const { data } = useSiteContact();
   const email = data?.support_email;
   const phone = data?.support_phone;
@@ -22,21 +24,32 @@ export function ReachUs({ linkClassName = LINK }: { linkClassName?: string }) {
       {phone}
     </a>
   );
-  if (emailLink && phoneLink) {
+  if (english) {
+    // The legal pages stay in English, so the sentence they sit in does too.
+    if (emailLink && phoneLink) return <>email {emailLink} or call {phoneLink}</>;
+    if (emailLink) return <>email {emailLink}</>;
+    if (phoneLink) return <>call {phoneLink}</>;
     return (
       <>
-        email {emailLink} or call {phoneLink}
+        use our{" "}
+        <Link href="/contact" className={linkClassName}>
+          contact page
+        </Link>
       </>
     );
   }
-  if (emailLink) return <>email {emailLink}</>;
-  if (phoneLink) return <>call {phoneLink}</>;
+  if (emailLink && phoneLink) return <>{t.rich("reachBoth", { email: () => emailLink, phone: () => phoneLink })}</>;
+  if (emailLink) return <>{t.rich("reachEmail", { email: () => emailLink })}</>;
+  if (phoneLink) return <>{t.rich("reachPhone", { phone: () => phoneLink })}</>;
   return (
     <>
-      use our{" "}
-      <Link href="/contact" className={linkClassName}>
-        contact page
-      </Link>
+      {t.rich("reachPage", {
+        link: (c) => (
+          <Link href="/contact" className={linkClassName}>
+            {c}
+          </Link>
+        ),
+      })}
     </>
   );
 }
@@ -50,6 +63,7 @@ export function ContactLine() {
 
 /** Contact page cards: call, WhatsApp, email. */
 export function ContactCards() {
+  const t = useTranslations("Site");
   const { data, isPending } = useSiteContact();
   if (isPending) return <div className="h-52" aria-hidden />;
   const phone = data?.support_phone;
@@ -59,34 +73,34 @@ export function ContactCards() {
     const digits = phoneDigits(phone);
     cards.push({
       icon: Phone,
-      title: "Call us",
+      title: t("cardCall"),
       value: phone,
       href: `tel:+${digits}`,
-      note: "Talk to our team.",
+      note: t("cardCallNote"),
       tone: "bg-primary-soft text-primary",
     });
     cards.push({
       icon: MessageCircle,
-      title: "WhatsApp",
+      title: t("cardWhatsApp"),
       value: phone,
       href: `https://wa.me/${digits}`,
-      note: "Message us any time.",
+      note: t("cardWhatsAppNote"),
       tone: "bg-success-soft text-whatsapp",
     });
   }
   if (email) {
     cards.push({
       icon: Mail,
-      title: "Email",
+      title: t("cardEmail"),
       value: email,
       href: `mailto:${email}`,
-      note: "For account, billing and privacy questions.",
+      note: t("cardEmailNote"),
       tone: "bg-attention-soft text-attention-ink",
     });
   }
   if (!cards.length) {
     return (
-      <p className="rounded-panel border border-line bg-surface p-6 text-ink-muted">Our contact details will be published here soon.</p>
+      <p className="rounded-panel border border-line bg-surface p-6 text-ink-muted">{t("cardsSoon")}</p>
     );
   }
   return (
@@ -109,12 +123,13 @@ export function ContactCards() {
 
 /** "or call 985-1234567" beside a call to action; nothing when no phone is set. */
 export function CallLine({ className }: { className?: string }) {
+  const t = useTranslations("Site");
   const { data } = useSiteContact();
   const phone = data?.support_phone;
   if (!phone) return null;
   return (
     <span className={className}>
-      or call{" "}
+      {t("orCall")}{" "}
       <a href={`tel:+${phoneDigits(phone)}`} className="tabular font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-primary">
         {phone}
       </a>

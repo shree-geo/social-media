@@ -44,6 +44,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 30 | High | Staff, settings, business details, account, two-step panel and the login-link card were English only (Stage 6b step 3d) | staff, settings, account, shared login card and security panel | next-intl, `staff.json`, `settings.json`, `account.json`, `login-card.json`; role hints in `labels.json` | Done, awaiting commit |
 | 31 | High | Activity log, follow-ups, not-sent list and the page-crash screen were English only (Stage 6b step 3e) | activity, follow-ups, not sent, tenant error page | next-intl, `audit.json`, `followups.json`, `not-sent.json`, `useAuditText`; error panel takes its words as props | Done, awaiting commit |
 | 32 | High | Platform admin console was English only (Stage 6b step 3f) | admin shell, overview, businesses, business page and dialogs, packages, emails, failed incoming, settings, account | next-intl, `admin.json`, `admin-business.json`, `admin-forms.json`, `useAdminText`; subscription, billing-cycle, limit, email-kind and role words in `Labels` | Done, awaiting commit; checked by build only (needs super-admin login for a browser check) |
+| 33 | High | Public website was English only, with no language switch (Stage 6b step 3g-1) | header, footer, home, about, contact, contact cards, legal-page note | `site.json`; English/नेपाली switch in the site header and phone menu; the three legal pages stay English with a Nepali note | Done, awaiting commit |
 
 ## Open items
 

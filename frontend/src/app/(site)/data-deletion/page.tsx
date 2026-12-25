@@ -65,7 +65,7 @@ export default function DataDeletionPage() {
         </div>
 
         <p className="text-ink-muted">
-          Questions? Please <ReachUs />. Read more in our{" "}
+          Questions? Please <ReachUs english />. Read more in our{" "}
           <Link href="/privacy" className="text-primary underline">
             privacy policy
           </Link>

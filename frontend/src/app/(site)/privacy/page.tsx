@@ -165,7 +165,7 @@ export default function PrivacyPage() {
           <List
             items={[
               <>
-                <strong>If you messaged a business:</strong> ask that business to correct or delete your information. You can also <ReachUs />.
+                <strong>If you messaged a business:</strong> ask that business to correct or delete your information. You can also <ReachUs english />.
               </>,
               <>
                 <strong>If you connected a Facebook Page:</strong> you can remove {brand.name} in Facebook under Settings → Business
@@ -227,7 +227,7 @@ export default function PrivacyPage() {
             </a>
           </p>
           <p>
-            You can also <ReachUs />.
+            You can also <ReachUs english />.
           </p>
         </LegalSection>
       </LegalLayout>
