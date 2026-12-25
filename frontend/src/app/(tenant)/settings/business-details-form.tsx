@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/atoms/button";
@@ -29,6 +30,7 @@ const toForm = (d: BusinessDetails): Form => ({
 });
 
 function FormBody({ initial }: { initial: BusinessDetails }) {
+  const t = useTranslations("Settings");
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Form>(toForm(initial));
   const toast = useToast();
@@ -40,10 +42,10 @@ function FormBody({ initial }: { initial: BusinessDetails }) {
     onSuccess: (updated) => {
       queryClient.setQueryData(KEY, updated);
       setForm(toForm(updated));
-      toast({ title: "Saved", description: "New invoices will use these details; invoices already issued keep theirs." });
+      toast({ title: t("saved"), description: t("savedBody") });
     },
   });
-  const error = save.error instanceof ApiError ? save.error.message : save.isError ? "Couldn't save. Try again." : null;
+  const error = save.error instanceof ApiError ? save.error.message : save.isError ? t("saveFailed") : null;
 
   return (
     <form
@@ -54,36 +56,36 @@ function FormBody({ initial }: { initial: BusinessDetails }) {
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Business name" value={form.business_name} onChange={(e) => set("business_name", e.target.value)} required />
+        <Field label={t("businessName")} value={form.business_name} onChange={(e) => set("business_name", e.target.value)} required />
         <Field
-          label="Registered (legal) name"
-          hint="Shown under the business name on invoices"
+          label={t("legalName")}
+          hint={t("legalHint")}
           value={form.legal_name}
           onChange={(e) => set("legal_name", e.target.value)}
         />
-        <Field label="PAN / VAT number" inputMode="numeric" value={form.tax_number} onChange={(e) => set("tax_number", e.target.value)} />
+        <Field label={t("panVat")} inputMode="numeric" value={form.tax_number} onChange={(e) => set("tax_number", e.target.value)} />
         <div className="self-end pb-2">
           <Checkbox
-            label="We are VAT registered"
-            hint="Invoices are titled Tax Invoice"
+            label={t("vatRegistered")}
+            hint={t("vatHint")}
             checked={form.vat_registered}
             onChange={(e) => set("vat_registered", e.target.checked)}
           />
         </div>
-        <Field label="Street / area" value={form.street} onChange={(e) => set("street", e.target.value)} />
-        <Field label="City" value={form.city} onChange={(e) => set("city", e.target.value)} />
-        <Field label="Phone" type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
-        <Field label="Email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+        <Field label={t("street")} value={form.street} onChange={(e) => set("street", e.target.value)} />
+        <Field label={t("city")} value={form.city} onChange={(e) => set("city", e.target.value)} />
+        <Field label={t("phone")} type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+        <Field label={t("email")} type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
       </div>
       <Field
-        label="Invoice footer"
-        hint="A line printed at the bottom of every invoice, e.g. bank details or a thank-you"
+        label={t("footer")}
+        hint={t("footerHint")}
         value={form.invoice_footer}
         onChange={(e) => set("invoice_footer", e.target.value)}
       />
       {error && <Alert tone="error">{error}</Alert>}
       <Button type="submit" loading={save.isPending}>
-        Save details
+        {t("saveDetails")}
       </Button>
     </form>
   );
@@ -91,16 +93,17 @@ function FormBody({ initial }: { initial: BusinessDetails }) {
 
 /** Name, PAN/VAT and address that appear on invoices. */
 export function BusinessDetailsForm() {
+  const t = useTranslations("Settings");
   const details = useQuery({
     queryKey: KEY,
     queryFn: () => api<BusinessDetails>("tenant", "GET", "/api/v1/settings/business"),
   });
   return (
-    <Panel title="Business details" description="Printed on every new invoice.">
+    <Panel title={t("bizTitle")} description={t("bizDesc")}>
       {details.data ? (
         <FormBody initial={details.data} />
       ) : details.isError ? (
-        <Alert tone="error">Couldn&apos;t load your details. Try again.</Alert>
+        <Alert tone="error">{t("bizLoadFailed")}</Alert>
       ) : (
         <Spinner />
       )}

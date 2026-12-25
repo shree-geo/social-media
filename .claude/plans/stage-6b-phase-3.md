@@ -41,3 +41,9 @@ production build, Chrome check in both languages, tracker row, then ask before c
 - Plurals ("1 Page / 2 Pages") use ICU in the message, not code.
 - Seen in Chrome (Nepali): channels list, WhatsApp and Instagram connect pages. Messenger shares the same parts as Instagram. The later wizard steps (choose pages, connecting, test) need a real Meta login and were not run.
 - Page titles in the browser tab (`metadata`) stay English.
+
+## 3d as built
+- `locales/*/{staff,settings,account,login-card}.json` (`Staff`, `Settings`, `Account` + `Security`, `LoginCard`); `Labels.RoleHint` for the role descriptions. Role names reuse the existing `Roles` messages via `useRoleName()`.
+- `lib/staff.ts` now only lists the role codes. `components/login-card.tsx` and `components/security-panel.tsx` are shared with the admin console, so admin screens that use them already show Nepali when that language is chosen (the rest of admin stays English until 3f).
+- Checked in Chrome (Nepali): staff list and add form, settings (business details, orders, follow-up rules), account. Not clicked: edit/reset/disable buttons, the two-step setup flow.
+- Business details toast: title and text are translated before they are handed to the toast, so the toast needs no language of its own.

@@ -106,6 +106,15 @@
       "kg": "kg",
       "m": "m",
       "litre": "litre"
+    },
+    "RoleHint": {
+      "OWNER": "Everything, including other owners",
+      "ADMIN": "Everything except changing owners",
+      "MANAGER": "Runs sales, orders and delivery",
+      "SALES": "Chats, leads and orders",
+      "DELIVERY": "Their own deliveries",
+      "ACCOUNTANT": "Invoices and payments",
+      "VIEWER": "Can look, can't change"
     }
   }
 }
