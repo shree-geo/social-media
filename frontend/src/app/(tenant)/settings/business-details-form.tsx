@@ -38,7 +38,8 @@ function FormBody({ initial }: { initial: BusinessDetails }) {
     setForm((f) => ({ ...f, [key]: value }));
   };
   const save = useMutation({
-    mutationFn: () => api<BusinessDetails>("tenant", "PATCH", "/api/v1/settings/business", form),
+    // The server checks the email's shape, so "no email" is sent as null (it clears the saved one); an empty string would be rejected.
+    mutationFn: () => api<BusinessDetails>("tenant", "PATCH", "/api/v1/settings/business", { ...form, email: form.email.trim() || null }),
     onSuccess: (updated) => {
       queryClient.setQueryData(KEY, updated);
       setForm(toForm(updated));
