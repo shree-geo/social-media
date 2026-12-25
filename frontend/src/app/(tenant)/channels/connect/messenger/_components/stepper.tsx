@@ -1,15 +1,22 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cx } from "@/lib/cx";
-import { type Copy, type Step, stepsFor } from "@/lib/page-channel";
+import { type PageChannel, type Step } from "@/lib/page-channel";
 
-export function Stepper({ current, copy }: { current: Step; copy: Copy }) {
-  const STEPS = stepsFor(copy);
+export function Stepper({ current, channel }: { current: Step; channel: PageChannel }) {
+  const t = useTranslations("Connect");
+  const STEPS: { key: Step; label: string }[] = [
+    { key: "intro", label: t("stepLogin") },
+    { key: "choose", label: t(`${channel}.stepChoose`) },
+    { key: "connecting", label: t("stepConnect") },
+    { key: "test", label: t("stepTest") },
+  ];
   const index = STEPS.findIndex((s) => s.key === current);
   return (
-    <ol className="mb-8 flex items-center gap-2" aria-label="Progress">
+    <ol className="mb-8 flex items-center gap-2" aria-label={t("progress")}>
       {STEPS.map((step, i) => (
         <li key={step.key} className="flex flex-1 items-center gap-2">
           <span

@@ -1,14 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/atoms/button";
 import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { PageFrame } from "@/components/molecules/page-frame";
+import { useSetupError } from "@/hooks/use-setup-error";
 import { api, ApiError } from "@/lib/api";
 import { type Authorized, facebookLogin, loadFacebookSdk, type PageResult, type SetupStarted } from "@/lib/channels";
-import { COPY, errorMessage, type PageChannel, type Step } from "@/lib/page-channel";
+import { type PageChannel, type Step } from "@/lib/page-channel";
 
 import { ChoosePages } from "./_components/choose-pages";
 import { Connecting } from "./_components/connecting";
@@ -17,7 +19,9 @@ import { Stepper } from "./_components/stepper";
 import { TestMessage } from "./_components/test-message";
 
 export function MessengerWizard({ channel = "messenger" }: { channel?: PageChannel }) {
-  const copy = COPY[channel];
+  const t = useTranslations("Connect");
+  const tc = useTranslations("Channels");
+  const errorMessage = useSetupError("facebook");
   const [step, setStep] = useState<Step>("intro");
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -48,9 +52,7 @@ export function MessengerWizard({ channel = "messenger" }: { channel?: PageChann
   const setup: SetupStarted | null = preparation.data ?? null;
   const sdkReady = preparation.isSuccess;
   const prepareError = preparation.error
-    ? preparation.error instanceof Error && preparation.error.message === "sdk_failed"
-      ? "Facebook couldn't be loaded. Check your connection or ad blocker, then refresh."
-      : errorMessage(preparation.error)
+    ? errorMessage(preparation.error)
     : null;
   const prepare = () => setAttempt((n) => n + 1);
 
@@ -108,18 +110,18 @@ export function MessengerWizard({ channel = "messenger" }: { channel?: PageChann
 
   return (
     <PageFrame width="narrow">
-      <Breadcrumbs items={[{ label: "Channels", href: "/channels" }, { label: copy.intro.title }]} className="mb-6" />
-      <Stepper current={step} copy={copy} />
-      {step === "intro" && <Intro copy={copy} ready={sdkReady} unavailable={preparation.isError} busy={busy} error={error ?? prepareError} onContinue={login} />}
+      <Breadcrumbs items={[{ label: tc("title"), href: "/channels" }, { label: t(`${channel}.introTitle`) }]} className="mb-6" />
+      <Stepper current={step} channel={channel} />
+      {step === "intro" && <Intro channel={channel} ready={sdkReady} unavailable={preparation.isError} busy={busy} error={error ?? prepareError} onContinue={login} />}
       {step === "choose" && authorized && (
-        <ChoosePages copy={copy} authorized={authorized} error={error} busy={busy} onConnect={connect} onRetry={restart} />
+        <ChoosePages channel={channel} authorized={authorized} error={error} busy={busy} onConnect={connect} onRetry={restart} />
       )}
       {step === "connecting" && (
         <>
-          <Connecting copy={copy} results={results} />
+          <Connecting channel={channel} results={results} />
           {results && !results.some((r) => r.ok) && (
             <Button className="mt-6" onClick={restart}>
-              Try again
+              {t("tryAgain")}
             </Button>
           )}
         </>

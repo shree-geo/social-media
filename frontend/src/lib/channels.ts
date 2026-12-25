@@ -69,31 +69,6 @@ export type PageResult = {
   message: string | null;
 };
 
-/**
- * Plain-language messages for wizard errors (ONBOARDING_AND_CHANNEL_SETUP.md §6-7). Codes not listed
- * here (e.g. plan_limit_exceeded, permissions_missing) use the server's message, which names the channel.
- */
-export const SETUP_ERRORS: Record<string, string> = {
-  popup_blocked: "Your browser blocked the Facebook window. Allow pop-ups for this site, then try again.",
-  cancelled: "The Facebook window was closed before you finished. Try again when you're ready.",
-  no_pages: "No Pages came back from Facebook. You may be logged in with a different Facebook account, or didn't tick a Page.",
-  invalid_token: "Facebook didn't confirm your login. Try again.",
-  invalid_state: "This connection attempt expired. Start again.",
-  setup_expired: "This connection attempt timed out. Start again.",
-  page_not_connectable: "One of the Pages you chose can't be connected from this account.",
-  instagram_unlinked: "That Instagram account is no longer linked to your Facebook Page. Link it again in Meta Business Suite, then retry.",
-  channels_not_configured: "This connection isn't switched on yet. We'll let you know when it is.",
-  // WhatsApp (ONBOARDING_AND_CHANNEL_SETUP.md §7)
-  code_missing: "Facebook didn't finish the sign-up. Start again.",
-  waba_not_shared: "Your WhatsApp account wasn't shared with us during sign-up. Start again and keep it selected.",
-  number_not_in_account: "That number isn't in the WhatsApp account you chose. Start again.",
-  number_connected_elsewhere: "This number is connected to another business on our platform. Contact us.",
-  pin_protected:
-    "This number is protected by a PIN from an earlier setup. Remove two-step verification in WhatsApp Manager, then try again.",
-  subscription_unverified: "WhatsApp didn't confirm the connection. Try again.",
-  wa_error: "Facebook reported a problem during sign-up.",
-};
-
 /* Facebook JavaScript SDK ------------------------------------------------------------- */
 
 type FBLoginResponse = { status: string; authResponse?: { accessToken?: string; code?: string } | null };

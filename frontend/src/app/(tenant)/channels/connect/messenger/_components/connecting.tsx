@@ -1,15 +1,17 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { type PageResult } from "@/lib/channels";
-import type { Copy } from "@/lib/page-channel";
+import type { PageChannel } from "@/lib/page-channel";
 
-export function Connecting({ copy, results }: { copy: Copy; results: PageResult[] | null }) {
-  const checks = copy.checks;
+export function Connecting({ channel, results }: { channel: PageChannel; results: PageResult[] | null }) {
+  const t = useTranslations("Connect");
+  const checks = [1, 2, 3].map((n) => t(`${channel}.check${n}`));
   return (
     <section>
-      <h1 className="font-display text-2xl font-semibold text-ink">{results ? "Connection results" : "Connecting…"}</h1>
+      <h1 className="font-display text-2xl font-semibold text-ink">{results ? t("results") : t("connecting")}</h1>
       {!results ? (
         <ul className="mt-6 space-y-3">
           {checks.map((c) => (
@@ -30,7 +32,7 @@ export function Connecting({ copy, results }: { copy: Copy; results: PageResult[
               )}
               <span>
                 <span className="block font-medium text-ink">{r.name}</span>
-                <span className="text-sm text-ink-muted">{r.ok ? "Connected" : r.message}</span>
+                <span className="text-sm text-ink-muted">{r.ok ? t("connected") : r.message}</span>
               </span>
             </li>
           ))}

@@ -34,3 +34,10 @@ production build, Chrome check in both languages, tracker row, then ask before c
 - `lib/products.ts` now returns message keys: `stockState().label` (`stock_out`, `stock_low`) and `photoProblem()` (`photoType`, `photoSize`); `PhotoUploadFailed` carries only the server `reason`.
 - Data that stays as stored: product and option names, tax-rate names ("VAT 13%"), and the "Default" option name saved when a product has no named option (so saved data does not depend on the screen language).
 - Chrome console showed only an error from a browser extension, none from the app.
+
+## 3c as built
+- `locales/*/channels.json` (`Channels`) and `locales/*/connect.json` (`Connect`, with `Connect.wa`, `Connect.messenger`, `Connect.instagram` groups).
+- `hooks/use-setup-error.ts`: setup errors by server code (`err_<code>`), unknown codes show the server text. `SETUP_ERRORS` left `lib/channels.ts`; `lib/page-channel.ts` keeps only its two types (the `COPY` text moved to messages).
+- Plurals ("1 Page / 2 Pages") use ICU in the message, not code.
+- Seen in Chrome (Nepali): channels list, WhatsApp and Instagram connect pages. Messenger shares the same parts as Instagram. The later wizard steps (choose pages, connecting, test) need a real Meta login and were not run.
+- Page titles in the browser tab (`metadata`) stay English.

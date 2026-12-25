@@ -1,30 +1,32 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Avatar } from "@/components/atoms/avatar";
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
-import { type Authorized, SETUP_ERRORS } from "@/lib/channels";
+import { type Authorized } from "@/lib/channels";
 import { cx } from "@/lib/cx";
-import type { Copy } from "@/lib/page-channel";
+import type { PageChannel } from "@/lib/page-channel";
 
 export function ChoosePages({
-  copy,
+  channel,
   authorized,
   error,
   busy,
   onConnect,
   onRetry,
 }: {
-  copy: Copy;
+  channel: PageChannel;
   authorized: Authorized;
   error: string | null;
   busy: boolean;
   onConnect: (ids: string[]) => void;
   onRetry: () => void;
 }) {
+  const t = useTranslations("Connect");
   const selectable = authorized.pages.filter((p) => p.status === "connectable" || p.status === "connected_here");
   const [selected, setSelected] = useState<string[]>(selectable.length === 1 ? [selectable[0].id] : []);
   const remaining = authorized.limit === null ? Infinity : authorized.limit - authorized.used;
@@ -33,27 +35,25 @@ export function ChoosePages({
   if (authorized.pages.length === 0) {
     return (
       <section>
-        <h1 className="font-display text-2xl font-semibold text-ink">No Pages found</h1>
-        <Alert tone="warning">{SETUP_ERRORS.no_pages}</Alert>
-        <Button onClick={onRetry}>Log in to Facebook again</Button>
+        <h1 className="font-display text-2xl font-semibold text-ink">{t("noPages")}</h1>
+        <Alert tone="warning">{t("err_no_pages")}</Alert>
+        <Button onClick={onRetry}>{t("loginAgain")}</Button>
       </section>
     );
   }
 
   return (
     <section>
-      <h1 className="font-display text-2xl font-semibold text-ink">{copy.chooseTitle}</h1>
+      <h1 className="font-display text-2xl font-semibold text-ink">{t(`${channel}.chooseTitle`)}</h1>
       <p className="mt-2 mb-6 text-ink-muted">
-        {authorized.limit === null
-          ? `Pick the ${copy.thing}s whose messages should arrive here.`
-          : `Your package allows ${authorized.limit} ${copy.limitThing}${authorized.limit === 1 ? "" : "s"}${authorized.used ? ` (${authorized.used} connected)` : ""}.`}
+        {authorized.limit === null ? t(`${channel}.pickAny`) : t(`${channel}.allows`, { limit: authorized.limit, used: authorized.used })}
       </p>
       {error && <Alert tone="error">{error}</Alert>}
       <ul className="overflow-hidden rounded-panel border border-line bg-surface">
         {authorized.pages.map((page) => {
           const enabled = page.status === "connectable" || page.status === "connected_here";
           const checked = selected.includes(page.id);
-          const note = copy.status[page.status];
+          const note = t.has(`${channel}.status_${page.status}`) ? t(`${channel}.status_${page.status}`) : null;
           return (
             <li key={page.id} className="border-b border-line last:border-b-0">
               <label className={cx("flex items-start gap-3 px-4 py-3", enabled ? "cursor-pointer hover:bg-sunken/60" : "opacity-60")}>
@@ -75,7 +75,7 @@ export function ChoosePages({
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium text-ink">{page.name}</span>
                   {page.page_name && page.status !== "no_instagram" && (
-                    <span className="block text-sm text-ink-muted">Linked to the Page {page.page_name}</span>
+                    <span className="block text-sm text-ink-muted">{t("linkedTo", { page: page.page_name })}</span>
                   )}
                   {note && (
                     <span className={cx("mt-0.5 flex items-start gap-1.5 text-sm", enabled ? "text-ink-muted" : "text-attention-ink")}>
@@ -90,14 +90,14 @@ export function ChoosePages({
         })}
       </ul>
       {newCount > remaining && (
-        <p className="mt-3 text-sm text-danger">You&apos;ve chosen more {copy.thing}s than your package allows.</p>
+        <p className="mt-3 text-sm text-danger">{t(`${channel}.tooMany`)}</p>
       )}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button onClick={() => onConnect(selected)} disabled={selected.length === 0 || newCount > remaining} loading={busy}>
-          {selected.length > 1 ? `Connect ${selected.length} ${copy.thing}s` : `Connect this ${copy.thing}`}
+          {selected.length > 1 ? t(`${channel}.connectMany`, { count: selected.length }) : t(`${channel}.connectOne`)}
         </Button>
         <Button variant="ghost" size="sm" onClick={onRetry}>
-          Use a different Facebook account
+          {t("differentAccount")}
         </Button>
       </div>
     </section>
