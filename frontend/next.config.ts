@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.trycloudflare.com", "*.ngrok-free.app"],
   cacheComponents: true,
   partialPrefetching: true,
+  // Stops `next dev` from rewriting AGENTS.md with upgrade reminders on every start.
+  experimental: { agentUpgrade: false },
   turbopack: {
     rules: {
       "*.css": {
