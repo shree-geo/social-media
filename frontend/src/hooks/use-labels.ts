@@ -24,6 +24,7 @@ export function useLabels() {
       deliveryMethod: pick("DeliveryMethod"),
       paymentMethod: pick("PaymentMethod"),
       deliveryAction: pick("DeliveryAction"),
+      unit: pick("Unit"),
       /** The button wording for moving an order to a status ("Confirm order"); falls back to the status name. */
       statusAction: (key: string) => (t.has(`StatusAction.${key}`) ? t(`StatusAction.${key}`) : pick("Status")(key)),
     };

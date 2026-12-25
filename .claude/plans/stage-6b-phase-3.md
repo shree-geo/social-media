@@ -28,3 +28,9 @@ production build, Chrome check in both languages, tracker row, then ask before c
 - `components/fulfilment.tsx` uses a local `useErrorText()` (server message as sent, our fallback translated).
 - Removed unused English maps from `lib/sales.ts`: delivery action/method/status, payment method, source and lead labels.
 - Not seen on screen (needs data): the void-payment dialog and the delivery status buttons on a live delivery; both use the same keys as the dialogs that were checked.
+
+## 3b as built
+- `locales/*/products.json`; `Labels.Unit` (pcs, set, pair, box, kg, m, litre) and `useLabels().unit`.
+- `lib/products.ts` now returns message keys: `stockState().label` (`stock_out`, `stock_low`) and `photoProblem()` (`photoType`, `photoSize`); `PhotoUploadFailed` carries only the server `reason`.
+- Data that stays as stored: product and option names, tax-rate names ("VAT 13%"), and the "Default" option name saved when a product has no named option (so saved data does not depend on the screen language).
+- Chrome console showed only an error from a browser extension, none from the app.

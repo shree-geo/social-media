@@ -97,6 +97,15 @@
       "FAILED": "Couldn't deliver",
       "RETURNED": "Customer returned it",
       "CANCELLED": "Cancel delivery"
+    },
+    "Unit": {
+      "pcs": "pcs",
+      "set": "set",
+      "pair": "pair",
+      "box": "box",
+      "kg": "kg",
+      "m": "m",
+      "litre": "litre"
     }
   }
 }

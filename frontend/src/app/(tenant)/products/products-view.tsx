@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Package, Plus, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useDeferredValue, useState } from "react";
 
 import { Button } from "@/components/atoms/button";
@@ -16,6 +17,7 @@ import { AddProduct } from "./_components/add-product";
 import { ProductRow } from "./_components/product-row";
 
 export function ProductsView() {
+  const t = useTranslations("Products");
   const me = useMe();
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
@@ -29,21 +31,21 @@ export function ProductsView() {
   return (
     <PageFrame width="wide">
       <PageHeader
-        title="Products"
-        description="What you sell, with prices and stock. Orders use these prices."
-        actions={canEdit && <Button icon={Plus} onClick={() => setAdding(true)}>Add product</Button>}
+        title={t("title")}
+        description={t("description")}
+        actions={canEdit && <Button icon={Plus} onClick={() => setAdding(true)}>{t("addProduct")}</Button>}
       />
       <div className="relative mb-4">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink-subtle" aria-hidden />
         <label htmlFor="product-search" className="sr-only">
-          Search products
+          {t("searchLabel")}
         </label>
         <input
           id="product-search"
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search by name or code"
+          placeholder={t("searchPlaceholder")}
           className="w-full rounded-control border border-line-strong bg-surface py-2.5 pr-3 pl-10 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
         />
       </div>
@@ -51,10 +53,10 @@ export function ProductsView() {
         <div className="rounded-panel border border-line bg-surface">
           <EmptyState
             icon={Package}
-            title={search ? `Nothing matches "${search}"` : "No products yet"}
-            action={!search && canEdit ? <Button icon={Plus} onClick={() => setAdding(true)}>Add your first product</Button> : undefined}
+            title={search ? t("noMatch", { search }) : t("noProducts")}
+            action={!search && canEdit ? <Button icon={Plus} onClick={() => setAdding(true)}>{t("addFirst")}</Button> : undefined}
           >
-            {search ? "Try part of the name or the product code." : "Add what you sell so orders can be created straight from a chat."}
+            {search ? t("tryName") : t("addWhatYouSell")}
           </EmptyState>
         </div>
       ) : (
