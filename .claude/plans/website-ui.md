@@ -1,6 +1,6 @@
 # Plan: put the final website, log in and message pages into the app
 
-**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 7, after TOR's yes to Step 6.
+**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 8, after TOR's yes to Step 7.
 **What changed:** version 1 was written without seeing the code. This version is corrected with the Step 0 report (branch `develop`, commit `bb898f3`, 28 December 2026). It replaces version 1.
 **Changed in Step 3a (TOR, 28 December 2026):** no Playwright and no axe in the project. Vitest covers logic; pages and log in are checked by hand in Chrome with the list in `website-baseline.md`.
 **Changed before Step 3c (TOR, 28 December 2026): no `/ne` addresses.** English and Nepali already work through the `locale` cookie, so Step 3b is dropped and the fallback of 4.2 is used: one root layout, today's folders, today's addresses. **Ignore every `/ne`, `[locale]`, `proxy.ts`, `routing.ts`, `navigation.ts`, `hreflang`, `global-not-found` and "phone's language" below.** The globe sets the cookie on the same address, as `LanguageSwitch` does today.
@@ -206,7 +206,7 @@ One branch from `develop`: `feature/website-ui`. **After every step: run the che
 
 **Step 6. Legal pages.** Text moves from the pages to `locales/`. Copy it exactly from `copy/copy.json`. This also corrects "temporary password" on the live Terms page. Delete your data shows how to ask by email or phone; its two forms come in Step 9. The blanks (date, server country, refund rule, liability limit, court district) are filled in `config/site.ts`, and `npm run check:launch` lists the empty ones.
 
-**Step 7. About.**
+**Step 7. About.** The new `TalkBand` also replaces the old band on the home page, so there is only one.
 
 **Step 8. Landing.** First the still parts, then `HeroRing`, then `SaleStory` with its tests.
 
@@ -329,7 +329,7 @@ The code does not keep three promises of the first design text, and first passwo
 
 ## 16. Next step
 
-Approved by TOR on 28 December 2026. Steps 3a, 3c, 4, 5 and 6 are built; next is Step 7. Each step still needs a clear yes before commit and before push.
+Approved by TOR on 28 December 2026. Steps 3a, 3c, 4, 5, 6 and 7 are built; next is Step 8. Each step still needs a clear yes before commit and before push.
 
 ## 17. Sources, read 28 December 2026
 

@@ -189,7 +189,7 @@ Domains are configuration, not code.
 │   │   ├── components/        # shared parts; a file imports only from smaller layers (ESLint checks it)
 │   │   │   ├── atoms/         # button, pill, avatar, spinner, logo
 │   │   │   ├── molecules/     # fields, menu, tabs, panel, alert, language and theme switch
-│   │   │   ├── organisms/     # website header and footer
+│   │   │   ├── organisms/     # website header, footer, page top, talk-to-us band, contact rows
 │   │   │   ├── templates/     # whole-page layouts: message page (not found, error, paused), legal page
 │   │   │   └── *.tsx          # older larger parts: shells, dialogs, password forms, website parts
 │   │   ├── config/            # one source for facts: brand, logo, routes, site (address, hours), features (switches)

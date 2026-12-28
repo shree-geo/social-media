@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ContactBand, PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/site";
+import { TalkBand } from "@/components/organisms/talk-band";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/site";
 import { CallLine } from "@/components/site-contact";
 import { brand } from "@/config/brand";
 
@@ -243,7 +244,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <ContactBand />
+      <TalkBand />
     </>
   );
 }
