@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { ContactLine } from "@/components/site-contact";
@@ -20,8 +20,6 @@ const NAV = [
 const BUTTON = "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 font-semibold transition-colors";
 export const PRIMARY_BUTTON = `${BUTTON} bg-primary text-on-primary hover:bg-primary-hover`;
 export const SECONDARY_BUTTON = `${BUTTON} border border-line-strong bg-surface text-ink hover:bg-sunken`;
-/** On brand-colored bands. Coral is kept for "someone is waiting", never for buttons. */
-export const ON_BRAND_BUTTON = `${BUTTON} bg-surface text-primary hover:bg-primary-soft`;
 
 function Logo() {
   return (
@@ -107,7 +105,7 @@ async function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2 text-lg font-semibold">
-            <BrandMark className="size-8 ring-1 ring-nav-line" />
+            <BrandMark className="size-8" />
             {brand.name}
           </p>
           <p className="mt-2 max-w-xs text-nav-ink-muted">{brand.statement}</p>
@@ -171,7 +169,7 @@ export async function ContactBand() {
           <h2 className="font-display text-3xl font-semibold">{t("bandTitle")}</h2>
           <p className="mt-2 text-nav-ink-muted">{t("bandBody")}</p>
         </div>
-        <Link href="/contact" className={ON_BRAND_BUTTON}>
+        <Link href="/contact" className={PRIMARY_BUTTON}>
           {t("talkToUs")}
         </Link>
       </div>

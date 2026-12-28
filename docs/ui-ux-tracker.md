@@ -4,7 +4,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 
 ## Decisions so far
 
-- Brand: Teal, Coral and Mist palette; Classic Peak bubble logo; both configurable (docs/BRANDING.md). Approved 2026-12-23.
+- Brand: Brick, Sky, Marigold and Cream palette with the Kendra logo (docs/BRANDING.md). Approved 2026-12-28; replaces the Teal, Coral and Mist palette and Classic Peak bubble logo approved 2026-12-23. Both stay configurable.
 - Component approach: Radix UI as the headless library for dialogs, tabs and similar. Approved.
 - Scope also includes: Nepali-language UI, dark-mode toggle, browser pass with screenshots.
 
@@ -24,7 +24,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 10 | Medium | Four files over 640 lines | thread, business-report, tenant-detail, order-detail | - | Done (ui.tsx barrel removed, atoms and molecules; seven files split, none over 400 lines) | Yes in Chrome for tenant pages; admin tenant dialogs not opened |
 | 11 | Low | No dark-mode toggle (follows OS only) | app-wide | A (in scope) | Done (see 16) | Done (see 16) |
 | 12 | Medium | Nepali-language UI | app-wide | A (in scope) | Todo | Todo |
-| 13 | Medium | Teal, Coral and Mist palette, configurable brand and logo | theme.css, logo.json, brand-mark | A | Done | Done (contrast, lint, typecheck, build) |
+| 13 | Medium | Teal, Coral and Mist palette, configurable brand and logo | theme.css, logo.json, brand-mark | A | Done, replaced by row 35 | Done (contrast, lint, typecheck, build) |
 | 14 | High | Every admin page wrapped itself in its own shell, so the sidebar was rebuilt on each menu click (reported by the user) | admin pages, admin/loading.tsx | - | Done (one shell in admin/(console)/layout.tsx; loading and error pages moved inside it) | Yes as super admin in Chrome: the sidebar element stays the same across all 8 menu items, back/forward work, phone width, console crash keeps the sidebar, sign-in pages unchanged |
 | 15 | Medium | Hand-built tabs without arrow keys, hand-built More menu that loses focus, ten copies of a back link | orders, leads, deliveries, inbox, admin emails, order detail, detail pages | A | Done (molecules/tabs, molecules/menu, molecules/breadcrumbs on Radix Tabs and Dropdown Menu) | Yes in Chrome: roving tab stop, arrow keys, menu Escape and focus return, breadcrumbs on all 11 pages, admin tabs, chips and six dialogs, tenant pages at 430px; admin pages at phone width not checked |
 | 16 | Low | No dark-mode toggle (follows OS only) | theme.css, shells, site | A | Done (Stage 6a: Light, Dark, Same as device; saved in the browser; no flash on load) | Yes in Chrome on public site, admin and business app; phone width not checked |
@@ -46,6 +46,7 @@ Approval: A = approved, P = proposed, - = not yet raised. Implementation and ver
 | 32 | High | Platform admin console was English only (Stage 6b step 3f) | admin shell, overview, businesses, business page and dialogs, packages, emails, failed incoming, settings, account | next-intl, `admin.json`, `admin-business.json`, `admin-forms.json`, `useAdminText`; subscription, billing-cycle, limit, email-kind and role words in `Labels` | Done, awaiting commit; checked by build only (needs super-admin login for a browser check) |
 | 33 | High | Public website was English only, with no language switch (Stage 6b step 3g-1) | header, footer, home, about, contact, contact cards, legal-page note | `site.json`; English/नेपाली switch in the site header and phone menu; the three legal pages stay English with a Nepali note | Done, awaiting commit |
 | 34 | Medium | Browser-tab titles, not-found page, root crash screens, toasts and the suspended-account notice were English only (Stage 6b step 3g-3) | all pages' tab titles, not found, crash screens, notifications, suspended notice | `titles.json` + `pageTitle()`; `useErrorWords` (cookie only) for screens outside the language scope | Done, awaiting commit |
+| 35 | Medium | New identity: Brick, Sky, Marigold and Cream palette and the Kendra logo (replaces row 13); admin console no longer navy; emails, invoices and the MFA QR code use the same colours; new favicon, app icons and link preview | theme.css, logo.json, brand-mark, sidebar-link, admin-shell, brand_colors.py, mail/layout.py, invoices.py, icon scripts | A | Done (colour tokens from four seeds; flat logo; backend colours generated from theme.css; icons, apple icon and link preview) | Yes in Chrome (public site, seller app, admin console, light and dark, dialog, emails and invoice HTML); phone width checked by TOR; contrast, lint, typecheck and 183 backend unit tests pass; Meta icon not yet uploaded |
 
 ## Open items
 

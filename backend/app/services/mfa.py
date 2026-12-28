@@ -29,6 +29,7 @@ from app.core.security import JWT_ALGORITHM, hash_token, verify_password
 from app.models import MfaRecoveryCode, PlatformUser, RefreshToken, User
 from app.services import audit
 from app.services.audit import RequestInfo
+from app.services.brand_colors import INK
 from app.services.mail import outbox
 
 Account = User | PlatformUser
@@ -108,7 +109,7 @@ def provisioning_uri(secret: str, email: str) -> str:
 
 def qr_svg(uri: str) -> str:
     out = io.BytesIO()
-    segno.make(uri, error="m").save(out, kind="svg", scale=5, border=2, dark="#1a2142", xmldecl=False, svgns=True)
+    segno.make(uri, error="m").save(out, kind="svg", scale=5, border=2, dark=INK, xmldecl=False, svgns=True)
     svg = out.getvalue().decode()
     # Without a viewBox the browser can only crop the image, never shrink it to fit its box.
     return re.sub(r'width="(\d+)" height="(\d+)"', r'viewBox="0 0 \1 \2"', svg, count=1)
