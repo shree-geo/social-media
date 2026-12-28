@@ -20,8 +20,6 @@ const NAV = [
 const BUTTON = "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 font-semibold transition-colors";
 export const PRIMARY_BUTTON = `${BUTTON} bg-primary text-on-primary hover:bg-primary-hover`;
 export const SECONDARY_BUTTON = `${BUTTON} border border-line-strong bg-surface text-ink hover:bg-sunken`;
-/** On brand-colored bands. Coral is kept for "someone is waiting", never for buttons. */
-export const ON_BRAND_BUTTON = `${BUTTON} bg-surface text-primary hover:bg-primary-soft`;
 
 function Logo() {
   return (
@@ -171,7 +169,7 @@ export async function ContactBand() {
           <h2 className="font-display text-3xl font-semibold">{t("bandTitle")}</h2>
           <p className="mt-2 text-nav-ink-muted">{t("bandBody")}</p>
         </div>
-        <Link href="/contact" className={ON_BRAND_BUTTON}>
+        <Link href="/contact" className={PRIMARY_BUTTON}>
           {t("talkToUs")}
         </Link>
       </div>

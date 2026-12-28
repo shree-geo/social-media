@@ -81,7 +81,7 @@ for (const [label, theme] of [["light", light], ["dark", dark]]) {
 
 // Tokens that stand for a brand seed are written as var(--sc-brand-*); they must resolve to it,
 // and the seed must be a plain hex (light theme; the dark theme is checked through the pairs above).
-for (const [seed, token] of [["sc-brand-primary", "sc-primary"], ["sc-brand-accent", "sc-attention"], ["sc-brand-base", "sc-nav-bg"]]) {
+for (const [seed, token] of [["sc-brand-primary", "sc-primary"], ["sc-brand-accent", "sc-attention"], ["sc-brand-base", "sc-paper"]]) {
   if (resolve(light, seed).toLowerCase() !== resolve(light, token).toLowerCase()) {
     failures++;
     console.error(`FAIL seed: --${seed} (${light[seed]}) differs from --${token} (${light[token]}). Update both.`);

@@ -21,11 +21,13 @@ Never type a brand hex anywhere else. Components use the semantic classes (`bg-p
 | `--sc-brand-primary` | brick `#8F3418` | main colour in light mode, logo body |
 | `--sc-brand-sky` | sky `#5BB4E5` | main colour in dark mode, logo accent part |
 | `--sc-brand-accent` | marigold `#F5B02E` | "needs attention" (waiting, unread, due), logo highlight part |
-| `--sc-brand-base` | cream `#FBF1E6` | page and menu background in light mode |
+| `--sc-brand-base` | cream `#FBF1E6` | page background in light mode (`--sc-paper`) |
 
 Tokens that equal a seed are written `var(--sc-brand-*)`, so changing a seed changes everything built on it.
 
 The admin console uses the same menu colours as the business app and shows an "admin" badge next to the logo.
+
+Layers, the same order in both themes: page behind, then the sidebar and cards in front. In light mode the sidebar is white with a soft side shadow (`--sc-nav-shadow`). In dark mode it is one step darker than the cards (`--sc-sunken`) so it does not blend with them. The first-time theme is light; "Same as device" is a choice the user can make (`lib/theme.ts`).
 
 ## Change the brand colours
 

@@ -21,7 +21,7 @@
      (so every pair can be checked); check:contrast enforces that they stay in step. */
   --sc-brand-primary: #8f3418; /* brick -> --sc-primary */
   --sc-brand-accent: #f5b02e; /* marigold -> --sc-attention */
-  --sc-brand-base: #fbf1e6; /* cream -> --sc-nav-bg */
+  --sc-brand-base: #fbf1e6; /* cream -> --sc-paper */
   --sc-brand-sky: #5bb4e5; /* sky -> dark --sc-primary, logo accent part */
 
   /* Canvas and surfaces */
@@ -87,12 +87,13 @@
   --sc-logo-highlight: var(--sc-brand-accent);
 
   /* Sidebar (business app): cream with dark text */
-  --sc-nav-bg: var(--sc-brand-base);
+  --sc-nav-bg: var(--sc-surface); /* white panel, raised like the cards */
   --sc-nav-ink: #3a150a;
   --sc-nav-ink-muted: #75503f;
   --sc-nav-hover: rgb(58 21 10 / 0.05);
   --sc-nav-active: rgb(58 21 10 / 0.09);
   --sc-nav-line: rgb(58 21 10 / 0.12);
+  --sc-nav-shadow: 4px 0 16px rgb(58 21 10 / 0.08);
   --sc-nav-marker: var(--sc-brand-primary); /* brick bar on the current page (marigold is only 1.7:1 on cream) */
 }
 
@@ -136,12 +137,13 @@
   --sc-instagram: #e568b0;
   --sc-focus: #8ccbf0;
   --sc-logo-glyph: #ffffff;
-  --sc-nav-bg: #321a10;
+  --sc-nav-bg: var(--sc-sunken); /* one step below the cards, one above the page */
   --sc-nav-ink: #fbf1e6;
   --sc-nav-ink-muted: #d3b5a3;
   --sc-nav-hover: rgb(255 255 255 / 0.06);
   --sc-nav-active: rgb(255 255 255 / 0.12);
   --sc-nav-line: rgb(255 255 255 / 0.1);
+  --sc-nav-shadow: none;
   --sc-nav-marker: var(--sc-brand-accent);
 }
 
@@ -235,6 +237,7 @@
   --color-nav-active: var(--sc-nav-active);
   --color-nav-line: var(--sc-nav-line);
   --color-nav-marker: var(--sc-nav-marker);
+  --shadow-nav: var(--sc-nav-shadow);
 
   --font-sans: var(--sc-font-sans);
 

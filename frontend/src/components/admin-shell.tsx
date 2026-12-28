@@ -94,7 +94,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       {/* Same brand menu colours as the business app; the "Admin" badge next to the logo tells them apart. */}
-      <aside className="flex shrink-0 flex-col border-b border-nav-line bg-nav text-nav-ink lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
+      <aside className="flex shrink-0 flex-col border-b border-nav-line bg-nav text-nav-ink lg:shadow-nav lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:pt-6">
           <p className="flex items-center gap-2 font-semibold">
             <BrandMark className="size-8" />
