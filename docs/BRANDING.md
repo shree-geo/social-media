@@ -48,19 +48,21 @@ Inside the app, `BrandMark` (`components/atoms/brand-mark.tsx`) draws the logo i
 
 Every other branding file is a **brand kit file, used as delivered** (nothing is generated):
 
-| File | Used for | Kit source |
-|---|---|---|
-| `frontend/src/app/favicon.ico` | browser tab | `app-icons/web/favicon.ico` |
-| `frontend/src/app/icon.png` | 512 px icon | `app-icons/web/icon-512.png` |
-| `frontend/src/app/apple-icon.png` | iPhone and iPad home screen | `app-icons/web/apple-touch-icon.png` |
-| `frontend/src/app/opengraph-image.png` (+ `.alt.txt`) | link preview, 1200 x 630 | `link-preview-1200x630.png` |
-| `frontend/public/brand/app-icon-1024.png` | Meta app icon, uploaded by hand | `app-icons/ios/app-icon-1024.png` |
-| `backend/app/services/mail/assets/logo.png` | logo attached to every email (224 px, transparent) | rendered once from `logo-svg/mark-colour.svg` |
+| File | Used for |
+|---|---|
+| `frontend/src/app/favicon.ico` | browser tab (16, 32 and 48 px) |
+| `frontend/src/app/icon.png` | 512 px icon |
+| `frontend/src/app/apple-icon.png` | iPhone and iPad home screen |
+| `frontend/src/app/opengraph-image.png` (+ `.alt.txt`) | link preview, 1200 x 630 |
+| `frontend/public/brand/app-icon-1024.png` | Meta app icon, uploaded by hand |
+| `backend/app/services/mail/assets/logo.png` | logo attached to every email (224 px, transparent), rendered once from `docs/brand/logo-svg/mark-colour.svg` |
 
-To change the logo, replace these files with the new kit's versions and update `logo.json`. Next.js adds the page tags itself for the files in `src/app/`, so do not paste tags into the layout.
+The master logos, the designer's brand guide and the Android and installable-app icons that the app does not use yet are in `docs/brand/` (see its README).
+
+To change the logo, replace these files with the new designer files and update `logo.json` and `docs/brand/`. Next.js adds the page tags itself for the files in `src/app/`, so do not paste tags into the layout.
 
 ## By hand, outside the app
 
 - **Meta app icon** (developers.facebook.com, Settings, Basic): upload `public/brand/app-icon-1024.png`. It is not updated automatically. Do not change it while a Meta app review is running.
-- Facebook page, Instagram and WhatsApp profile pictures, and the email signature: use the brand kit files (MyLeadToday's own accounts only, never a seller's).
+- Facebook page, Instagram and WhatsApp profile pictures, and the email signature: use the files in `docs/brand/` (MyLeadToday's own accounts only, never a seller's).
 - WhatsApp and Facebook keep a copy of link previews. Refresh one with Meta's Sharing Debugger.
