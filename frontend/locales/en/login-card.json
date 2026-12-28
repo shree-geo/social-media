@@ -1,0 +1,15 @@
+{
+  "LoginCard": {
+    "copied": "Copied",
+    "emailed": "We emailed the link to <b>{email}</b>. If they don't get it, send it yourself, for example on WhatsApp:",
+    "noEmail": "No email was sent. Send them this message, for example on WhatsApp. They choose their own password with the link.",
+    "onceUntil": "The link works once, until {date}. You can make a new one with “Reset login”.",
+    "copyMessage": "Copy WhatsApp message",
+    "copyLink": "Copy link only",
+    "loginFor": "Login for {name}",
+    "shownOnce": "Shown only this once. They choose their own password; you never see it.",
+    "haveLogin": "They already have a login",
+    "haveLoginBody": "{email} already uses the app for another business, so they keep their current password and will see your business after logging in.",
+    "done": "Done"
+  }
+}

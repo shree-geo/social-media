@@ -1,15 +1,18 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
 
-import { cx } from "@/components/ui";
+import { cx } from "@/lib/cx";
+
 
 /** Password field with a show/hide toggle (typing temporary passwords on a phone is error-prone). */
 export const PasswordInput = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string }
 >(function PasswordInput({ label, error, hint, ...props }, ref) {
+  const t = useTranslations("States");
   const [visible, setVisible] = useState(false);
   const id = props.id ?? props.name ?? label;
   return (
@@ -34,7 +37,7 @@ export const PasswordInput = forwardRef<
           type="button"
           onClick={() => setVisible((v) => !v)}
           className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-control text-ink-subtle hover:text-ink"
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
           aria-pressed={visible}
         >
           {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}

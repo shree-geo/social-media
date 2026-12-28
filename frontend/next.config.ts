@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image (see Dockerfile).
@@ -8,6 +9,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.trycloudflare.com", "*.ngrok-free.app"],
   cacheComponents: true,
   partialPrefetching: true,
+  // Stops `next dev` from rewriting AGENTS.md with upgrade reminders on every start.
+  experimental: { agentUpgrade: false },
   turbopack: {
     rules: {
       "*.css": {
@@ -18,4 +21,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin()(nextConfig);

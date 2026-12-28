@@ -149,7 +149,7 @@ export default function TermsPage() {
 
         <LegalSection id="contact" title="Contact us">
           <p>
-            Questions about these terms? Please <ReachUs />.
+            Questions about these terms? Please <ReachUs english />.
           </p>
         </LegalSection>
       </LegalLayout>

@@ -1,0 +1,135 @@
+{
+ "_readme": "Logo config. Change \"active\" to switch the logo everywhere (BrandMark component, favicon and app icons via npm run brand:icons). Shapes use a 96x96 grid. Roles: glyph = the mark color, cut = what shows through it (the tile color), accent = the badge dot. paint: fill, stroke, or both (fill and stroke together). ring: draws the accent with a ring in the cut color.",
+ "active": "classic",
+ "viewBox": 96,
+ "glyphScale": 0.7,
+ "variants": {
+  "classic": [
+   {
+    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
+    "role": "glyph",
+    "paint": "fill"
+   },
+   {
+    "d": "M24,58L37,28L48,46L59,28L72,58",
+    "role": "cut",
+    "paint": "stroke",
+    "width": 7
+   },
+   {
+    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
+    "role": "accent",
+    "paint": "fill",
+    "ring": 4
+   }
+  ],
+  "outline": [
+   {
+    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
+    "role": "glyph",
+    "paint": "stroke",
+    "width": 6
+   },
+   {
+    "d": "M24,58L37,28L48,46L59,28L72,58",
+    "role": "glyph",
+    "paint": "stroke",
+    "width": 7
+   },
+   {
+    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
+    "role": "accent",
+    "paint": "fill",
+    "ring": 4
+   }
+  ],
+  "soft": [
+   {
+    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
+    "role": "glyph",
+    "paint": "fill"
+   },
+   {
+    "d": "M22 58L35 32Q37 28 40 32L48 46L56 32Q59 28 61 32L74 58",
+    "role": "cut",
+    "paint": "stroke",
+    "width": 7
+   },
+   {
+    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
+    "role": "accent",
+    "paint": "fill",
+    "ring": 4
+   }
+  ],
+  "summits": [
+   {
+    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
+    "role": "glyph",
+    "paint": "fill"
+   },
+   {
+    "d": "M20 60L42 26L64 60Z",
+    "role": "cut",
+    "paint": "both",
+    "width": 4
+   },
+   {
+    "d": "M46 60L62 38L78 60Z",
+    "role": "cut",
+    "paint": "both",
+    "width": 4,
+    "opacity": 0.55
+   },
+   {
+    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
+    "role": "accent",
+    "paint": "fill",
+    "ring": 4
+   }
+  ],
+  "round": [
+   {
+    "d": "M12 44a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z",
+    "role": "glyph",
+    "paint": "fill"
+   },
+   {
+    "d": "M24 68L18 90L46 79Z",
+    "role": "glyph",
+    "paint": "fill"
+   },
+   {
+    "d": "M26,56L38,30L48,44L58,30L70,56",
+    "role": "cut",
+    "paint": "stroke",
+    "width": 7
+   },
+   {
+    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
+    "role": "accent",
+    "paint": "fill",
+    "ring": 4
+   }
+  ],
+  "climbing": [
+   {
+    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
+    "role": "glyph",
+    "paint": "fill"
+   },
+   {
+    "d": "M20,58L32,42L40,50L54,26L64,42L74,58",
+    "role": "cut",
+    "paint": "stroke",
+    "width": 7
+   },
+   {
+    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
+    "role": "accent",
+    "paint": "fill",
+    "ring": 4
+   }
+  ]
+ }
+}

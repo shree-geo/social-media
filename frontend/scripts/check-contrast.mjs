@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/**
+ * Checks src/styles/theme.css against WCAG 2.2 AA, for the light and the dark theme.
+ * Run: npm run check:contrast. Exits 1 if any pair fails or a brand seed drifts from its token.
+ *
+ * Text pairs need 4.5:1. Control borders and the focus ring need 3:1.
+ */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const css = readFileSync(fileURLToPath(new URL("../src/styles/theme.css", import.meta.url)), "utf8");
+
+/** `--sc-name: value;` declarations of one block. */
+function vars(block) {
+  const out = {};
+  for (const m of block.matchAll(/--(sc-[\w-]+):\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  return out;
+}
+
+const lightBlock = css.slice(css.indexOf(":root {"), css.indexOf("/* 2. Dark theme"));
+const darkStart = css.indexOf(':root[data-theme="dark"]');
+if (darkStart < 0) throw new Error("Dark theme block not found in theme.css");
+const darkBlock = css.slice(darkStart, css.indexOf("/* 3. Typography"));
+const light = vars(lightBlock);
+const dark = { ...light, ...vars(darkBlock) };
+
+const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (h) => {
+  const [r, g, b] = hexToRgb(h).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => {
+  const [x, y] = [lum(a), lum(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+/** Resolve `var(--sc-x)` references and reject anything that is not a plain hex. */
+function resolve(theme, name) {
+  let v = theme[name];
+  for (let i = 0; i < 5 && v && v.startsWith("var("); i++) v = theme[v.slice(6, -1)];
+  if (!v || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error(`--${name} is not a plain hex color (got "${v}")`);
+  return v;
+}
+
+const TEXT = 4.5;
+const UI = 3;
+const SURFACES = ["sc-paper", "sc-surface", "sc-sunken"];
+const pairs = [];
+const on = (fg, bgs, min) => bgs.forEach((bg) => pairs.push([fg, bg, min]));
+
+on("sc-ink", SURFACES, TEXT);
+on("sc-ink-muted", SURFACES, TEXT);
+on("sc-ink-subtle", SURFACES, TEXT);
+on("sc-primary", [...SURFACES, "sc-primary-soft"], TEXT); // links and brand text
+on("sc-on-primary", ["sc-primary", "sc-primary-hover"], TEXT);
+on("sc-on-attention", ["sc-attention"], TEXT);
+on("sc-attention-ink", ["sc-attention-soft"], TEXT);
+on("sc-on-danger", ["sc-danger"], TEXT);
+for (const tone of ["success", "danger"]) on(`sc-${tone}`, [`sc-${tone}-soft`, "sc-surface"], TEXT);
+for (const stage of ["new", "confirmed", "ready", "out", "done", "bad"]) on(`sc-stage-${stage}`, [`sc-stage-${stage}-soft`], TEXT);
+on("sc-nav-ink", ["sc-nav-bg"], TEXT);
+on("sc-nav-ink-muted", ["sc-nav-bg"], TEXT);
+on("sc-admin-nav-ink", ["sc-admin-nav-bg"], TEXT);
+on("sc-admin-nav-ink-muted", ["sc-admin-nav-bg"], TEXT);
+on("sc-line-strong", ["sc-surface", "sc-paper"], UI); // input and control borders
+on("sc-focus", ["sc-paper", "sc-surface", "sc-sunken"], UI);
+on("sc-primary", ["sc-paper"], UI);
+
+let failures = 0;
+for (const [label, theme] of [["light", light], ["dark", dark]]) {
+  for (const [fg, bg, min] of pairs) {
+    const r = ratio(resolve(theme, fg), resolve(theme, bg));
+    if (r < min) {
+      failures++;
+      console.error(`FAIL ${label}: --${fg} on --${bg} is ${r.toFixed(2)}:1, needs ${min}:1`);
+    }
+  }
+}
+
+// The brand seeds must match the tokens they stand for (light theme).
+for (const [seed, token] of [["sc-brand-primary", "sc-primary"], ["sc-brand-accent", "sc-attention"], ["sc-brand-base", "sc-nav-bg"]]) {
+  if (light[seed]?.toLowerCase() !== light[token]?.toLowerCase()) {
+    failures++;
+    console.error(`FAIL seed: --${seed} (${light[seed]}) differs from --${token} (${light[token]}). Update both.`);
+  }
+}
+
+if (failures) {
+  console.error(`\n${failures} problem(s).`);
+  process.exit(1);
+}
+console.log(`Contrast OK: ${pairs.length} pairs x light and dark pass WCAG 2.2 AA; brand seeds match their tokens.`);

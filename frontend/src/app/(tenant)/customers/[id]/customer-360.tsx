@@ -1,21 +1,35 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, Mail, MessagesSquare, Phone, Plus, ShoppingBag, StickyNote } from "lucide-react";
+import { AlertCircle, Mail, MessagesSquare, Phone, Plus, ShoppingBag, StickyNote } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { Avatar, ChannelTag } from "@/components/atoms/avatar";
+import { Button, buttonClass } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
 import { LeadSheet } from "@/components/lead-sheet";
+import { Alert } from "@/components/molecules/alert";
+import { DetailLayout, DetailMain, DetailSide } from "@/components/molecules/detail-layout";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { PageFrame } from "@/components/molecules/page-frame";
+import { PageHeader, Panel } from "@/components/molecules/panel";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, ChannelTag, EmptyState, Panel, Pill, Spinner, cx } from "@/components/ui";
+import { useDates } from "@/hooks/use-dates";
+import { useLabels } from "@/hooks/use-labels";
+import { useTimeText } from "@/hooks/use-time-text";
 import { ApiError, api } from "@/lib/api";
-import { formatPhone, formatTime, type Customer360 } from "@/lib/inbox";
-import { STAGE_LABEL, STAGE_TONE, type LeadPage } from "@/lib/leads";
-import { PAYMENT_LABEL, STATUS_LABEL, STATUS_TONE, formatMoney } from "@/lib/sales";
-import { bsDate, dateTime } from "@/lib/dates";
+import { cx } from "@/lib/cx";
+import { formatPhone, type Customer360 } from "@/lib/inbox";
+import { STAGE_TONE, type LeadPage } from "@/lib/leads";
+import { STATUS_TONE, formatMoney } from "@/lib/sales";
 
 function CustomerLeads({ customer, conversationId }: { customer: { id: string; display_name: string }; conversationId: string | null }) {
+  const t = useTranslations("Customers");
+  const labels = useLabels();
   const me = useMe();
   const canWrite = me.data?.permissions.includes("lead.write") ?? false;
   const [creating, setCreating] = useState(false);
@@ -26,17 +40,17 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
   const items = leads.data?.items ?? [];
   return (
     <Panel
-      title="Leads"
+      title={t("leads")}
       actions={
         canWrite && (
           <Button size="sm" variant="secondary" icon={Plus} onClick={() => setCreating(true)}>
-            New lead
+            {t("newLead")}
           </Button>
         )
       }
     >
       {items.length === 0 ? (
-        <p className="text-sm text-ink-muted">{leads.isPending ? "Loading…" : "No leads yet."}</p>
+        <p className="text-sm text-ink-muted">{leads.isPending ? t("loading") : t("noLeadsYet")}</p>
       ) : (
         <ul className="-mx-5 -my-4 divide-y divide-line">
           {items.map((l) => (
@@ -45,7 +59,7 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="tabular font-medium text-ink">{l.lead_number}</span>
-                    <Pill tone={STAGE_TONE[l.stage]}>{STAGE_LABEL[l.stage]}</Pill>
+                    <Pill tone={STAGE_TONE[l.stage]}>{labels.stage(l.stage)}</Pill>
                   </span>
                   <span className="block truncate text-sm text-ink-muted">{l.item_summary}</span>
                 </span>
@@ -66,11 +80,11 @@ function CustomerLeads({ customer, conversationId }: { customer: { id: string; d
   );
 }
 
-function longDate(iso: string): string {
-  return bsDate(iso);
-}
-
 export function CustomerProfile() {
+  const t = useTranslations("Customers");
+  const labels = useLabels();
+  const time = useTimeText();
+  const d = useDates();
   const { id } = useParams<{ id: string }>();
   const me = useMe();
   const queryClient = useQueryClient();
@@ -87,14 +101,14 @@ export function CustomerProfile() {
       setError(null);
       queryClient.invalidateQueries({ queryKey: ["customer", id] });
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : "Couldn't save the note."),
+    onError: (e) => setError(e instanceof ApiError ? e.message : t("couldntSaveNote")),
   });
 
   if (customer.error) {
     return (
       <main className="flex flex-1 items-center justify-center">
-        <EmptyState icon={AlertCircle} title="This customer isn't available">
-          They may have been merged into another customer record.
+        <EmptyState icon={AlertCircle} title={t("notAvailable")}>
+          {t("notAvailableBody")}
         </EmptyState>
       </main>
     );
@@ -107,59 +121,62 @@ export function CustomerProfile() {
   const channels = [...new Set(c.identities.map((i) => i.provider))];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link href="/customers" className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        Customers
-      </Link>
-
-      <header className="mb-6 flex flex-wrap items-center gap-4">
-        <Avatar name={c.display_name} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display truncate text-2xl font-semibold text-ink sm:text-[2rem]">{c.display_name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
-            {c.phone_e164 && (
-              <a href={`tel:${c.phone_e164}`} className="tabular inline-flex items-center gap-1.5 hover:text-ink">
-                <Phone className="size-4" aria-hidden />
-                {formatPhone(c.phone_e164)}
-              </a>
-            )}
-            {c.email && (
-              <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1.5 hover:text-ink">
-                <Mail className="size-4" aria-hidden />
-                {c.email}
-              </a>
-            )}
-            {channels.map((ch) => (
-              <ChannelTag key={ch} channel={ch} />
-            ))}
-          </div>
-          <p className="mt-1 text-sm text-ink-subtle">Customer since {longDate(c.first_seen_at)}</p>
-        </div>
-        {c.conversations[0] && (
-          <Link
-            href={`/inbox/${c.conversations[0].id}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
-          >
-            <MessagesSquare className="size-4" aria-hidden />
-            Open chat
-          </Link>
-        )}
-      </header>
+    <PageFrame width="wide">
+      <PageHeader
+        breadcrumbs={[{ label: t("title"), href: "/customers" }, { label: c.display_name }]}
+        leading={<Avatar name={c.display_name} size="lg" />}
+        title={c.display_name}
+        description={
+          <>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              {c.phone_e164 && (
+                <a href={`tel:${c.phone_e164}`} className="tabular inline-flex items-center gap-1.5 hover:text-ink">
+                  <Phone className="size-4" aria-hidden />
+                  {formatPhone(c.phone_e164)}
+                </a>
+              )}
+              {c.email && (
+                <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1.5 hover:text-ink">
+                  <Mail className="size-4" aria-hidden />
+                  {c.email}
+                </a>
+              )}
+              {channels.map((ch) => (
+                <ChannelTag key={ch} channel={ch} />
+              ))}
+            </div>
+            <p className="mt-1 text-sm text-ink-subtle">{t("customerSince", { date: d.bsDate(c.first_seen_at) })}</p>
+          </>
+        }
+        primary={
+          c.conversations[0] && (
+            <Link href={`/inbox/${c.conversations[0].id}`} className={buttonClass("primary")}>
+              <MessagesSquare className="size-4" aria-hidden />
+              {t("openChat")}
+            </Link>
+          )
+        }
+      />
 
       {c.open_duplicates > 0 && (
-        <Alert tone="warning" title="This customer may be listed twice">
-          Review it on the <Link href="/customers" className="font-medium underline">Customers</Link> page to keep one record.
+        <Alert tone="warning" title={t("twiceTitle")}>
+          {t.rich("twiceBody", {
+            link: (chunks) => (
+              <Link href="/customers" className="font-medium underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="grid content-start gap-6">
+      <DetailLayout>
+        <DetailMain>
           {canLeads && (
             <CustomerLeads customer={{ id: c.id, display_name: c.display_name }} conversationId={c.conversations[0]?.id ?? null} />
           )}
           <Panel
-            title="Orders"
+            title={t("orders")}
             actions={
               canOrder && (
                 <Link
@@ -167,7 +184,7 @@ export function CustomerProfile() {
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line-strong px-3 text-sm font-medium text-ink hover:bg-sunken"
                 >
                   <Plus className="size-4" aria-hidden />
-                  New order
+                  {t("newOrder")}
                 </Link>
               )
             }
@@ -175,21 +192,21 @@ export function CustomerProfile() {
             {c.sales.orders === 0 ? (
               <div className="flex items-start gap-3 text-sm text-ink-muted">
                 <ShoppingBag className="mt-0.5 size-5 shrink-0 text-ink-subtle" aria-hidden />
-                <p>No orders from {c.display_name.split(" ")[0]} yet.</p>
+                <p>{t("noOrdersFrom", { name: c.display_name.split(" ")[0] })}</p>
               </div>
             ) : (
               <>
                 <dl className="mb-4 grid grid-cols-3 gap-3 text-center">
                   <div className="rounded-control bg-sunken px-2 py-3">
-                    <dt className="text-xs text-ink-muted">Orders</dt>
+                    <dt className="text-xs text-ink-muted">{t("orders")}</dt>
                     <dd className="figure text-xl text-ink">{c.sales.orders}</dd>
                   </div>
                   <div className="rounded-control bg-sunken px-2 py-3">
-                    <dt className="text-xs text-ink-muted">Bought</dt>
+                    <dt className="text-xs text-ink-muted">{t("bought")}</dt>
                     <dd className="figure text-xl text-ink">{formatMoney(c.sales.total_sales, "NPR")}</dd>
                   </div>
                   <div className="rounded-control bg-sunken px-2 py-3">
-                    <dt className="text-xs text-ink-muted">To collect</dt>
+                    <dt className="text-xs text-ink-muted">{t("toCollect")}</dt>
                     <dd className={cx("figure text-xl", Number(c.sales.outstanding) > 0 ? "text-attention-ink" : "text-ink")}>{formatMoney(c.sales.outstanding, "NPR")}</dd>
                   </div>
                 </dl>
@@ -200,13 +217,13 @@ export function CustomerProfile() {
                         <span className="min-w-0">
                           <span className="flex flex-wrap items-center gap-2">
                             <span className="tabular font-medium text-ink">{o.order_number}</span>
-                            <Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status] ?? o.status}</Pill>
+                            <Pill tone={STATUS_TONE[o.status]}>{labels.status(o.status)}</Pill>
                           </span>
-                          <span className="block text-xs text-ink-subtle">{formatTime(o.created_at)}</span>
+                          <span className="block text-xs text-ink-subtle">{time.listTime(o.created_at)}</span>
                         </span>
                         <span className="text-right">
                           <span className="tabular block font-medium text-ink">{formatMoney(o.grand_total, "NPR")}</span>
-                          <span className="block text-xs text-ink-subtle">{PAYMENT_LABEL[o.payment_status]}</span>
+                          <span className="block text-xs text-ink-subtle">{labels.paymentStatus(o.payment_status)}</span>
                         </span>
                       </Link>
                     </li>
@@ -216,9 +233,9 @@ export function CustomerProfile() {
             )}
           </Panel>
 
-          <Panel title="Chats">
+          <Panel title={t("chats")}>
             {c.conversations.length === 0 ? (
-              <p className="text-sm text-ink-muted">No chats yet. This customer was added by hand.</p>
+              <p className="text-sm text-ink-muted">{t("noChats")}</p>
             ) : (
               <ul className="-my-2">
                 {c.conversations.map((cv) => (
@@ -228,58 +245,60 @@ export function CustomerProfile() {
                         <ChannelTag channel={cv.provider} />
                         <span className="block truncate text-ink">{cv.last_message_preview}</span>
                       </span>
-                      <span className="tabular shrink-0 text-xs text-ink-subtle">{formatTime(cv.last_message_at)}</span>
+                      <span className="tabular shrink-0 text-xs text-ink-subtle">{time.listTime(cv.last_message_at)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
           </Panel>
-        </div>
+        </DetailMain>
 
-        <Panel title="Notes" description="Only your team can see these.">
-          {canWrite && (
-            <form
-              className="mb-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (note.trim()) addNote.mutate(note.trim());
-              }}
-            >
-              <label htmlFor="note" className="sr-only">
-                New note
-              </label>
-              <textarea
-                id="note"
-                rows={2}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Prefers delivery after 5 pm, pays by eSewa…"
-                className="w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
-              />
-              <Button type="submit" size="sm" className="mt-2" loading={addNote.isPending} disabled={!note.trim()}>
-                Save note
-              </Button>
-            </form>
-          )}
-          {error && <Alert tone="error">{error}</Alert>}
-          {c.notes.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm text-ink-muted">
-              <StickyNote className="size-4 text-ink-subtle" aria-hidden />
-              No notes yet.
-            </p>
-          ) : (
-            <ul className="grid gap-3">
-              {c.notes.map((n) => (
-                <li key={n.id} className="border-l-2 border-attention pl-3">
-                  <p className="text-sm whitespace-pre-wrap text-ink">{n.body}</p>
-                  <p className="mt-0.5 text-xs text-ink-subtle">{dateTime(n.created_at)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
-    </main>
+        <DetailSide>
+          <Panel title={t("notes")} description={t("notesHelp")}>
+            {canWrite && (
+              <form
+                className="mb-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (note.trim()) addNote.mutate(note.trim());
+                }}
+              >
+                <label htmlFor="note" className="sr-only">
+                  {t("newNote")}
+                </label>
+                <textarea
+                  id="note"
+                  rows={2}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder={t("notePlaceholder")}
+                  className="w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+                />
+                <Button type="submit" size="sm" className="mt-2" loading={addNote.isPending} disabled={!note.trim()}>
+                  {t("saveNote")}
+                </Button>
+              </form>
+            )}
+            {error && <Alert tone="error">{error}</Alert>}
+            {c.notes.length === 0 ? (
+              <p className="flex items-center gap-2 text-sm text-ink-muted">
+                <StickyNote className="size-4 text-ink-subtle" aria-hidden />
+                {t("noNotes")}
+              </p>
+            ) : (
+              <ul className="grid gap-3">
+                {c.notes.map((n) => (
+                  <li key={n.id} className="border-l-2 border-attention pl-3">
+                    <p className="text-sm whitespace-pre-wrap text-ink">{n.body}</p>
+                    <p className="mt-0.5 text-xs text-ink-subtle">{d.dateTime(n.created_at)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </DetailSide>
+      </DetailLayout>
+    </PageFrame>
   );
 }

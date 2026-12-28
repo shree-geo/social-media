@@ -2,15 +2,26 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
-import { Checkbox, EmptyState, PageHeader, cx } from "@/components/ui";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { FilterBar, FilterSelect } from "@/components/molecules/filter-bar";
+import { Checkbox } from "@/components/molecules/form-fields";
+import { LoadMore } from "@/components/molecules/load-more";
+import { PageFrame } from "@/components/molecules/page-frame";
+import { PageHeader } from "@/components/molecules/panel";
+import { useLabels } from "@/hooks/use-labels";
+import { useTimeText } from "@/hooks/use-time-text";
 import { api } from "@/lib/api";
-import { formatTime } from "@/lib/inbox";
-import { PAYMENT_METHOD_LABEL, formatMoney, type Payment } from "@/lib/sales";
+import { cx } from "@/lib/cx";
+import { formatMoney, type Payment } from "@/lib/sales";
 
 export function PaymentsView() {
+  const t = useTranslations("Payments");
+  const labels = useLabels();
+  const time = useTimeText();
   const [method, setMethod] = useState("");
   const [voided, setVoided] = useState(false);
 
@@ -29,31 +40,26 @@ export function PaymentsView() {
   const items = payments.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <PageHeader title="Payments" description="Money received and returned, as recorded on each order." />
-      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <select
-          aria-label="Method"
-          value={method}
-          onChange={(e) => setMethod(e.target.value)}
-          className="rounded-control border border-line-strong bg-surface px-3 py-2 text-sm"
-        >
-          <option value="">Any method</option>
-          {Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => (
+    <PageFrame width="wide">
+      <PageHeader title={t("title")} description={t("description")} />
+      <FilterBar className="gap-x-4">
+        <FilterSelect label={t("method")} value={method} onChange={(e) => setMethod(e.target.value)}>
+          <option value="">{t("anyMethod")}</option>
+          {["cash", "cod", "esewa", "khalti", "fonepay", "bank_transfer", "cheque", "other"].map((value) => (
             <option key={value} value={value}>
-              {label}
+              {labels.paymentMethod(value)}
             </option>
           ))}
-        </select>
+        </FilterSelect>
         <div className="-mb-5">
-          <Checkbox label="Show voided" checked={voided} onChange={(e) => setVoided(e.target.checked)} />
+          <Checkbox label={t("showVoided")} checked={voided} onChange={(e) => setVoided(e.target.checked)} />
         </div>
-      </div>
+      </FilterBar>
 
       {payments.isPending ? null : items.length === 0 ? (
         <div className="rounded-panel border border-line bg-surface">
-          <EmptyState icon={Wallet} title="No payments recorded">
-            Record payments on each order as they come in: cash, eSewa, Khalti, bank transfer or cash on delivery.
+          <EmptyState icon={Wallet} title={t("emptyTitle")}>
+            {t("emptyBody")}
           </EmptyState>
         </div>
       ) : (
@@ -64,10 +70,10 @@ export function PaymentsView() {
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-ink">{p.order.customer.name}</span>
                   <span className="block truncate text-sm text-ink-muted">
-                    {PAYMENT_METHOD_LABEL[p.method] ?? p.method}
+                    {labels.paymentMethod(p.method)}
                     {p.reference && ` · ${p.reference}`} · <span className="tabular">{p.order.order_number}</span>
                   </span>
-                  {p.status === "voided" && <span className="block text-xs text-danger">Voided: {p.void_reason}</span>}
+                  {p.status === "voided" && <span className="block text-xs text-danger">{t("voided", { reason: p.void_reason ?? "" })}</span>}
                 </span>
                 <span className="text-right">
                   <span
@@ -79,20 +85,18 @@ export function PaymentsView() {
                     {p.type === "refund" ? "− " : ""}
                     {formatMoney(p.amount, p.currency)}
                   </span>
-                  <span className="block text-xs text-ink-subtle">{formatTime(p.paid_at)}</span>
+                  <span className="block text-xs text-ink-subtle">{time.listTime(p.paid_at)}</span>
                 </span>
               </Link>
             </li>
           ))}
           {payments.hasNextPage && (
             <li className="p-3">
-              <button onClick={() => payments.fetchNextPage()} className="w-full rounded-control py-2 text-sm font-medium text-primary hover:bg-primary-soft">
-                Show more
-              </button>
+              <LoadMore onClick={() => payments.fetchNextPage()} />
             </li>
           )}
         </ul>
       )}
-    </main>
+    </PageFrame>
   );
 }

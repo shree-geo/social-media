@@ -1,0 +1,26 @@
+{
+  "Nav": {
+    "main": "Main",
+    "group_sell": "Sell",
+    "group_deliver": "Deliver and collect",
+    "group_setup": "Set up",
+    "dashboard": "Home",
+    "inbox": "Inbox",
+    "not-sent": "Not sent",
+    "followups": "Follow-ups",
+    "leads": "Leads",
+    "orders": "Orders",
+    "customers": "Customers",
+    "deliveries": "Deliveries",
+    "payments": "Payments",
+    "products": "Products",
+    "channels": "Channels",
+    "staff": "Staff",
+    "activity": "Activity",
+    "settings": "Settings",
+    "more": "More"
+  },
+  "Shell": {
+    "loadFailed": "We couldn't load your account. Refresh the page to try again."
+  }
+}

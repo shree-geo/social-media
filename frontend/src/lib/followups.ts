@@ -18,18 +18,6 @@ export type Followup = {
   reply_mode: "open" | "template";
 };
 
-export const KIND_LABEL: Record<FollowupKind, string> = {
-  lead_silent: "No reply to a lead",
-  payment_overdue: "Payment overdue",
-  delivery_late: "Delivery late",
-};
-
-export const KIND_HINT: Record<FollowupKind, string> = {
-  lead_silent: "The customer hasn't written back about this lead.",
-  payment_overdue: "This order still has money due.",
-  delivery_late: "This delivery is past its planned date.",
-};
-
 export function subjectHref(item: Pick<Followup, "kind" | "subject_id">): string {
   return item.kind === "lead_silent" ? `/leads/${item.subject_id}` : `/orders/${item.subject_id}`;
 }

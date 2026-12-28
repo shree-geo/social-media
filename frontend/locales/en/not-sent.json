@@ -1,0 +1,22 @@
+{
+  "NotSent": {
+    "title": "Not sent",
+    "description": "Replies that didn't reach the customer. Send them again, or open the chat.",
+    "failed": "Something went wrong. Please try again.",
+    "noAccess": "You don't have access to the inbox.",
+    "sendingAgain": "Sending again to {name}.",
+    "openChat": "Open chat",
+    "mayHaveReached": "This may already have reached {name}. Check the chat first. Send it again anyway?",
+    "yesSend": "Yes, send it again",
+    "cancel": "Cancel",
+    "sendAgain": "Send again",
+    "emptyTitle": "Everything was sent",
+    "emptyBody": "When a reply can't be delivered, it will show up here.",
+    "tableLabel": "Messages that were not sent",
+    "colWhen": "When",
+    "colCustomer": "Customer",
+    "colMessage": "Message",
+    "colAction": "What to do",
+    "noText": "(no text)"
+  }
+}

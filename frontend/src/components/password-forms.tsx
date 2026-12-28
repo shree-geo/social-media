@@ -1,14 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { Button } from "@/components/atoms/button";
+import { Alert } from "@/components/molecules/alert";
+import { Field } from "@/components/molecules/form-fields";
 import { PasswordInput } from "@/components/password-input";
-import { Alert, Button, Field } from "@/components/ui";
 import { ApiError, api, type LinkInfo, type Realm, type SessionResponse } from "@/lib/api";
 
 const PATHS: Record<Realm, { api: string; login: string; changePassword: string; home: string; changePage: string; loginPage: string; forgotPage: string; accountPage: string }> = {
@@ -34,21 +37,38 @@ const PATHS: Record<Realm, { api: string; login: string; changePassword: string;
   },
 };
 
-const OFFLINE = "Can't reach the server. Check your internet connection and try again.";
+type T = ReturnType<typeof useTranslations<"Auth">>;
 
-const loginSchema = z.object({
-  email: z.email("Enter the email address you log in with"),
-  password: z.string().min(1, "Enter your password"),
-});
+const loginSchema = (t: T) =>
+  z.object({
+    email: z.email(t("errEmail")),
+    password: z.string().min(1, t("errPassword")),
+  });
+
+const newPasswordSchema = (t: T) =>
+  z
+    .object({ new_password: z.string().min(10, t("errMin10")), confirm: z.string() })
+    .refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: t("errMismatch") });
+
+const changeSchema = (t: T) =>
+  z
+    .object({
+      current_password: z.string().min(1, t("errCurrent")),
+      new_password: z.string().min(10, t("errMin10")),
+      confirm: z.string(),
+    })
+    .refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: t("errMismatch") });
 
 export function LoginForm({ realm, title, intro }: { realm: Realm; title: string; intro: string }) {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<string | null>(null);
   const [useRecovery, setUseRecovery] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
+  const schema = useMemo(() => loginSchema(t), [t]);
+  const form = useForm<z.infer<ReturnType<typeof loginSchema>>>({ resolver: zodResolver(schema) });
 
   function arrive(session: SessionResponse) {
     router.replace(session.must_change_password ? PATHS[realm].changePage : PATHS[realm].home);
@@ -61,7 +81,7 @@ export function LoginForm({ realm, title, intro }: { realm: Realm; title: string
       if (session.mfa_required && session.mfa_challenge) setChallenge(session.mfa_challenge);
       else arrive(session);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : OFFLINE);
+      setError(err instanceof ApiError ? err.message : t("offline"));
     }
   });
 
@@ -81,7 +101,7 @@ export function LoginForm({ realm, title, intro }: { realm: Realm; title: string
         setChallenge(null);
         setCode("");
       }
-      setError(err instanceof ApiError ? err.message : OFFLINE);
+      setError(err instanceof ApiError ? err.message : t("offline"));
     } finally {
       setBusy(false);
     }
@@ -90,14 +110,14 @@ export function LoginForm({ realm, title, intro }: { realm: Realm; title: string
   if (challenge) {
     return (
       <>
-        <h1 className="font-display text-2xl font-semibold text-ink">Two-step login</h1>
+        <h1 className="font-display text-2xl font-semibold text-ink">{t("twoStepTitle")}</h1>
         <p className="mt-1 mb-8 text-ink-muted">
-          {useRecovery ? "Enter one of your recovery codes. Each works once." : "Open your authenticator app and enter the 6-digit code."}
+          {useRecovery ? t("recoveryIntro") : t("codeIntro")}
         </p>
         <form onSubmit={submitCode} noValidate>
           {error && <Alert tone="error">{error}</Alert>}
           <Field
-            label={useRecovery ? "Recovery code" : "6-digit code"}
+            label={useRecovery ? t("recoveryCode") : t("sixDigit")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             inputMode={useRecovery ? "text" : "numeric"}
@@ -106,15 +126,15 @@ export function LoginForm({ realm, title, intro }: { realm: Realm; title: string
             maxLength={useRecovery ? 20 : 7}
           />
           <Button type="submit" loading={busy} className="mt-2 w-full">
-            Continue
+            {t("continue")}
           </Button>
         </form>
         <div className="mt-5 flex justify-between text-sm">
           <button type="button" className="text-primary hover:underline" onClick={() => { setUseRecovery(!useRecovery); setCode(""); setError(null); }}>
-            {useRecovery ? "Use my authenticator app" : "I lost my phone"}
+            {useRecovery ? t("useAuthenticator") : t("lostPhone")}
           </button>
           <button type="button" className="text-ink-muted hover:underline" onClick={() => { setChallenge(null); setCode(""); setError(null); }}>
-            Back
+            {t("back")}
           </button>
         </div>
       </>
@@ -128,7 +148,7 @@ export function LoginForm({ realm, title, intro }: { realm: Realm; title: string
       <form onSubmit={onSubmit} noValidate>
         {error && <Alert tone="error">{error}</Alert>}
         <Field
-          label="Email"
+          label={t("email")}
           type="email"
           autoComplete="username"
           inputMode="email"
@@ -136,18 +156,18 @@ export function LoginForm({ realm, title, intro }: { realm: Realm; title: string
           {...form.register("email")}
         />
         <PasswordInput
-          label="Password"
+          label={t("password")}
           autoComplete="current-password"
           error={form.formState.errors.password?.message}
           {...form.register("password")}
         />
         <Button type="submit" loading={form.formState.isSubmitting} className="mt-2 w-full">
-          Log in
+          {t("logIn")}
         </Button>
       </form>
       <p className="mt-5 text-sm">
         <Link href={PATHS[realm].forgotPage} className="text-primary hover:underline">
-          Forgot your password?
+          {t("forgotLink")}
         </Link>
       </p>
     </>
@@ -156,6 +176,7 @@ export function LoginForm({ realm, title, intro }: { realm: Realm; title: string
 
 /** "Forgot password": always says the same thing, so it can't be used to find out who has an account. */
 export function ForgotPasswordForm({ realm }: { realm: Realm }) {
+  const t = useTranslations("Auth");
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -169,7 +190,7 @@ export function ForgotPasswordForm({ realm }: { realm: Realm }) {
       await api(realm, "POST", `${PATHS[realm].api}/forgot-password`, { email: email.trim() });
       setSent(true);
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 422 ? "Enter the email address you log in with." : err instanceof ApiError ? err.message : OFFLINE);
+      setError(err instanceof ApiError && err.status === 422 ? t("errEmailDot") : err instanceof ApiError ? err.message : t("offline"));
     } finally {
       setBusy(false);
     }
@@ -178,30 +199,30 @@ export function ForgotPasswordForm({ realm }: { realm: Realm }) {
   if (sent) {
     return (
       <>
-        <h1 className="font-display text-2xl font-semibold text-ink">Check your email</h1>
+        <h1 className="font-display text-2xl font-semibold text-ink">{t("checkEmailTitle")}</h1>
         <p className="mt-1 mb-6 text-ink-muted">
-          If {email.trim()} has an account, we&apos;ve sent a link to choose a new password. It works once, for 1 hour. Check your spam folder too.
+          {t("checkEmailText", { email: email.trim() })}
         </p>
         <Link href={PATHS[realm].loginPage} className="text-sm text-primary hover:underline">
-          Back to log in
+          {t("backToLogin")}
         </Link>
       </>
     );
   }
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">Forgot your password?</h1>
-      <p className="mt-1 mb-8 text-ink-muted">Enter your email and we&apos;ll send you a link to choose a new one.</p>
+      <h1 className="font-display text-2xl font-semibold text-ink">{t("forgotTitle")}</h1>
+      <p className="mt-1 mb-8 text-ink-muted">{t("forgotIntro")}</p>
       <form onSubmit={submit} noValidate>
         {error && <Alert tone="error">{error}</Alert>}
-        <Field label="Email" type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label={t("email")} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Button type="submit" loading={busy} className="mt-2 w-full">
-          Send me the link
+          {t("sendLink")}
         </Button>
       </form>
       <p className="mt-5 text-sm">
         <Link href={PATHS[realm].loginPage} className="text-ink-muted hover:underline">
-          Back to log in
+          {t("backToLogin")}
         </Link>
       </p>
     </>
@@ -210,17 +231,15 @@ export function ForgotPasswordForm({ realm }: { realm: Realm }) {
 
 const NO_LINK: LinkInfo = { valid: false, purpose: null, email: null, full_name: null };
 
-const newPasswordSchema = z
-  .object({ new_password: z.string().min(10, "Use at least 10 characters"), confirm: z.string() })
-  .refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: "The two passwords don't match" });
-
 /** The page behind an emailed link: "set your password" (new account) or "reset your password". */
 export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "set" | "reset"; token: string }) {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [info, setInfo] = useState<LinkInfo | null>(token ? null : NO_LINK);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const form = useForm<z.infer<typeof newPasswordSchema>>({ resolver: zodResolver(newPasswordSchema) });
+  const schema = useMemo(() => newPasswordSchema(t), [t]);
+  const form = useForm<z.infer<ReturnType<typeof newPasswordSchema>>>({ resolver: zodResolver(schema) });
   const { errors } = form.formState;
 
   useEffect(() => {
@@ -237,20 +256,20 @@ export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "
       setDone(true);
       setTimeout(() => router.replace(PATHS[realm].loginPage), 2500);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : OFFLINE);
+      setError(err instanceof ApiError ? err.message : t("offline"));
     }
   });
 
-  if (info === null) return <p className="text-ink-muted">Checking your link…</p>;
+  if (info === null) return <p className="text-ink-muted">{t("checking")}</p>;
   if (!info.valid) {
     return (
       <>
-        <h1 className="font-display text-2xl font-semibold text-ink">This link doesn&apos;t work</h1>
+        <h1 className="font-display text-2xl font-semibold text-ink">{t("badLinkTitle")}</h1>
         <p className="mt-1 mb-6 text-ink-muted">
-          It has expired or was already used. {mode === "reset" ? "Ask for a new one below." : "Ask whoever added you to send a new link, or use “Forgot your password?” on the login page."}
+          {mode === "reset" ? t("badLinkReset") : t("badLinkSet")}
         </p>
         <Link href={mode === "reset" ? PATHS[realm].forgotPage : PATHS[realm].loginPage} className="text-sm font-medium text-primary hover:underline">
-          {mode === "reset" ? "Send me a new link" : "Go to log in"}
+          {mode === "reset" ? t("sendNewLink") : t("goToLogin")}
         </Link>
       </>
     );
@@ -258,32 +277,36 @@ export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "
   if (done) {
     return (
       <>
-        <h1 className="font-display text-2xl font-semibold text-ink">Password saved</h1>
-        <p className="mt-1 mb-6 text-ink-muted">Taking you to log in…</p>
+        <h1 className="font-display text-2xl font-semibold text-ink">{t("savedTitle")}</h1>
+        <p className="mt-1 mb-6 text-ink-muted">{t("takingYou")}</p>
         <Link href={PATHS[realm].loginPage} className="text-sm font-medium text-primary hover:underline">
-          Log in now
+          {t("logInNow")}
         </Link>
       </>
     );
   }
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{mode === "set" ? "Choose your password" : "Choose a new password"}</h1>
+      <h1 className="font-display text-2xl font-semibold text-ink">{mode === "set" ? t("chooseTitle") : t("chooseNewTitle")}</h1>
       <p className="mt-1 mb-8 text-ink-muted">
-        {info.full_name ? `${info.full_name}, ` : ""}you&apos;ll log in with <strong className="font-semibold text-ink">{info.email}</strong>.
+        {t.rich(info.full_name ? "willLoginNamed" : "willLogin", {
+          name: info.full_name ?? "",
+          email: info.email ?? "",
+          b: (chunks) => <strong className="font-semibold text-ink">{chunks}</strong>,
+        })}
       </p>
       <form onSubmit={onSubmit} noValidate>
         {error && <Alert tone="error">{error}</Alert>}
         <PasswordInput
-          label="New password"
+          label={t("newPassword")}
           autoComplete="new-password"
-          hint="At least 10 characters. A short sentence is easy to remember and hard to guess."
+          hint={t("passwordHint")}
           error={errors.new_password?.message}
           {...form.register("new_password")}
         />
-        <PasswordInput label="Type it again" autoComplete="new-password" error={errors.confirm?.message} {...form.register("confirm")} />
+        <PasswordInput label={t("typeAgain")} autoComplete="new-password" error={errors.confirm?.message} {...form.register("confirm")} />
         <Button type="submit" loading={form.formState.isSubmitting} className="mt-2 w-full">
-          Save password
+          {t("savePassword")}
         </Button>
       </form>
     </>
@@ -292,6 +315,7 @@ export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "
 
 /** The page behind the "confirm your email" link. */
 export function VerifyEmailCard({ token }: { token: string }) {
+  const t = useTranslations("Auth");
   const [state, setState] = useState<"working" | "ok" | "bad">(token ? "working" : "bad");
   useEffect(() => {
     if (!token) return;
@@ -302,48 +326,39 @@ export function VerifyEmailCard({ token }: { token: string }) {
   return (
     <>
       <h1 className="font-display text-2xl font-semibold text-ink">
-        {state === "working" ? "Confirming…" : state === "ok" ? "Email confirmed" : "This link doesn't work"}
+        {state === "working" ? t("confirming") : state === "ok" ? t("emailConfirmed") : t("badLinkTitle")}
       </h1>
       <p className="mt-1 mb-6 text-ink-muted">
-        {state === "ok"
-          ? "Thank you. Your email address is confirmed."
-          : state === "bad"
-            ? "It has expired or was already used. Log in and ask for a new one from My account."
-            : "One moment."}
+        {state === "ok" ? t("thankYou") : state === "bad" ? t("verifyBad") : t("oneMoment")}
       </p>
       {state !== "working" && (
         <Link href="/login" className="text-sm font-medium text-primary hover:underline">
-          Go to log in
+          {t("goToLogin")}
         </Link>
       )}
     </>
   );
 }
 
-const changeSchema = z
-  .object({
-    current_password: z.string().min(1, "Enter your current password"),
-    new_password: z.string().min(10, "Use at least 10 characters"),
-    confirm: z.string(),
-  })
-  .refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: "The two passwords don't match" });
-
 /** Change password from My account, or the forced first change for older accounts with a temporary password. */
 export function ChangePasswordScreen({ realm }: { realm: Realm }) {
+  const t = useTranslations("Auth");
   const [first, setFirst] = useState<boolean | null>(null);
   useEffect(() => {
     api<{ must_change_password: boolean }>(realm, "GET", `${PATHS[realm].api}/me`)
       .then((me) => setFirst(me.must_change_password))
       .catch(() => setFirst(false));
   }, [realm]);
-  if (first === null) return <p className="text-ink-muted">One moment…</p>;
+  if (first === null) return <p className="text-ink-muted">{t("oneMoment")}</p>;
   return <ChangePasswordForm realm={realm} firstLogin={first} />;
 }
 
 export function ChangePasswordForm({ realm, firstLogin }: { realm: Realm; firstLogin: boolean }) {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const form = useForm<z.infer<typeof changeSchema>>({ resolver: zodResolver(changeSchema) });
+  const schema = useMemo(() => changeSchema(t), [t]);
+  const form = useForm<z.infer<ReturnType<typeof changeSchema>>>({ resolver: zodResolver(schema) });
   const { errors } = form.formState;
 
   const onSubmit = form.handleSubmit(async ({ current_password, new_password }) => {
@@ -356,41 +371,39 @@ export function ChangePasswordForm({ realm, firstLogin }: { realm: Realm; firstL
         router.replace(PATHS[realm].loginPage);
         return;
       }
-      setError(err instanceof ApiError ? err.message : OFFLINE);
+      setError(err instanceof ApiError ? err.message : t("offline"));
     }
   });
 
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{firstLogin ? "Set your own password" : "Change password"}</h1>
+      <h1 className="font-display text-2xl font-semibold text-ink">{firstLogin ? t("setOwnTitle") : t("changeTitle")}</h1>
       <p className="mt-1 mb-8 text-ink-muted">
-        {firstLogin
-          ? "Your temporary password works only once. Choose a password only you know."
-          : "Choose a new password. You'll stay logged in on this device."}
+        {firstLogin ? t("tempIntro") : t("changeIntro")}
       </p>
       <form onSubmit={onSubmit} noValidate>
         {error && <Alert tone="error">{error}</Alert>}
         <PasswordInput
-          label={firstLogin ? "Temporary password" : "Current password"}
+          label={firstLogin ? t("tempPassword") : t("currentPassword")}
           autoComplete="current-password"
           error={errors.current_password?.message}
           {...form.register("current_password")}
         />
         <PasswordInput
-          label="New password"
+          label={t("newPassword")}
           autoComplete="new-password"
-          hint="At least 10 characters. A short sentence is easy to remember and hard to guess."
+          hint={t("passwordHint")}
           error={errors.new_password?.message}
           {...form.register("new_password")}
         />
         <PasswordInput
-          label="Type the new password again"
+          label={t("typeNewAgain")}
           autoComplete="new-password"
           error={errors.confirm?.message}
           {...form.register("confirm")}
         />
         <Button type="submit" loading={form.formState.isSubmitting} className="mt-2 w-full">
-          Save password
+          {t("savePassword")}
         </Button>
       </form>
     </>

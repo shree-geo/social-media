@@ -1,12 +1,16 @@
+import { getTranslations } from "next-intl/server";
+
 import { AuthScreen } from "@/components/auth-screen";
 import { LoginForm } from "@/components/password-forms";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Log in" };
+export const generateMetadata = () => pageTitle("log_in");
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const t = await getTranslations("Auth");
   return (
     <AuthScreen>
-      <LoginForm realm="tenant" title="Log in" intro="Reply to customers and manage orders from one place." />
+      <LoginForm realm="tenant" title={t("loginTitle")} intro={t("loginIntro")} />
     </AuthScreen>
   );
 }

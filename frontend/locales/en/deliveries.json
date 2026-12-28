@@ -1,0 +1,17 @@
+{
+  "Deliveries": {
+    "title": "Deliveries",
+    "description": "Send orders out from the order screen; update them here as they go.",
+    "show": "Show",
+    "viewMine": "Mine",
+    "viewToday": "Today",
+    "viewOpen": "All open",
+    "viewAll": "History",
+    "emptyMine": "Nothing assigned to you right now.",
+    "emptyToday": "No deliveries due today.",
+    "emptyOpen": "No deliveries waiting.",
+    "emptyAll": "No deliveries yet.",
+    "emptyBody": "Open a confirmed order and choose <b>Send for delivery</b>.",
+    "collect": "Collect {amount}"
+  }
+}

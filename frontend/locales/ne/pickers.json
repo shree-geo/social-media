@@ -1,0 +1,18 @@
+{
+  "Pickers": {
+    "findCustomer": "ग्राहक खोज्नुहोस्",
+    "searchCustomerPlaceholder": "नाम वा फोनले खोज्नुहोस्",
+    "noOneFound": "कोही भेटिएन।",
+    "newCustomer": "नयाँ ग्राहक (फोन वा पसलमै आएको)",
+    "customerName": "ग्राहकको नाम",
+    "phoneOptional": "फोन (ऐच्छिक)",
+    "phone": "फोन",
+    "addCustomer": "ग्राहक थप्नुहोस्",
+    "backToSearch": "खोजीमा फर्कनुहोस्",
+    "couldntAddCustomer": "ग्राहक थप्न सकिएन।",
+    "findProduct": "सामान खोज्नुहोस्",
+    "searchProducts": "सामान खोज्नुहोस्",
+    "inStock": "स्टकमा {count}",
+    "noProducts": "कुनै सामान भेटिएन। पहिले <link>सामान थप्नुहोस्</link>।"
+  }
+}

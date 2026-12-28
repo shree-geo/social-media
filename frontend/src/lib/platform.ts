@@ -8,22 +8,11 @@ export type Plan = {
   features: { feature_key: string; limit_value: number | null; enabled: boolean }[];
 };
 
-export const CYCLE_LABEL: Record<string, string> = {
-  monthly: "Monthly",
-  quarterly: "Every 3 months",
-  half_yearly: "Every 6 months",
-  yearly: "Yearly",
-};
+/** Billing schedules, in the order they are listed. The words come from `Labels.BillingCycle`. */
+export const CYCLES = ["monthly", "quarterly", "half_yearly", "yearly"] as const;
 
-/** Package limits the backend enforces (backend/app/services/entitlements.py). No row or no number = unlimited. */
-export const LIMIT_LABEL: Record<string, string> = {
-  max_users: "Staff logins",
-  max_products: "Products",
-  max_monthly_orders: "Orders per month",
-  max_messenger_pages: "Facebook Pages",
-  max_whatsapp_numbers: "WhatsApp numbers",
-  max_instagram_accounts: "Instagram accounts",
-};
+/** Package limits the backend enforces (backend/app/services/entitlements.py). No row or no number = unlimited. Words: `Labels.PlanLimit`. */
+export const LIMIT_KEYS = ["max_users", "max_products", "max_monthly_orders", "max_messenger_pages", "max_whatsapp_numbers", "max_instagram_accounts"] as const;
 
 export type TenantListItem = {
   tenant_id: string;
@@ -110,15 +99,8 @@ export type TenantDetail = {
 
 export const CYCLE_MONTHS: Record<string, number> = { monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 };
 
-export const SUBSCRIPTION_PAYMENT_METHODS: [string, string][] = [
-  ["esewa", "eSewa"],
-  ["khalti", "Khalti"],
-  ["fonepay", "Fonepay"],
-  ["bank_transfer", "Bank transfer"],
-  ["cash", "Cash"],
-  ["cheque", "Cheque"],
-  ["other", "Other"],
-];
+/** Words: `AdminBusiness.method_<key>`. */
+export const SUBSCRIPTION_PAYMENT_METHODS = ["esewa", "khalti", "fonepay", "bank_transfer", "cash", "cheque", "other"] as const;
 
 export type MoneyTotal = { currency: string; amount: string };
 
@@ -188,16 +170,4 @@ export type EmailPage = {
   page_size: number;
   problem_total: number;
   configured: boolean;
-};
-
-export const EMAIL_KIND_LABEL: Record<string, string> = {
-  setup_invite: "Set-password link",
-  password_reset: "Password reset",
-  verify_email: "Confirm email",
-  password_changed: "Password changed notice",
-  mfa_enabled: "Two-step turned on",
-  mfa_disabled: "Two-step turned off",
-  mfa_recovery_used: "Recovery code used",
-  mfa_reset: "Two-step reset",
-  renewal_reminder: "Renewal reminder",
 };

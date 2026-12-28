@@ -2,7 +2,6 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { shortDay } from "./dates";
 
 /**
  * What a chat allows now (backend services/messaging.py):
@@ -118,45 +117,8 @@ export type CustomerListItem = {
   last_interaction_at: string | null;
 };
 
-/** Short relative time for lists: "now", "5m", "3h", "Yesterday", "11 Kartik". */
-export function formatTime(iso: string | null): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  const minutes = Math.round((Date.now() - date.getTime()) / 60_000);
-  if (minutes < 1) return "now";
-  if (minutes < 60) return `${minutes}m`;
-  if (minutes < 12 * 60 && date.toDateString() === new Date().toDateString()) return `${Math.round(minutes / 60)}h`;
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return shortDay(date);
-}
-
 export function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
-
-/** Day heading in a thread: "Today", "Yesterday", or a date. */
-export function dayLabel(iso: string): string {
-  const date = new Date(iso);
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  if (date.toDateString() === today.toDateString()) return "Today";
-  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return `${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${shortDay(date)}`;
-}
-
-/** "21 hours" / "45 minutes" / "5 days" left in the reply window, or null when closed. */
-export function windowRemaining(closesAt: string | null): string | null {
-  if (!closesAt) return null;
-  const minutes = Math.floor((new Date(closesAt).getTime() - Date.now()) / 60_000);
-  if (minutes <= 0) return null;
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"}`;
-  const days = Math.floor(hours / 24);
-  return `${days} days`;
 }
 
 /**

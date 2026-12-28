@@ -1,5 +1,4 @@
-import type { StageTone } from "@/components/ui";
-import { CHANNEL_LABEL } from "./channel-meta";
+import { type StageTone } from "@/components/atoms/pill";
 
 export type Variant = {
   id: string;
@@ -104,6 +103,11 @@ export function formatMoney(value: string | number | null | undefined, currency?
   return currency ? `${currencyPrefix(currency)} ${text}` : text;
 }
 
+/** Whole numbers with lakh grouping: 125000 → "1,25,000". */
+export function formatCount(value: number): string {
+  return new Intl.NumberFormat("en-IN").format(value);
+}
+
 export function currencyPrefix(currency: string): string {
   return currency === "NPR" ? "Rs." : currency;
 }
@@ -112,18 +116,6 @@ export function formatQty(value: string | null | undefined): string {
   if (value === null || value === undefined) return "";
   return String(Number(value));
 }
-
-export const STATUS_LABEL: Record<string, string> = {
-  NEW: "New",
-  CONFIRMED: "Confirmed",
-  PROCESSING: "Processing",
-  READY_FOR_DELIVERY: "Ready for delivery",
-  OUT_FOR_DELIVERY: "Out for delivery",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-  REJECTED: "Rejected",
-  RETURNED: "Returned",
-};
 
 export const STATUS_TONE: Record<string, StageTone> = {
   NEW: "new",
@@ -137,7 +129,7 @@ export const STATUS_TONE: Record<string, StageTone> = {
   RETURNED: "bad",
 };
 
-/** Paid green, part paid marigold, unpaid grey, refunded red. Overdue is shown separately. */
+/** Paid green, part paid coral, unpaid grey, refunded red. Overdue is shown separately. */
 export const PAYMENT_TONE: Record<string, StageTone> = {
   UNPAID: "new",
   PARTIAL: "out",
@@ -145,42 +137,7 @@ export const PAYMENT_TONE: Record<string, StageTone> = {
   REFUNDED: "bad",
 };
 
-/** Button wording for each next status (verbs, not states). */
-export const STATUS_ACTION: Record<string, string> = {
-  CONFIRMED: "Confirm order",
-  PROCESSING: "Start preparing",
-  READY_FOR_DELIVERY: "Mark ready for delivery",
-  OUT_FOR_DELIVERY: "Mark out for delivery",
-  DELIVERED: "Mark delivered",
-  CANCELLED: "Cancel order",
-  REJECTED: "Reject order",
-  RETURNED: "Mark returned",
-};
-
 export const NEEDS_REASON = new Set(["CANCELLED", "REJECTED", "RETURNED"]);
-
-export const SOURCE_LABEL: Record<string, string> = {
-  ...CHANNEL_LABEL,
-  phone: "Phone call",
-  walk_in: "Walk-in",
-  other: "Other",
-};
-
-export const LEAD_LABEL: Record<string, string> = {
-  tiktok: "TikTok",
-  facebook_post: "Facebook post",
-  instagram: "Instagram",
-  referral: "Someone referred them",
-  walk_in: "Saw the shop",
-  other: "Other",
-};
-
-export const PAYMENT_LABEL: Record<string, string> = {
-  UNPAID: "Unpaid",
-  PARTIAL: "Part paid",
-  PAID: "Paid",
-  REFUNDED: "Refunded",
-};
 
 export type Person = { id: string; name: string };
 
@@ -232,23 +189,6 @@ export type Payment = {
   recorded_by: Person | null;
 };
 
-export const DELIVERY_METHOD_LABEL: Record<string, string> = {
-  own_staff: "Our staff",
-  courier: "Courier",
-  customer_pickup: "Customer picks up",
-};
-
-export const DELIVERY_STATUS_LABEL: Record<string, string> = {
-  PENDING: "Not assigned",
-  ASSIGNED: "Assigned",
-  PICKED_UP: "Picked up",
-  OUT_FOR_DELIVERY: "On the way",
-  DELIVERED: "Delivered",
-  FAILED: "Failed",
-  RETURNED: "Returned",
-  CANCELLED: "Cancelled",
-};
-
 export const DELIVERY_TONE: Record<string, StageTone> = {
   PENDING: "new",
   ASSIGNED: "confirmed",
@@ -260,28 +200,7 @@ export const DELIVERY_TONE: Record<string, StageTone> = {
   CANCELLED: "bad",
 };
 
-/** Button wording for each next delivery status. */
-export const DELIVERY_ACTION: Record<string, string> = {
-  PICKED_UP: "Courier picked up",
-  OUT_FOR_DELIVERY: "On the way",
-  DELIVERED: "Delivered",
-  FAILED: "Couldn't deliver",
-  RETURNED: "Customer returned it",
-  CANCELLED: "Cancel delivery",
-};
-
 export const DELIVERY_NEEDS_NOTE = new Set(["FAILED", "RETURNED", "CANCELLED"]);
-
-export const PAYMENT_METHOD_LABEL: Record<string, string> = {
-  cash: "Cash",
-  cod: "Cash on delivery",
-  esewa: "eSewa",
-  khalti: "Khalti",
-  fonepay: "Fonepay / QR",
-  bank_transfer: "Bank transfer",
-  cheque: "Cheque",
-  other: "Other",
-};
 
 export function addressText(address: Record<string, string> | null | undefined): string {
   return address ? Object.values(address).filter(Boolean).join(", ") : "";

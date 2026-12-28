@@ -2,24 +2,41 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ClipboardList, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Avatar } from "@/components/atoms/avatar";
+import { Button } from "@/components/atoms/button";
+import { Spinner } from "@/components/atoms/spinner";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { SelectField } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
+import { PageHeader } from "@/components/molecules/panel";
 import { Pager, type PageInfo } from "@/components/pager";
+import { Table, TableCard, Tbody, Td, Th, Thead, Tr } from "@/components/table";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, EmptyState, PageHeader, SelectField, Spinner, cx } from "@/components/ui";
+import { useAuditText } from "@/hooks/use-audit";
+import { useDates } from "@/hooks/use-dates";
 import { ApiError, api } from "@/lib/api";
-import { ACTION_FILTERS, actionLabel, detailLines, subjectOf, type AuditItem } from "@/lib/audit";
-import { adDay, bsDate, clock } from "@/lib/dates";
+import { ACTION_FILTERS, detailLines, subjectOf, type AuditItem } from "@/lib/audit";
+import { clock } from "@/lib/dates";
 import type { StaffMember } from "@/lib/staff";
 
 type AuditPage = PageInfo & { items: AuditItem[] };
 
-const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+/** Server text as sent; our own fallback follows the screen language. */
+function useMessage() {
+  const t = useTranslations("Audit");
+  return (e: unknown) => (e instanceof ApiError ? e.message : t("failed"));
+}
 
 /** The change itself: first lines always visible, the rest on request, so rows stay a similar height. */
 function Changes({ item }: { item: AuditItem }) {
+  const t = useTranslations("Audit");
+  const { words } = useAuditText();
   const [all, setAll] = useState(false);
-  const lines = detailLines(item);
+  const lines = detailLines(item, words);
   if (lines.length === 0) return <span className="text-ink-subtle">–</span>;
   const shown = all ? lines : lines.slice(0, 2);
   return (
@@ -30,15 +47,19 @@ function Changes({ item }: { item: AuditItem }) {
         </p>
       ))}
       {lines.length > 2 && (
-        <button type="button" onClick={() => setAll((v) => !v)} className="text-primary hover:underline">
-          {all ? "Show less" : `Show ${lines.length - 2} more`}
-        </button>
+        <Button variant="quiet" size="sm" onClick={() => setAll((v) => !v)}>
+          {all ? t("showLess") : t("showMore", { count: lines.length - 2 })}
+        </Button>
       )}
     </div>
   );
 }
 
 export function ActivityView() {
+  const t = useTranslations("Audit");
+  const message = useMessage();
+  const { actionLabel, groupLabel } = useAuditText();
+  const d = useDates();
   const me = useMe();
   const canRead = me.data?.permissions.includes("audit.read") ?? false;
   const [action, setAction] = useState("");
@@ -66,23 +87,23 @@ export function ActivityView() {
   const data = log.data;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <PageHeader title="Activity" description="Who did what in your business, newest first." />
-      {me.data && !canRead && <Alert tone="info">Only an Owner or Admin can see the activity history.</Alert>}
+    <PageFrame width="wide">
+      <PageHeader title={t("title")} description={t("description")} />
+      {me.data && !canRead && <Alert tone="info">{t("onlyOwner")}</Alert>}
       {canRead && (
         <>
           <div className="mb-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <SelectField
-              label="What happened"
+              label={t("whatHappened")}
               value={action}
               onChange={(e) => {
                 setAction(e.target.value);
                 setPage(1); // a new filter starts from the newest entries
               }}
             >
-              <option value="">Everything</option>
+              <option value="">{t("everything")}</option>
               {ACTION_FILTERS.map((g) => (
-                <optgroup key={g.group} label={g.group}>
+                <optgroup key={g.group} label={groupLabel(g.group)}>
                   {g.actions.map((a) => (
                     <option key={a} value={a}>
                       {actionLabel(a)}
@@ -92,14 +113,14 @@ export function ActivityView() {
               ))}
             </SelectField>
             <SelectField
-              label="Who did it"
+              label={t("whoDidIt")}
               value={person}
               onChange={(e) => {
                 setPerson(e.target.value);
                 setPage(1);
               }}
             >
-              <option value="">Anyone</option>
+              <option value="">{t("anyone")}</option>
               {(staff.data ?? []).map((m) => (
                 <option key={m.user_id} value={m.user_id}>
                   {m.full_name}
@@ -116,72 +137,68 @@ export function ActivityView() {
                   setPage(1);
                 }}
               >
-                Clear filters
+                {t("clearFilters")}
               </Button>
             )}
           </div>
 
-          {log.isLoading && <Spinner />}
+          {log.isPending && <Spinner />}
           {log.isError && <Alert>{message(log.error)}</Alert>}
           {data && data.total === 0 && (
             <div className="rounded-panel border border-line bg-surface">
-              <EmptyState icon={ClipboardList} title={filtered ? "No matching activity" : "Nothing here yet"}>
-                {filtered ? "Try a different filter." : "Changes made by you and your team will show up here."}
+              <EmptyState icon={ClipboardList} title={filtered ? t("noMatch") : t("nothingYet")}>
+                {filtered ? t("tryFilter") : t("willShow")}
               </EmptyState>
             </div>
           )}
           {data && data.total > 0 && (
-            <div className="overflow-hidden rounded-panel border border-line bg-surface">
-              <div className={cx("overflow-x-auto transition-opacity", log.isPlaceholderData && "opacity-60")}>
-                <table className="w-full min-w-[720px] text-left">
-                  <thead className="border-b border-line bg-sunken/60 text-sm text-ink-muted">
-                    <tr>
-                      <th scope="col" className="w-44 px-4 py-3 font-medium">When</th>
-                      <th scope="col" className="w-52 px-4 py-3 font-medium">Who</th>
-                      <th scope="col" className="px-4 py-3 font-medium">What happened</th>
-                      <th scope="col" className="px-4 py-3 font-medium">Change</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+            <TableCard
+              label={t("tableLabel")}
+              dimmed={log.isPlaceholderData}
+              footer={
+                <Pager data={data} onPage={(n) => setPage(n)} onSize={(n) => { setPageSize(n); setPage(1); }} />
+              }
+            >
+                <Table minWidth={720}>
+                  <Thead>
+                    <Tr>
+                      <Th className="w-44">{t("colWhen")}</Th>
+                      <Th className="w-52">{t("colWho")}</Th>
+                      <Th>{t("colWhat")}</Th>
+                      <Th>{t("colChange")}</Th>
+                    </Tr>
+                  </Thead>
+                  <Tbody>
                     {data.items.map((item) => {
                       const subject = subjectOf(item);
                       return (
-                        <tr key={item.id} className="border-b border-line align-top last:border-b-0">
-                          <td className="px-4 py-3" title={`${adDay(item.created_at)}, ${clock(item.created_at)}`}>
-                            <p className="tabular text-ink">{bsDate(item.created_at)}</p>
+                        <Tr key={item.id}>
+                          <Td title={`${d.adDay(item.created_at)}, ${clock(item.created_at)}`}>
+                            <p className="tabular text-ink">{d.bsDate(item.created_at)}</p>
                             <p className="tabular text-sm text-ink-muted">{clock(item.created_at)}</p>
-                          </td>
-                          <td className="px-4 py-3">
+                          </Td>
+                          <Td>
                             <span className="flex items-center gap-2">
                               <Avatar name={item.actor_name} size="sm" />
                               <span className="min-w-0 break-words text-ink">{item.actor_name}</span>
                             </span>
-                          </td>
-                          <td className="px-4 py-3">
+                          </Td>
+                          <Td>
                             <p className="font-medium text-ink">{actionLabel(item.action)}</p>
                             {subject && <p className="text-sm text-ink-muted">{subject}</p>}
-                          </td>
-                          <td className="px-4 py-3">
+                          </Td>
+                          <Td>
                             <Changes item={item} />
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
-              <Pager
-                data={data}
-                onPage={(n) => setPage(n)}
-                onSize={(n) => {
-                  setPageSize(n);
-                  setPage(1);
-                }}
-              />
-            </div>
+                  </Tbody>
+                </Table>
+            </TableCard>
           )}
         </>
       )}
-    </main>
+    </PageFrame>
   );
 }

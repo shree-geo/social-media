@@ -1,24 +1,27 @@
 import { Menu } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { LanguageSwitch } from "@/components/molecules/language-switch";
+import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { ContactLine } from "@/components/site-contact";
 import { brand } from "@/config/brand";
 
 /** Public website (home, about, contact, legal): header, footer and shared building blocks. */
 
 const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About us" },
-  { href: "/contact", label: "Contact us" },
+  { href: "/", label: "navHome" },
+  { href: "/about", label: "navAbout" },
+  { href: "/contact", label: "navContact" },
 ] as const;
 
 const BUTTON = "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 font-semibold transition-colors";
 export const PRIMARY_BUTTON = `${BUTTON} bg-primary text-on-primary hover:bg-primary-hover`;
 export const SECONDARY_BUTTON = `${BUTTON} border border-line-strong bg-surface text-ink hover:bg-sunken`;
-/** On indigo bands. Marigold is kept for "someone is waiting", never for buttons. */
-export const ON_INDIGO_BUTTON = `${BUTTON} bg-surface text-primary hover:bg-primary-soft`;
+/** On brand-colored bands. Coral is kept for "someone is waiting", never for buttons. */
+export const ON_BRAND_BUTTON = `${BUTTON} bg-surface text-primary hover:bg-primary-soft`;
 
 function Logo() {
   return (
@@ -29,38 +32,42 @@ function Logo() {
   );
 }
 
-function SiteHeader() {
+async function SiteHeader() {
+  const t = await getTranslations("Site");
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-sticky border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t("siteNav")} className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} className="rounded-control px-3 py-2 text-ink-muted hover:bg-sunken hover:text-ink">
-              {item.label}
+              {t(item.label)}
             </Link>
           ))}
+          <ThemeSwitch className="ml-2" />
+          <LanguageSwitch className="ml-2" />
           <Link href="/login" className={`${PRIMARY_BUTTON} ml-3 min-h-10 px-4`}>
-            Log in
+            {t("login")}
           </Link>
         </nav>
         {/* Phone menu without JavaScript. */}
         <details className="group relative md:hidden">
           <summary className="grid size-11 cursor-pointer list-none place-items-center rounded-control text-ink hover:bg-sunken [&::-webkit-details-marker]:hidden">
             <Menu className="size-6" aria-hidden />
-            <span className="sr-only">Menu</span>
+            <span className="sr-only">{t("menu")}</span>
           </summary>
           <nav
-            aria-label="Site"
+            aria-label={t("siteNav")}
             className="absolute right-0 mt-2 grid w-56 gap-1 rounded-panel border border-line bg-surface p-2 shadow-lg"
           >
             {NAV.map((item) => (
               <Link key={item.href} href={item.href} className="rounded-control px-3 py-2.5 text-ink hover:bg-sunken">
-                {item.label}
+                {t(item.label)}
               </Link>
             ))}
+            <LanguageSwitch className="px-1 py-1" />
             <Link href="/login" className={`${PRIMARY_BUTTON} mt-1`}>
-              Log in
+              {t("login")}
             </Link>
           </nav>
         </details>
@@ -69,28 +76,29 @@ function SiteHeader() {
   );
 }
 
-function SiteFooter() {
+async function SiteFooter() {
+  const t = await getTranslations("Site");
   const columns = [
     {
-      title: "Product",
+      title: t("colProduct"),
       links: [
-        { href: "/", label: "Home" },
-        { href: "/login", label: "Log in" },
+        { href: "/", label: t("navHome") },
+        { href: "/login", label: t("login") },
       ],
     },
     {
-      title: "Company",
+      title: t("colCompany"),
       links: [
-        { href: "/about", label: "About us" },
-        { href: "/contact", label: "Contact us" },
+        { href: "/about", label: t("navAbout") },
+        { href: "/contact", label: t("navContact") },
       ],
     },
     {
-      title: "Legal",
+      title: t("colLegal"),
       links: [
-        { href: "/privacy", label: "Privacy policy" },
-        { href: "/terms", label: "Terms of service" },
-        { href: "/data-deletion", label: "Data deletion" },
+        { href: "/privacy", label: t("privacy") },
+        { href: "/terms", label: t("terms") },
+        { href: "/data-deletion", label: t("dataDeletion") },
       ],
     },
   ];
@@ -154,16 +162,17 @@ export function PageIntro({ eyebrow, title, children }: { eyebrow: string; title
 }
 
 /** Call to action band shared by every page. */
-export function ContactBand() {
+export async function ContactBand() {
+  const t = await getTranslations("Site");
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <div className="flex flex-col items-start justify-between gap-6 rounded-panel bg-nav px-6 py-10 text-nav-ink sm:px-10 md:flex-row md:items-center">
         <div>
-          <h2 className="font-display text-3xl font-semibold">Ready to sell from your chats?</h2>
-          <p className="mt-2 text-nav-ink-muted">We set up your account and help you connect Facebook and WhatsApp.</p>
+          <h2 className="font-display text-3xl font-semibold">{t("bandTitle")}</h2>
+          <p className="mt-2 text-nav-ink-muted">{t("bandBody")}</p>
         </div>
-        <Link href="/contact" className={ON_INDIGO_BUTTON}>
-          Talk to us
+        <Link href="/contact" className={ON_BRAND_BUTTON}>
+          {t("talkToUs")}
         </Link>
       </div>
     </section>
@@ -171,12 +180,14 @@ export function ContactBand() {
 }
 
 /** Legal pages: table of contents beside the text on wide screens. */
-export function LegalLayout({ sections, children }: { sections: { id: string; title: string }[]; children: ReactNode }) {
+export async function LegalLayout({ sections, children }: { sections: { id: string; title: string }[]; children: ReactNode }) {
+  const t = await getTranslations("Site");
+  const locale = await getLocale();
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label="On this page" className="hidden lg:block">
+      <nav aria-label={t("onThisPage")} className="hidden lg:block">
         <div className="sticky top-24">
-          <p className="text-sm font-semibold text-ink">On this page</p>
+          <p className="text-sm font-semibold text-ink">{t("onThisPage")}</p>
           <ul className="mt-3 grid gap-2 border-l border-line text-sm">
             {sections.map((s) => (
               <li key={s.id}>
@@ -191,7 +202,14 @@ export function LegalLayout({ sections, children }: { sections: { id: string; ti
           </ul>
         </div>
       </nav>
-      <article className="max-w-3xl leading-relaxed text-ink">{children}</article>
+      <article className="max-w-3xl leading-relaxed text-ink">
+        {locale !== "en" && (
+          <p lang="ne" className="mb-6 rounded-control border border-line bg-sunken px-4 py-3 text-sm text-ink-muted">
+            {t("legalNote")}
+          </p>
+        )}
+        {children}
+      </article>
     </div>
   );
 }

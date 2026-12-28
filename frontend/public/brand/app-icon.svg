@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- MyLeadToday app icon: an "M" whose last stroke rises into an arrow (leads growing), marigold on brand indigo. -->
-  <rect width="1024" height="1024" fill="#24306e"/>
-  <polyline points="250,770 250,330 500,610 760,300" fill="none" stroke="#e9a23b" stroke-width="110" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="600,290 772,288 770,460" fill="none" stroke="#e9a23b" stroke-width="110" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#0b6e6e"/><g transform="translate(14.400000000000006 14.400000000000006) scale(0.7)" stroke-linecap="round" stroke-linejoin="round"><path d="M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z" fill="#ffffff" stroke="none" stroke-width="0"/><path d="M24,58L37,28L48,46L59,28L72,58" fill="none" stroke="#0b6e6e" stroke-width="7"/><path d="M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="#f2704c" stroke="#0b6e6e" stroke-width="4"/></g></svg>

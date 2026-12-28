@@ -1,8 +1,11 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { Button, cx } from "@/components/ui";
+import { Button } from "@/components/atoms/button";
+import { cx } from "@/lib/cx";
+
 
 export type PageInfo = { total: number; page: number; page_size: number };
 
@@ -21,20 +24,21 @@ function pageList(current: number, last: number): (number | "gap")[] {
 }
 
 export function Pager({ data, onPage, onSize }: { data: PageInfo; onPage: (n: number) => void; onSize: (n: number) => void }) {
+  const t = useTranslations("States");
   const last = Math.max(1, Math.ceil(data.total / data.page_size));
   const from = data.total === 0 ? 0 : (data.page - 1) * data.page_size + 1;
   const to = Math.min(data.total, data.page * data.page_size);
   return (
     <nav
-      aria-label="Pages"
+      aria-label={t("pages")}
       className="flex flex-col items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm text-ink-muted sm:flex-row"
     >
       <p className="tabular">
-        Showing {from}–{to} of {data.total}
+        {t("showing", { from, to, total: data.total })}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-4">
         <label className="flex items-center gap-2">
-          Rows
+          {t("rows")}
           <select
             value={data.page_size}
             onChange={(e) => onSize(Number(e.target.value))}
@@ -54,7 +58,7 @@ export function Pager({ data, onPage, onSize }: { data: PageInfo; onPage: (n: nu
             icon={ChevronLeft}
             onClick={() => onPage(data.page - 1)}
             disabled={data.page <= 1}
-            aria-label="Previous page"
+            aria-label={t("prevPage")}
           />
           {pageList(data.page, last).map((n, i) =>
             n === "gap" ? (
@@ -82,7 +86,7 @@ export function Pager({ data, onPage, onSize }: { data: PageInfo; onPage: (n: nu
             icon={ChevronRight}
             onClick={() => onPage(data.page + 1)}
             disabled={data.page >= last}
-            aria-label="Next page"
+            aria-label={t("nextPage")}
           />
         </div>
       </div>

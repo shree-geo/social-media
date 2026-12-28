@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+
 import { AuthScreen } from "@/components/auth-screen";
 import { LinkPasswordForm } from "@/components/password-forms";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Reset your password" };
+export const generateMetadata = () => pageTitle("reset_your_password");
 
 async function Content({ searchParams }: { searchParams: PageProps<"/reset-password">["searchParams"] }) {
   const { token } = await searchParams;

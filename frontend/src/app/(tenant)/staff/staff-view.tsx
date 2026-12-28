@@ -2,22 +2,38 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Pencil, Plus, ShieldOff, UserCheck, UserCog, UserX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { Pill } from "@/components/atoms/pill";
+import { Spinner } from "@/components/atoms/spinner";
 import { LoginCard } from "@/components/login-card";
-import { useMe } from "@/components/tenant-shell";
-import { Alert, Button, Checkbox, EmptyState, Field, PageHeader, Panel, Pill, SelectField, Spinner } from "@/components/ui";
+import { Alert } from "@/components/molecules/alert";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields";
+import { PageFrame } from "@/components/molecules/page-frame";
+import { PageHeader, Panel } from "@/components/molecules/panel";
+import { useMe, useRoleName } from "@/components/tenant-shell";
+import { useLabels } from "@/hooks/use-labels";
 import { ApiError, api, type LoginDetails } from "@/lib/api";
-import { STAFF_ROLES, roleLabel, type StaffMember } from "@/lib/staff";
+import { STAFF_ROLES, type StaffMember } from "@/lib/staff";
 
-const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+/** Server text as sent; our own fallback follows the screen language. */
+function useMessage() {
+  const t = useTranslations("Staff");
+  return (e: unknown) => (e instanceof ApiError ? e.message : t("failed"));
+}
 
 function RoleSelect({ value, onChange, canGrantOwner }: { value: string; onChange: (v: string) => void; canGrantOwner: boolean }) {
+  const t = useTranslations("Staff");
+  const labels = useLabels();
+  const roleName = useRoleName();
   return (
-    <SelectField label="Role" value={value} onChange={(e) => onChange(e.target.value)} hint={STAFF_ROLES.find((r) => r.code === value)?.hint}>
-      {STAFF_ROLES.filter((r) => canGrantOwner || r.code !== "OWNER").map((r) => (
-        <option key={r.code} value={r.code}>
-          {r.label}
+    <SelectField label={t("role")} value={value} onChange={(e) => onChange(e.target.value)} hint={STAFF_ROLES.includes(value as (typeof STAFF_ROLES)[number]) ? labels.roleHint(value) : undefined}>
+      {STAFF_ROLES.filter((r) => canGrantOwner || r !== "OWNER").map((r) => (
+        <option key={r} value={r}>
+          {roleName([r])}
         </option>
       ))}
     </SelectField>
@@ -25,6 +41,8 @@ function RoleSelect({ value, onChange, canGrantOwner }: { value: string; onChang
 }
 
 function AddStaff({ canGrantOwner, onAdded }: { canGrantOwner: boolean; onAdded: (name: string, login: LoginDetails) => void }) {
+  const t = useTranslations("Staff");
+  const message = useMessage();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -49,12 +67,12 @@ function AddStaff({ canGrantOwner, onAdded }: { canGrantOwner: boolean; onAdded:
   if (!open) {
     return (
       <Button icon={Plus} onClick={() => setOpen(true)}>
-        Add staff
+        {t("addStaff")}
       </Button>
     );
   }
   return (
-    <Panel title="Add a staff login" className="mb-6">
+    <Panel title={t("addTitle")} className="mb-6">
       <form
         className="grid gap-4 sm:grid-cols-2"
         onSubmit={(e: FormEvent) => {
@@ -62,14 +80,14 @@ function AddStaff({ canGrantOwner, onAdded }: { canGrantOwner: boolean; onAdded:
           add.mutate();
         }}
       >
-        <Field label="Full name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} />
-        <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required hint="They log in with this." />
-        <Field label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
+        <Field label={t("fullName")} value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} />
+        <Field label={t("email")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required hint={t("emailHint")} />
+        <Field label={t("phoneOptional")} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
         <RoleSelect value={role} onChange={setRole} canGrantOwner={canGrantOwner} />
         <div className="sm:col-span-2">
           <Checkbox
-            label="Email them a link to choose their password"
-            hint="Untick for someone without a working email (a rider, for example). You'll get a link to send on WhatsApp either way."
+            label={t("sendEmail")}
+            hint={t("sendEmailHint")}
             checked={sendEmail}
             onChange={(e) => setSendEmail(e.target.checked)}
           />
@@ -81,10 +99,10 @@ function AddStaff({ canGrantOwner, onAdded }: { canGrantOwner: boolean; onAdded:
         )}
         <div className="flex gap-3 sm:col-span-2">
           <Button type="submit" loading={add.isPending}>
-            Create login
+            {t("createLogin")}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {t("cancel")}
           </Button>
         </div>
       </form>
@@ -93,6 +111,8 @@ function AddStaff({ canGrantOwner, onAdded }: { canGrantOwner: boolean; onAdded:
 }
 
 function EditStaff({ member, canGrantOwner, onDone }: { member: StaffMember; canGrantOwner: boolean; onDone: () => void }) {
+  const t = useTranslations("Staff");
+  const message = useMessage();
   const qc = useQueryClient();
   const [name, setName] = useState(member.full_name);
   const [phone, setPhone] = useState(member.phone ?? "");
@@ -113,8 +133,8 @@ function EditStaff({ member, canGrantOwner, onDone }: { member: StaffMember; can
         save.mutate();
       }}
     >
-      <Field label="Full name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} />
-      <Field label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
+      <Field label={t("fullName")} value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} />
+      <Field label={t("phone")} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
       <RoleSelect value={role} onChange={setRole} canGrantOwner={canGrantOwner} />
       {save.isError && (
         <div className="sm:col-span-3">
@@ -123,10 +143,10 @@ function EditStaff({ member, canGrantOwner, onDone }: { member: StaffMember; can
       )}
       <div className="flex gap-3 sm:col-span-3">
         <Button type="submit" size="sm" loading={save.isPending}>
-          Save
+          {t("save")}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onDone}>
-          Cancel
+          {t("cancel")}
         </Button>
       </div>
     </form>
@@ -148,6 +168,9 @@ function StaffRow({
   canGrantOwner: boolean;
   onLogin: (name: string, login: LoginDetails) => void;
 }) {
+  const t = useTranslations("Staff");
+  const roleName = useRoleName();
+  const message = useMessage();
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -183,70 +206,70 @@ function StaffRow({
         <div className="min-w-0 flex-1 basis-56">
           <p className="truncate font-medium text-ink">
             {member.full_name}
-            {isSelf && <span className="ml-2 text-sm font-normal text-ink-muted">(you)</span>}
+            {isSelf && <span className="ml-2 text-sm font-normal text-ink-muted">{t("you")}</span>}
           </p>
           <p className="truncate text-sm text-ink-muted">{[member.email, member.phone].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Pill tone="primary">{member.roles.map(roleLabel).join(", ") || "No role"}</Pill>
-          {disabled ? <Pill tone="danger">Disabled</Pill> : member.must_change_password ? <Pill tone="attention">Hasn&apos;t logged in yet</Pill> : <Pill tone="success">Active</Pill>}
+          <Pill tone="primary">{roleName(member.roles) || t("noRole")}</Pill>
+          {disabled ? <Pill tone="danger">{t("disabled")}</Pill> : member.must_change_password ? <Pill tone="attention">{t("notLoggedIn")}</Pill> : <Pill tone="success">{t("active")}</Pill>}
         </div>
         {canEdit && !isSelf && (
           <div className="flex flex-wrap gap-1">
             {confirm === null && (
               <>
                 <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing((v) => !v)}>
-                  Edit
+                  {t("edit")}
                 </Button>
                 <Button size="sm" variant="ghost" icon={KeyRound} onClick={() => setConfirm("reset")}>
-                  Reset login
+                  {t("resetLogin")}
                 </Button>
                 {member.mfa_enabled && (
                   <Button size="sm" variant="ghost" icon={ShieldOff} onClick={() => setConfirm("mfa")}>
-                    Reset two-step
+                    {t("resetTwoStep")}
                   </Button>
                 )}
                 {disabled ? (
                   <Button size="sm" variant="ghost" icon={UserCheck} loading={setStatus.isPending} onClick={() => setStatus.mutate("active")}>
-                    Enable
+                    {t("enable")}
                   </Button>
                 ) : (
                   <Button size="sm" variant="ghost" icon={UserX} onClick={() => setConfirm("disable")}>
-                    Disable
+                    {t("disable")}
                   </Button>
                 )}
               </>
             )}
             {confirm === "disable" && (
               <>
-                <span className="self-center text-sm text-ink-muted">They are logged out at once.</span>
+                <span className="self-center text-sm text-ink-muted">{t("loggedOutAtOnce")}</span>
                 <Button size="sm" variant="danger" loading={setStatus.isPending} onClick={() => setStatus.mutate("disabled")}>
-                  Yes, disable
+                  {t("yesDisable")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setConfirm(null)}>
-                  Cancel
+                  {t("cancel")}
                 </Button>
               </>
             )}
             {confirm === "mfa" && (
               <>
-                <span className="self-center text-sm text-ink-muted">For someone who lost their phone. They log in with just a password, then set it up again.</span>
+                <span className="self-center text-sm text-ink-muted">{t("mfaExplain")}</span>
                 <Button size="sm" variant="danger" loading={resetMfa.isPending} onClick={() => resetMfa.mutate()}>
-                  Yes, reset
+                  {t("yesReset")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setConfirm(null)}>
-                  Cancel
+                  {t("cancel")}
                 </Button>
               </>
             )}
             {confirm === "reset" && (
               <>
-                <span className="self-center text-sm text-ink-muted">Their old password stops working. We email them a new link.</span>
+                <span className="self-center text-sm text-ink-muted">{t("resetExplain")}</span>
                 <Button size="sm" variant="danger" loading={reset.isPending} onClick={() => reset.mutate()}>
-                  Yes, reset
+                  {t("yesReset")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setConfirm(null)}>
-                  Cancel
+                  {t("cancel")}
                 </Button>
               </>
             )}
@@ -264,6 +287,8 @@ function StaffRow({
 }
 
 export function StaffView() {
+  const t = useTranslations("Staff");
+  const message = useMessage();
   const me = useMe();
   const staff = useQuery({ queryKey: ["staff"], queryFn: () => api<StaffMember[]>("tenant", "GET", "/api/v1/users") });
   const [login, setLogin] = useState<{ name: string; details: LoginDetails } | null>(null);
@@ -271,18 +296,18 @@ export function StaffView() {
   const iAmOwner = me.data?.roles.includes("OWNER") ?? false;
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
-      <PageHeader title="Staff" description="Who can log in to your business, and what they can do." />
-      {me.data && !canManage && <Alert tone="info">Only an Owner or Admin can manage staff.</Alert>}
+    <PageFrame width="default">
+      <PageHeader title={t("title")} description={t("description")} />
+      {me.data && !canManage && <Alert tone="info">{t("onlyOwner")}</Alert>}
       {canManage && (
         <>
           {login && <LoginCard name={login.name} login={login.details} onClose={() => setLogin(null)} />}
           <div className="mb-4">
             <AddStaff canGrantOwner={iAmOwner} onAdded={(name, details) => setLogin({ name, details })} />
           </div>
-          {staff.isLoading && <Spinner />}
+          {staff.isPending && <Spinner />}
           {staff.isError && <Alert>{message(staff.error)}</Alert>}
-          {staff.data && staff.data.length === 0 && <EmptyState icon={UserCog} title="No staff yet" />}
+          {staff.data && staff.data.length === 0 && <EmptyState icon={UserCog} title={t("noStaff")} />}
           {staff.data && staff.data.length > 0 && (
             <ul className="overflow-hidden rounded-panel border border-line bg-surface">
               {staff.data.map((m) => (
@@ -299,6 +324,6 @@ export function StaffView() {
           )}
         </>
       )}
-    </main>
+    </PageFrame>
   );
 }

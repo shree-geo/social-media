@@ -1,0 +1,16 @@
+export const LOCALES = ["en", "ne"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = "en";
+export const LOCALE_COOKIE = "locale";
+
+/** Each language is named in its own script, so a person can find theirs. */
+export const LOCALE_LABEL: Record<Locale, string> = { en: "English", ne: "नेपाली" };
+
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
+}
+
+/** Saves the language for a year. It is not a secret, so the browser can set it itself. */
+export function saveLocale(locale: Locale): void {
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+}
