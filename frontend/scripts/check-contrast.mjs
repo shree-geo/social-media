@@ -68,6 +68,16 @@ on("sc-attention-ink", ["sc-surface", "sc-paper"], TEXT);
 on("sc-nav-marker", ["sc-nav-bg"], UI); // the bar beside the current page
 on("sc-line-strong", ["sc-sunken"], UI);
 
+// Website, log in and message pages.
+const SITE = ["sc-site-bg", "sc-site-quiet"];
+for (const text of ["sc-ink", "sc-ink-muted", "sc-accent-ink", "sc-danger"]) on(text, SITE, TEXT);
+on("sc-line-strong", SITE, UI);
+on("sc-focus", SITE, UI);
+on("sc-on-ring-main", ["sc-ring-main"], TEXT);
+on("sc-on-band", ["sc-band", "sc-band-hover"], TEXT);
+on("sc-on-band-soft", ["sc-band"], TEXT);
+on("sc-band-line", ["sc-band"], UI);
+
 let failures = 0;
 for (const [label, theme] of [["light", light], ["dark", dark]]) {
   for (const [fg, bg, min] of pairs) {

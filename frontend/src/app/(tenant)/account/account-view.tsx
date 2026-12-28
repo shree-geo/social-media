@@ -11,6 +11,7 @@ import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
 import { SecurityPanel } from "@/components/security-panel";
 import { useMe, useRoleName } from "@/components/tenant-shell";
+import { routes } from "@/config/routes";
 import { ApiError, api } from "@/lib/api";
 
 function VerifyEmail({ email }: { email: string }) {
@@ -62,7 +63,7 @@ export function AccountView() {
           <dd className="text-ink">{user ? roleName(user.roles) : "\u00a0"}</dd>
         </dl>
         <p className="mt-4 text-sm">
-          <Link href="/change-password" className="font-medium text-primary hover:underline">
+          <Link href={routes.changePassword} className="font-medium text-primary hover:underline">
             {t("changePassword")}
           </Link>
         </p>

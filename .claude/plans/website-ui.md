@@ -1,7 +1,9 @@
 # Plan: put the final website, log in and message pages into the app
 
-**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 3a.
+**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 4, after TOR's yes to 3a and 3c.
 **What changed:** version 1 was written without seeing the code. This version is corrected with the Step 0 report (branch `develop`, commit `bb898f3`, 28 December 2026). It replaces version 1.
+**Changed in Step 3a (TOR, 28 December 2026):** no Playwright and no axe in the project. Vitest covers logic; pages and log in are checked by hand in Chrome with the list in `website-baseline.md`.
+**Changed before Step 3c (TOR, 28 December 2026): no `/ne` addresses.** English and Nepali already work through the `locale` cookie, so Step 3b is dropped and the fallback of 4.2 is used: one root layout, today's folders, today's addresses. **Ignore every `/ne`, `[locale]`, `proxy.ts`, `routing.ts`, `navigation.ts`, `hreflang`, `global-not-found` and "phone's language" below.** The globe sets the cookie on the same address, as `LanguageSwitch` does today.
 **Design:** final, approved by TOR on 28 December 2026. Pictures, text and sizes are in `.claude/plans/website-assets/`.
 **Start from:** `develop`. The Kendra rebrand and the Next.js update are already done there. **Do not run `kendra-rebrand.md` again**; delete that untracked old copy.
 
@@ -44,7 +46,6 @@ Follow the repo: `atoms/` and `molecules/` exist, page-only parts live in `_comp
 ```text
 frontend/
 ├── locales/{en,ne}/        site.json  auth.json  (exist)   legal/  (new: privacy, terms, deletion)
-├── e2e/                    new: Playwright
 └── src/
     ├── app/
     │   ├── (public)/[locale]/              # root layout: <html lang>, font, theme script, only the public text
@@ -195,8 +196,8 @@ One branch from `develop`: `feature/website-ui`. **After every step: run the che
 **Steps 0, 1 and 2: done.** Report delivered; Next.js is 16.5.3; Kendra rebrand is merged.
 
 **Step 3. Foundation, with no visible change.** Three parts, each with its own yes:
-- **3a. Safety net.** Add Vitest, Playwright and `@axe-core/playwright`; there are no frontend tests today [Repo]. Write tests of **today's** log in, two-step, reset link, set password, change password, log out, admin sign-in and public addresses. Add them, `check:contrast` and `check:locales` to CI. Make one production build and note page weight and Lighthouse numbers: this is the starting point.
-- **3b. Address test.** Two root layouts, `routing.ts`, `proxy.ts`, with empty test pages, then the real pages in their **old look**. All tests from 3a must pass unchanged, in both languages. If not, use the fallback in 4.2.
+- **3a. Safety net.** Add Vitest; there are no frontend tests today [Repo]. Unit tests for the API client, language, theme and today's addresses. Check **today's** log in, two-step, reset link, set password, change password, log out, admin sign-in and public addresses by hand in Chrome, and write the list down in `website-baseline.md`. Add the unit tests, `check:contrast` and `check:locales` to CI. Make one production build and note page weight and Lighthouse numbers: this is the starting point.
+- **3b. Address test. Dropped by TOR, 28 December 2026: no `/ne`.** Was: two root layouts, `routing.ts`, `proxy.ts`, with empty test pages, then the real pages in their **old look**. All unit tests and the whole Chrome list from 3a must pass unchanged, in both languages. If not, use the fallback in 4.2.
 - **3c. Shared base.** Tokens, `routes.ts`, `site.ts`, `features.ts`, `part` names in `logo.json`, only-needed text per page, ESLint layer rules, and `frontend-ui-rules.md` copied to `.claude/rules/`.
 
 **Step 4. Atoms and molecules.** The table in 4.5, with one preview page that shows every state in both modes and both languages. It must return 404 in production. After extending a shared part, check that the app and admin look the same as before.
@@ -211,7 +212,7 @@ One branch from `develop`: `feature/website-ui`. **After every step: run the che
 
 **Step 9. Contact and Delete pages,** with forms built and switched off.
 
-**Step 10. Log in pages.** Log in with two-step, forgot, reset, set, change, confirm email, then the admin versions. One at a time. This is the most sensitive step: run all log in tests after each page.
+**Step 10. Log in pages.** Log in with two-step, forgot, reset, set, change, confirm email, then the admin versions. One at a time. This is the most sensitive step: repeat all log in checks of `website-baseline.md` after each page.
 
 **Step 11. Full check and clean-up.** Everything in section 9. Remove old components and texts that nothing uses. Update `docs/BRANDING.md`, `.claude/plans/ui-ux-roadmap.md`, `docs/ui-ux-tracker.md` if it is there, the onboarding document (it still says temporary password) and `ARCHITECTURE.md` (it claims a proxy guard, a page CSP and Sentry). Add a short `docs/PUBLIC_PAGES.md`: where to change a word, a phone number, a colour, a question, and how to add a page.
 
@@ -238,7 +239,7 @@ Outline only. Write it as its own plan, `.claude/plans/website-forms.md`, after 
 | Database, API, background jobs | None |
 | Permissions, tenant isolation, audit log | Not touched. Public pages show no tenant data. Names and amounts in the examples are invented |
 | Outside services | None at run time |
-| New dependencies | Tests only: Vitest, Playwright, `@axe-core/playwright`. Nothing new is sent to the browser. Nothing else without asking |
+| New dependencies | Tests only: Vitest. Nothing new is sent to the browser. Nothing else without asking |
 
 ## 9. Checks
 
@@ -246,9 +247,9 @@ Outline only. Write it as its own plan, `.claude/plans/website-forms.md`, after 
 
 **Unit tests:** `useSaleStory` (10 seconds, wraps from payment to chat, stops on press, off screen, reduced motion); form schemas; error codes map to the right text; the proxy skip list matches the folders.
 
-**Browser tests (Playwright):**
+**Browser checks (by hand in Chrome; CI does not run these):**
 - Each page opens in both languages and both modes, right `lang`, right title, one `h1`, no console error, no sideways scroll at 320, 360, 390, 768, 1024 and 1440.
-- `axe` finds no serious problem on any page.
+- Lighthouse accessibility finds no problem on any page.
 - Language: globe keeps the same page; choice stays after closing; a Nepali phone gets `/ne`; no language given means English; switching from `/ne` to English does not bounce back; the app opens in the language of the log in page.
 - Theme: starts light; choice stays; same choice inside the app after log in; no flash on a slow connection.
 - Log in: right, wrong, locked, two-step, recovery code, forced password change, set-password and reset links in both languages, old link, log out, session ended, paused owner. The admin sign-in works at `/admin/login` and its two-step cannot be skipped.
@@ -269,7 +270,7 @@ Outline only. Write it as its own plan, `.claude/plans/website-forms.md`, after 
 | Redirect loop between `/login` and `/ne/login` | Test with: no cookie, English cookie, Nepali cookie, ended session, `must_change_password` |
 | An app or admin page gets caught by the language proxy | The skip-list test |
 | A shared button or field change alters the app | Add variants and sizes; never change today's defaults. Compare app screens in Step 4 |
-| Nepali text is longer and breaks a line or button | Tests run in both languages; buttons grow in height, text is never cut |
+| Nepali text is longer and breaks a line or button | Checks run in both languages; buttons grow in height, text is never cut |
 | Phone number is empty | Row and button are hidden; `check:launch` reports it |
 | A placeholder goes live | A new `npm run check:launch` fails while a needed detail is empty or `[IN BRACKETS]` text is left. It runs before a release, not on every build |
 | Claude Code "improves" the legal text | Rule in Step 6; a test compares it with the hand-over file |
@@ -307,7 +308,7 @@ Changed: `app/layout.tsx` (moved to `(app)`), the folders `app/(site)` and `app/
 
 This plan uses these answers. TOR can change any of them when approving.
 
-1. **Nepali addresses:** yes, `/ne/...` for public and log in pages, with a fallback if the test fails.
+1. **Nepali addresses:** no. One address per page; the language is the `locale` cookie, as today.
 2. **Admin sign-in:** same new look with a small "Admin" label.
 3. **First theme:** light everywhere until the person chooses, as the app does today.
 4. **Privacy promises:** softer words now; automatic deletion as its own plan.
@@ -328,7 +329,7 @@ The code does not keep three promises of the first design text, and first passwo
 
 ## 16. Next step
 
-Approved by TOR on 28 December 2026. Start Step 3a. Each step still needs a clear yes before commit and before push.
+Approved by TOR on 28 December 2026. Steps 3a and 3c are built; next is Step 4. Each step still needs a clear yes before commit and before push.
 
 ## 17. Sources, read 28 December 2026
 

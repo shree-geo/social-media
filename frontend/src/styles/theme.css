@@ -95,6 +95,21 @@
   --sc-nav-line: rgb(58 21 10 / 0.12);
   --sc-nav-shadow: 4px 0 16px rgb(58 21 10 / 0.08);
   --sc-nav-marker: var(--sc-brand-primary); /* brick bar on the current page (marigold is only 1.7:1 on cream) */
+
+  /* Website, log in and message pages only. The app does not use these. */
+  --sc-site-bg: var(--sc-surface); /* page background: white, where the app is cream */
+  --sc-site-quiet: var(--sc-paper); /* quiet bands and boxes on it */
+  --sc-accent-ink: var(--sc-brand-primary); /* links in text, icons, outline button */
+  --sc-ring-main: var(--sc-brand-primary); /* big ring parts, person, owner bar */
+  --sc-on-ring-main: #ffffff;
+  --sc-ring-idle: #e9e2dc; /* ring parts not reached yet */
+
+  /* "Tell us" band: brick in both themes */
+  --sc-band: var(--sc-brand-primary);
+  --sc-band-hover: #732812;
+  --sc-on-band: #ffffff;
+  --sc-on-band-soft: #f9e3d8; /* second line of text */
+  --sc-band-line: #e3b7a5; /* border of the outline button */
 }
 
 /* 2. Dark theme (data-theme is set before first paint from the saved choice or the device) */
@@ -145,6 +160,12 @@
   --sc-nav-line: rgb(255 255 255 / 0.1);
   --sc-nav-shadow: none;
   --sc-nav-marker: var(--sc-brand-accent);
+  --sc-site-bg: var(--sc-paper);
+  --sc-site-quiet: var(--sc-surface);
+  --sc-accent-ink: #8ccbf0;
+  --sc-ring-main: var(--sc-brand-base);
+  --sc-on-ring-main: #1d0c06;
+  --sc-ring-idle: #4a2a1c;
 }
 
 /* 3. Typography and shape -------------------------------------------------------- */
@@ -188,6 +209,38 @@
   --sc-z-toast: 60; /* toasts sit above dialogs */
   --sc-duration: 150ms;
   --sc-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Website sizes: bigger than the app's, so they have their own names. Phone first; desktop below. */
+  --sc-site-text-title: 2.375rem; /* 38px  page titles */
+  --sc-site-text-title-legal: 2.125rem; /* 34px */
+  --sc-site-text-title-auth: 1.875rem; /* 30px */
+  --sc-site-text-section: 1.875rem; /* 30px */
+  --sc-site-text-part: 1.375rem; /* 22px */
+  --sc-site-text-intro: 1.125rem; /* 18px  intro, names, box titles */
+  --sc-site-text-body: 1.125rem; /* 18px  text and buttons */
+  --sc-site-text-small: 1rem; /* 16px  labels; nothing on the website is smaller */
+  --sc-site-radius-control: 12px; /* buttons, inputs, chips */
+  --sc-site-radius-box: 16px;
+  --sc-site-control: 3.5rem; /* 56px  height of buttons and inputs */
+  --sc-site-button: 13.125rem; /* 210px  least button width on desktop */
+  --sc-site-page: 75rem; /* 1200px  widest content */
+  --sc-site-legal: 45rem; /* 720px  widest legal text */
+  --sc-site-gutter: 1.25rem; /* 20px  page padding, left and right */
+  --sc-site-section: 3.5rem; /* 56px  space above and below a section */
+}
+
+/* Same width as --breakpoint-site-menu in section 4 (a media query cannot read a variable). */
+@media (min-width: 47.5rem) {
+  :root {
+    --sc-site-text-title: 3.875rem; /* 62px */
+    --sc-site-text-title-legal: 2.75rem; /* 44px */
+    --sc-site-text-title-auth: 2.375rem; /* 38px */
+    --sc-site-text-section: 2.75rem; /* 44px */
+    --sc-site-text-part: 1.75rem; /* 28px */
+    --sc-site-text-intro: 1.25rem; /* 20px */
+    --sc-site-gutter: 2rem; /* 32px */
+    --sc-site-section: 5.5rem; /* 88px */
+  }
 }
 
 /* 4. Tailwind mapping — generates bg-*, text-*, border-*, font-*, rounded-* utilities. */
@@ -239,6 +292,18 @@
   --color-nav-marker: var(--sc-nav-marker);
   --shadow-nav: var(--sc-nav-shadow);
 
+  --color-site: var(--sc-site-bg);
+  --color-site-quiet: var(--sc-site-quiet);
+  --color-accent-ink: var(--sc-accent-ink);
+  --color-ring-main: var(--sc-ring-main);
+  --color-on-ring-main: var(--sc-on-ring-main);
+  --color-ring-idle: var(--sc-ring-idle);
+  --color-band: var(--sc-band);
+  --color-band-hover: var(--sc-band-hover);
+  --color-on-band: var(--sc-on-band);
+  --color-on-band-soft: var(--sc-on-band-soft);
+  --color-band-line: var(--sc-band-line);
+
   --font-sans: var(--sc-font-sans);
 
   --text-2xs: var(--sc-text-2xs);
@@ -250,6 +315,29 @@
   --text-2xl: var(--sc-text-2xl);
   --text-title: var(--sc-text-title);
   --text-3xl: var(--sc-text-3xl);
+
+  --text-site-title: var(--sc-site-text-title);
+  --text-site-title-legal: var(--sc-site-text-title-legal);
+  --text-site-title-auth: var(--sc-site-text-title-auth);
+  --text-site-section: var(--sc-site-text-section);
+  --text-site-part: var(--sc-site-text-part);
+  --text-site-intro: var(--sc-site-text-intro);
+  --text-site-body: var(--sc-site-text-body);
+  --text-site-small: var(--sc-site-text-small);
+  --radius-site-control: var(--sc-site-radius-control);
+  --radius-site-box: var(--sc-site-radius-box);
+  --spacing-site-control: var(--sc-site-control);
+  --spacing-site-button: var(--sc-site-button);
+  --spacing-site-page: var(--sc-site-page);
+  --spacing-site-legal: var(--sc-site-legal);
+  --spacing-site-gutter: var(--sc-site-gutter);
+  --spacing-site-section: var(--sc-site-section);
+
+  /* Where the website layout changes: `site-wide:grid-cols-2`. */
+  --breakpoint-site-phone: 37.5rem; /* 600px  buttons stop being full width */
+  --breakpoint-site-menu: 47.5rem; /* 760px  menu links show */
+  --breakpoint-site-split: 60rem; /* 960px  log in left side shows */
+  --breakpoint-site-wide: 68.75rem; /* 1100px  landing sections in columns */
 
   --radius-control: var(--sc-radius-control);
   --radius-panel: var(--sc-radius-panel);

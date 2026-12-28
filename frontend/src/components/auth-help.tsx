@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
+import { routes } from "@/config/routes";
 import { phoneDigits, useSiteContact } from "@/lib/site-contact";
 
 const LINK = "underline hover:opacity-100";
@@ -25,7 +26,7 @@ export function AuthHelp() {
       </a>
     ),
     contact: (chunks: React.ReactNode) => (
-      <Link href="/contact" className={LINK}>
+      <Link href={routes.contact} className={LINK}>
         {chunks}
       </Link>
     ),

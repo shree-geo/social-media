@@ -151,48 +151,68 @@ Domains are configuration, not code.
 /
 ├── backend/
 │   ├── app/
-│   │   ├── api/v1/
-│   │   │   ├── auth/  tenants/  users/  customers/  conversations/  messages/
-│   │   │   ├── channels/  products/  orders/  invoices/  deliveries/  payments/
-│   │   │   ├── dashboard/  subscription/  notifications/  events/      # tenant API
-│   │   │   ├── platform/      # platform admin API (tenants, plans, subscriptions)
-│   │   │   ├── webhooks/      # whatsapp, messenger
-│   │   │   └── audit/
+│   │   ├── main.py
+│   │   ├── cli.py             # seed, demo inbox, connect a WhatsApp test number
+│   │   ├── api/
+│   │   │   ├── deps.py  health.py  pagination.py
+│   │   │   └── v1/            # tenant API: one file per area (auth, orders, leads, channels, webhooks, public ...)
+│   │   │       └── platform/  # platform admin API
 │   │   ├── core/              # config, security, permissions, logging, database, exceptions, crypto
 │   │   ├── models/            # SQLAlchemy models
 │   │   ├── schemas/           # Pydantic v2 request/response models
 │   │   ├── services/          # business logic per domain
-│   │   ├── repositories/      # tenant-scoped data access
-│   │   ├── integrations/
-│   │   │   ├── base.py        # SocialChannelAdapter + normalized event types
-│   │   │   ├── whatsapp/
-│   │   │   ├── messenger/
-│   │   │   └── storage/  email/
-│   │   ├── workers/           # Celery app, tasks per queue, beat schedule
-│   │   ├── middleware/        # request id, security headers, rate limit, tenant context
-│   │   └── main.py
-│   ├── alembic/
+│   │   │   └── mail/          # email layout, templates, outbox, sending
+│   │   ├── repositories/      # empty today
+│   │   ├── integrations/      # base.py (channel adapter), registry
+│   │   │   ├── messenger/  whatsapp/  instagram/
+│   │   │   └── meta/          # shared by the three: Graph API, signed requests, webhooks
+│   │   ├── workers/           # Celery app, tasks, queues
+│   │   ├── middleware/        # request context
+│   │   └── assets/            # fonts for invoice PDFs
+│   ├── alembic/versions/      # migrations
 │   ├── tests/  (unit/ integration/ security/)
 │   ├── pyproject.toml
 │   └── Dockerfile
 ├── frontend/
+│   ├── locales/  (en/ ne/)    # all page text, one file per feature; same keys in both languages
+│   ├── scripts/               # check-contrast, check-locales, build-backend-brand
+│   ├── public/
 │   ├── src/
-│   │   ├── app/
-│   │   │   ├── (auth)/        # login, change-password (forced first login), reset-password
-│   │   │   ├── (tenant)/      # dashboard, inbox, customers, orders, ...
-│   │   │   └── (platform)/    # platform admin console
-│   │   ├── components/  features/  lib/  hooks/  services/  types/
-│   │   └── proxy.ts           # route guard (named middleware.ts before Next.js 16)
-│   ├── e2e/                   # Playwright
+│   │   ├── app/               # addresses; brackets are groups and not part of the address
+│   │   │   ├── (site)/        # public pages: home, about, contact, privacy, terms, data-deletion
+│   │   │   ├── (auth)/        # login, forgot, reset, set and change password, verify-email
+│   │   │   ├── (tenant)/      # business app: dashboard, inbox, leads, orders, customers, ...
+│   │   │   ├── (platform)/admin/   # admin sign-in, and (console)/ with the admin pages
+│   │   │   ├── layout.tsx     # one root layout: fonts, theme script, providers
+│   │   │   └── addresses.test.ts   # fails if a public or log in address disappears
+│   │   ├── components/        # shared parts; a file imports only from smaller layers (ESLint checks it)
+│   │   │   ├── atoms/         # button, pill, avatar, spinner, logo
+│   │   │   ├── molecules/     # fields, menu, tabs, panel, alert, language and theme switch
+│   │   │   └── *.tsx          # larger parts: shells, dialogs, password forms, website parts
+│   │   ├── config/            # one source for facts: brand, logo, routes, site (address, hours), features (switches)
+│   │   ├── hooks/             # shared behaviour and labels
+│   │   ├── i18n/              # reads the `locale` cookie and loads locales/; there are no /ne addresses
+│   │   ├── lib/               # API client, theme, language, dates, one file per domain; unit tests beside the file
+│   │   └── styles/theme.css   # every colour, size and font
+│   ├── eslint.config.mjs      # also holds the layer rules
+│   ├── vitest.config.mts      # unit tests: npm test
 │   └── Dockerfile
 ├── infra/
 │   ├── nginx/
-│   ├── postgres/init/         # DB roles, extensions
-├── docs/                      # ARCHITECTURE.md, DATABASE.md, SECURITY.md, ...
-├── docker-compose.yml         # + docker-compose.dev.yml, docker-compose.prod.yml
+│   └── postgres/init/         # DB roles, grants
+├── docs/                      # ARCHITECTURE.md, DATABASE.md, DEVELOPMENT.md, BRANDING.md, ...
+│   └── brand/                 # master logo files and brand guide
+├── .claude/
+│   ├── plans/                 # approved plans and design files
+│   └── rules/                 # frontend UI rules for Claude Code
+├── .github/workflows/ci.yml
+├── docker-compose.yml         # + docker-compose.dev.yml, .prod.yml, .server.yml
+├── Makefile
 ├── .env.example
 └── README.md
 ```
+
+A part used by one page only stays beside that page in `_components/`. A part shared by several pages goes in `components/`. There are no barrel (`index.ts`) files.
 
 ---
 

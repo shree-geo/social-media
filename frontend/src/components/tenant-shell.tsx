@@ -34,6 +34,7 @@ import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { ThemeSwitch, useThemeLabels } from "@/components/molecules/theme-switch";
 import { SuspendedNotice } from "@/components/suspended-notice";
 import { brand } from "@/config/brand";
+import { routes } from "@/config/routes";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { ApiError, api, type Me } from "@/lib/api";
 import { cx } from "@/lib/cx";
@@ -264,8 +265,8 @@ export function TenantShell({ children }: { children: ReactNode }) {
   const loadFailed = me.isError && !(me.error instanceof ApiError && me.error.status === 401);
 
   useEffect(() => {
-    if (me.error instanceof ApiError && me.error.status === 401) router.replace("/login");
-    if (me.data?.must_change_password) router.replace("/change-password");
+    if (me.error instanceof ApiError && me.error.status === 401) router.replace(routes.login);
+    if (me.data?.must_change_password) router.replace(routes.changePassword);
   }, [me.error, me.data, router]);
 
   // Always render the page below (children): Next.js renders and validates each route
@@ -282,7 +283,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
 
   async function logout() {
     await api("tenant", "POST", "/api/v1/auth/logout").catch(() => undefined);
-    router.replace("/login");
+    router.replace(routes.login);
   }
 
   if (me.data && me.data.subscription.access === "blocked" && !me.data.must_change_password) {

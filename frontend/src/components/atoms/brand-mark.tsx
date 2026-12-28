@@ -12,8 +12,8 @@ const COLOR = {
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg viewBox={`0 0 ${logo.viewBox} ${logo.viewBox}`} className={cx("shrink-0", className)} aria-hidden="true" focusable="false">
-      {logo.shapes.map((s, i) => (
-        <path key={i} d={s.d} style={{ fill: COLOR[s.role as keyof typeof COLOR] }} />
+      {logo.shapes.map((s) => (
+        <path key={s.part} d={s.d} style={{ fill: COLOR[s.role as keyof typeof COLOR] }} />
       ))}
     </svg>
   );

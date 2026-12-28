@@ -12,6 +12,7 @@ import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { Field } from "@/components/molecules/form-fields";
 import { PasswordInput } from "@/components/password-input";
+import { routes } from "@/config/routes";
 import { ApiError, api, type LinkInfo, type Realm, type SessionResponse } from "@/lib/api";
 
 const PATHS: Record<Realm, { api: string; login: string; changePassword: string; home: string; changePage: string; loginPage: string; forgotPage: string; accountPage: string }> = {
@@ -20,9 +21,9 @@ const PATHS: Record<Realm, { api: string; login: string; changePassword: string;
     login: "/api/v1/auth/login",
     changePassword: "/api/v1/auth/change-password",
     home: "/dashboard",
-    changePage: "/change-password",
-    loginPage: "/login",
-    forgotPage: "/forgot-password",
+    changePage: routes.changePassword,
+    loginPage: routes.login,
+    forgotPage: routes.forgotPassword,
     accountPage: "/account",
   },
   platform: {
@@ -332,7 +333,7 @@ export function VerifyEmailCard({ token }: { token: string }) {
         {state === "ok" ? t("thankYou") : state === "bad" ? t("verifyBad") : t("oneMoment")}
       </p>
       {state !== "working" && (
-        <Link href="/login" className="text-sm font-medium text-primary hover:underline">
+        <Link href={routes.login} className="text-sm font-medium text-primary hover:underline">
           {t("goToLogin")}
         </Link>
       )}
