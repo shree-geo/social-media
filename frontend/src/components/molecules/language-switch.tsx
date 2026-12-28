@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { SWITCH_TONE } from "@/components/molecules/theme-switch";
 import { cx } from "@/lib/cx";
-import { LOCALE_LABEL, LOCALE_SHORT, LOCALES, saveLocale, type Locale } from "@/lib/locale";
+import { announceLocale, LOCALE_LABEL, LOCALE_SHORT, LOCALES, saveLocale, type Locale } from "@/lib/locale";
 
 /** The language now, and a setter that saves it in a cookie and draws the same page again in that language. */
 function useLanguage() {
@@ -16,6 +16,7 @@ function useLanguage() {
   const [pending, start] = useTransition();
   const choose = (next: Locale) => {
     saveLocale(next);
+    announceLocale();
     start(() => router.refresh());
   };
   return { current, pending, choose };
@@ -86,7 +87,7 @@ export function LanguageMenu({ className }: { className?: string }) {
         aria-expanded={open}
         aria-busy={pending}
         onClick={() => setOpen((was) => !was)}
-        className="group inline-flex min-h-11 items-center gap-1.5 rounded-site-control px-2.5 text-site-small font-semibold text-ink transition-colors hover:bg-site-quiet aria-expanded:bg-site-quiet"
+        className="group inline-flex min-h-11 items-center gap-1.5 rounded-site-control px-1.5 text-site-small font-semibold text-ink transition-colors hover:bg-site-quiet aria-expanded:bg-site-quiet min-[24rem]:px-2.5"
       >
         <Globe className="size-5" aria-hidden />
         {LOCALE_SHORT[current]}

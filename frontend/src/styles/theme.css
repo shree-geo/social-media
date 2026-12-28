@@ -211,6 +211,7 @@
   --sc-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Website sizes: bigger than the app's, so they have their own names. Phone first; desktop below. */
+  --sc-site-text-logo: clamp(1rem, 5.4vw, 1.4rem); /* 16 to 22px  product name beside the logo */
   --sc-site-text-title: 2.375rem; /* 38px  page titles */
   --sc-site-text-title-legal: 2.125rem; /* 34px */
   --sc-site-text-title-auth: 1.875rem; /* 30px */
@@ -232,6 +233,7 @@
 /* Same width as --breakpoint-site-menu in section 4 (a media query cannot read a variable). */
 @media (min-width: 47.5rem) {
   :root {
+    --sc-site-text-logo: 1.6rem; /* 26px */
     --sc-site-text-title: 3.875rem; /* 62px */
     --sc-site-text-title-legal: 2.75rem; /* 44px */
     --sc-site-text-title-auth: 2.375rem; /* 38px */
@@ -316,6 +318,7 @@
   --text-title: var(--sc-text-title);
   --text-3xl: var(--sc-text-3xl);
 
+  --text-site-logo: var(--sc-site-text-logo);
   --text-site-title: var(--sc-site-text-title);
   --text-site-title-legal: var(--sc-site-text-title-legal);
   --text-site-title-auth: var(--sc-site-text-title-auth);
@@ -335,8 +338,8 @@
 
   /* Where the website layout changes: `site-wide:grid-cols-2`. */
   --breakpoint-site-phone: 37.5rem; /* 600px  buttons stop being full width */
-  --breakpoint-site-menu: 47.5rem; /* 760px  menu links show */
-  --breakpoint-site-split: 60rem; /* 960px  log in left side shows */
+  --breakpoint-site-menu: 47.5rem; /* 760px  bigger text, columns */
+  --breakpoint-site-split: 60rem; /* 960px  header links and log in left side show */
   --breakpoint-site-wide: 68.75rem; /* 1100px  landing sections in columns */
 
   --radius-control: var(--sc-radius-control);

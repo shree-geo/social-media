@@ -17,3 +17,11 @@ export function isLocale(value: unknown): value is Locale {
 export function saveLocale(locale: Locale): void {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
 }
+
+/** For the few parts that read the cookie themselves: tells them that the language changed. */
+const CHANGED = "localechange";
+export const announceLocale = () => window.dispatchEvent(new Event(CHANGED));
+export function onLocaleChange(run: () => void): () => void {
+  window.addEventListener(CHANGED, run);
+  return () => window.removeEventListener(CHANGED, run);
+}

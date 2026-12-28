@@ -287,7 +287,8 @@ export function TenantShell({ children }: { children: ReactNode }) {
   }
 
   if (me.data && me.data.subscription.access === "blocked" && !me.data.must_change_password) {
-    return <SuspendedNotice me={me.data} onLogout={logout} />;
+    const { status } = me.data.subscription;
+    return <SuspendedNotice status={status === "SUSPENDED" || status === "CANCELLED" ? status : "NONE"} onLogout={logout} />;
   }
 
   return (

@@ -54,13 +54,6 @@ export function ReachUs({ linkClassName = LINK, english = false }: { linkClassNa
   );
 }
 
-/** Footer line: phone · email, whichever are set. */
-export function ContactLine() {
-  const { data } = useSiteContact();
-  const parts = [data?.support_phone, data?.support_email].filter(Boolean);
-  return parts.length ? <> · {parts.join(" · ")}</> : null;
-}
-
 /** Contact page cards: call, WhatsApp, email. */
 export function ContactCards() {
   const t = useTranslations("Site");

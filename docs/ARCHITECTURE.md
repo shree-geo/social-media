@@ -183,12 +183,15 @@ Domains are configuration, not code.
 │   │   │   ├── (auth)/        # login, forgot, reset, set and change password, verify-email
 │   │   │   ├── (tenant)/      # business app: dashboard, inbox, leads, orders, customers, ...
 │   │   │   ├── (platform)/admin/   # admin sign-in, and (console)/ with the admin pages
+│   │   │   ├── preview/       # development only (404 in production): website parts and message pages
 │   │   │   ├── layout.tsx     # one root layout: fonts, theme script, providers
 │   │   │   └── addresses.test.ts   # fails if a public or log in address disappears
 │   │   ├── components/        # shared parts; a file imports only from smaller layers (ESLint checks it)
 │   │   │   ├── atoms/         # button, pill, avatar, spinner, logo
 │   │   │   ├── molecules/     # fields, menu, tabs, panel, alert, language and theme switch
-│   │   │   └── *.tsx          # larger parts: shells, dialogs, password forms, website parts
+│   │   │   ├── organisms/     # website header and footer
+│   │   │   ├── templates/     # whole-page layouts: message page (not found, error, paused)
+│   │   │   └── *.tsx          # older larger parts: shells, dialogs, password forms, website parts
 │   │   ├── config/            # one source for facts: brand, logo, routes, site (address, hours), features (switches)
 │   │   ├── hooks/             # shared behaviour and labels
 │   │   ├── i18n/              # reads the `locale` cookie and loads locales/; there are no /ne addresses

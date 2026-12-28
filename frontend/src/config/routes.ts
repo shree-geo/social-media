@@ -17,3 +17,6 @@ export const routes = {
   changePassword: "/change-password",
   verifyEmail: "/verify-email",
 } as const;
+
+/** Parts of the home page that the header links to. The home page gives the same ids to its sections. */
+export const homeSections = { sale: "/#sale", staff: "/#staff", questions: "/#ask" } as const;
