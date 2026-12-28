@@ -13,10 +13,9 @@ const OPTIONS: Record<ThemeChoice, { icon: LucideIcon; label: string }> = {
   system: { icon: Monitor, label: "Same as device" },
 };
 
-/** Where it sits decides the colours: on the business sidebar, on the admin sidebar, or on a plain page. */
+/** Where it sits decides the colours: on a sidebar or on a plain page. */
 export const SWITCH_TONE = {
   nav: { idle: "text-nav-ink-muted hover:bg-nav-hover hover:text-nav-ink", on: "bg-nav-active text-nav-ink" },
-  admin: { idle: "text-admin-nav-ink-muted hover:bg-admin-nav-hover hover:text-admin-nav-ink", on: "bg-admin-nav-active text-admin-nav-ink" },
   plain: { idle: "text-ink-muted hover:bg-sunken hover:text-ink", on: "bg-primary-soft text-primary" },
 } as const;
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AuthHelp } from "@/components/auth-help";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { brand } from "@/config/brand";
 
@@ -25,7 +25,7 @@ export function AuthScreen({ children, audience = "business" }: { children: Reac
         <div className="flex h-full flex-col justify-between gap-10 px-6 py-6 lg:px-12 lg:py-12">
           <div>
             <p className="flex items-center gap-2 text-lg font-semibold">
-              <BrandMark className="size-9 ring-1 ring-nav-line" />
+              <BrandMark className="size-9" />
               {brand.name}
               {audience === "admin" && <span className="font-normal opacity-75">{t("admin")}</span>}
             </p>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
-import { applyTheme, readChoice, saveChoice, type ThemeChoice } from "@/lib/theme";
+import { applyTheme, DEFAULT_CHOICE, readChoice, saveChoice, type ThemeChoice } from "@/lib/theme";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("themechange", onChange);
@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
 
 /** The saved choice, a setter, and live following of the device setting while the choice is "system". */
 export function useTheme(): [ThemeChoice, (choice: ThemeChoice) => void] {
-  const choice = useSyncExternalStore(subscribe, readChoice, () => "system" as ThemeChoice);
+  const choice = useSyncExternalStore(subscribe, readChoice, () => DEFAULT_CHOICE);
 
   useEffect(() => {
     if (choice !== "system") return;

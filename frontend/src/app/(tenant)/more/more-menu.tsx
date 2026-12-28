@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { PageHeader } from "@/components/molecules/panel";
 import { ThemeSwitch, useThemeLabels } from "@/components/molecules/theme-switch";
@@ -34,7 +34,7 @@ export function MoreMenu() {
     <main className="mx-auto grid w-full max-w-xl gap-5 px-4 py-6">
       <PageHeader title={tNav("more")} />
       <section className="flex items-center gap-3 rounded-panel bg-nav px-4 py-4 text-nav-ink">
-        <BrandMark className="size-10 shrink-0 ring-1 ring-nav-line" />
+        <BrandMark className="size-10 shrink-0" />
         <div className="min-w-0">
           <p className="truncate font-semibold">{me.data?.business_name ?? "\u00a0"}</p>
           <p className="truncate text-sm text-nav-ink-muted">
