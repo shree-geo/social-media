@@ -1,6 +1,6 @@
 # Plan: put the final website, log in and message pages into the app
 
-**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 6, after TOR's yes to Step 5.
+**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 7, after TOR's yes to Step 6.
 **What changed:** version 1 was written without seeing the code. This version is corrected with the Step 0 report (branch `develop`, commit `bb898f3`, 28 December 2026). It replaces version 1.
 **Changed in Step 3a (TOR, 28 December 2026):** no Playwright and no axe in the project. Vitest covers logic; pages and log in are checked by hand in Chrome with the list in `website-baseline.md`.
 **Changed before Step 3c (TOR, 28 December 2026): no `/ne` addresses.** English and Nepali already work through the `locale` cookie, so Step 3b is dropped and the fallback of 4.2 is used: one root layout, today's folders, today's addresses. **Ignore every `/ne`, `[locale]`, `proxy.ts`, `routing.ts`, `navigation.ts`, `hreflang`, `global-not-found` and "phone's language" below.** The globe sets the cookie on the same address, as `LanguageSwitch` does today.
@@ -204,7 +204,7 @@ One branch from `develop`: `feature/website-ui`. **After every step: run the che
 
 **Step 5. Header, footer and message pages.** Not found, error, paused, cancelled, not active. The other shared parts come with the first page that uses them: `LegalPage` in Step 6, `PageHero` and `TalkBand` in Step 7, `ContactDetails` in Step 9, `AuthPage` in Step 10. The header links to `#sale`, `#staff` and `#ask` on the home page; those sections arrive in Step 8.
 
-**Step 6. Legal pages.** Text moves from the pages to `locales/`. Copy it exactly from `copy/copy.json`. This also corrects "temporary password" on the live Terms page.
+**Step 6. Legal pages.** Text moves from the pages to `locales/`. Copy it exactly from `copy/copy.json`. This also corrects "temporary password" on the live Terms page. Delete your data shows how to ask by email or phone; its two forms come in Step 9. The blanks (date, server country, refund rule, liability limit, court district) are filled in `config/site.ts`, and `npm run check:launch` lists the empty ones.
 
 **Step 7. About.**
 
@@ -329,7 +329,7 @@ The code does not keep three promises of the first design text, and first passwo
 
 ## 16. Next step
 
-Approved by TOR on 28 December 2026. Steps 3a, 3c, 4 and 5 are built; next is Step 6. Each step still needs a clear yes before commit and before push.
+Approved by TOR on 28 December 2026. Steps 3a, 3c, 4, 5 and 6 are built; next is Step 7. Each step still needs a clear yes before commit and before push.
 
 ## 17. Sources, read 28 December 2026
 

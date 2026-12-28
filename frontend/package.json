@@ -9,6 +9,7 @@
     "lint": "eslint",
     "check:contrast": "node scripts/check-contrast.mjs && node scripts/build-backend-brand.mjs --check",
     "check:locales": "node scripts/check-locales.mjs",
+    "check:launch": "node scripts/check-launch.mjs",
     "brand:backend": "node scripts/build-backend-brand.mjs",
     "test": "vitest run"
   },

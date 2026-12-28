@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -35,50 +35,6 @@ export async function ContactBand() {
           {t("talkToUs")}
         </Link>
       </div>
-    </section>
-  );
-}
-
-/** Legal pages: table of contents beside the text on wide screens. */
-export async function LegalLayout({ sections, children }: { sections: { id: string; title: string }[]; children: ReactNode }) {
-  const t = await getTranslations("Site");
-  const locale = await getLocale();
-  return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label={t("onThisPage")} className="hidden lg:block">
-        <div className="sticky top-24">
-          <p className="text-sm font-semibold text-ink">{t("onThisPage")}</p>
-          <ul className="mt-3 grid gap-2 border-l border-line text-sm">
-            {sections.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="-ml-px block border-l border-transparent pl-4 text-ink-muted hover:border-primary hover:text-ink"
-                >
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
-      <article className="max-w-3xl leading-relaxed text-ink">
-        {locale !== "en" && (
-          <p lang="ne" className="mb-6 rounded-control border border-line bg-sunken px-4 py-3 text-sm text-ink-muted">
-            {t("legalNote")}
-          </p>
-        )}
-        {children}
-      </article>
-    </div>
-  );
-}
-
-export function LegalSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section id={id} className="scroll-mt-24 border-b border-line py-8 first:pt-0 last:border-b-0">
-      <h2 className="text-xl font-semibold text-ink">{title}</h2>
-      <div className="mt-3 grid gap-3">{children}</div>
     </section>
   );
 }

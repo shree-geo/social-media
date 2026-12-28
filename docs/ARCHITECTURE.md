@@ -174,8 +174,8 @@ Domains are configuration, not code.
 │   ├── pyproject.toml
 │   └── Dockerfile
 ├── frontend/
-│   ├── locales/  (en/ ne/)    # all page text, one file per feature; same keys in both languages
-│   ├── scripts/               # check-contrast, check-locales, build-backend-brand
+│   ├── locales/  (en/ ne/)    # all page text, one file per feature, and legal/ for the legal pages; same keys in both languages
+│   ├── scripts/               # check-contrast, check-locales, check-launch (before a release), build-backend-brand
 │   ├── public/
 │   ├── src/
 │   │   ├── app/               # addresses; brackets are groups and not part of the address
@@ -190,7 +190,7 @@ Domains are configuration, not code.
 │   │   │   ├── atoms/         # button, pill, avatar, spinner, logo
 │   │   │   ├── molecules/     # fields, menu, tabs, panel, alert, language and theme switch
 │   │   │   ├── organisms/     # website header and footer
-│   │   │   ├── templates/     # whole-page layouts: message page (not found, error, paused)
+│   │   │   ├── templates/     # whole-page layouts: message page (not found, error, paused), legal page
 │   │   │   └── *.tsx          # older larger parts: shells, dialogs, password forms, website parts
 │   │   ├── config/            # one source for facts: brand, logo, routes, site (address, hours), features (switches)
 │   │   ├── hooks/             # shared behaviour and labels
