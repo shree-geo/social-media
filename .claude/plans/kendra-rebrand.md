@@ -177,7 +177,8 @@ Each step is one small commit, made only after a clear yes. Work on a new branch
 **Step 1. Colours. DONE in the working tree 28 December 2026, not committed.** Deviations: light nav marker is brick, not marigold (marigold is 1.7:1 on cream); stage colours chosen as confirmed sky-blue, ready violet, out amber-brown; `--sc-logo-*` and admin navy left for Steps 2 and 2b; contrast script gained 6 pairs (44 pass). `tsc`, ESLint and build not run: `frontend/node_modules` is empty here.
  Edit `theme.css` and `themeColor`; update the contrast check. Fix any hard-coded old colour found in Step 0.
 
-**Step 2. Logo.** Add the two shapes and the `highlight` role, then switch `active`.
+**Step 2. Logo. DONE in the working tree 28 December 2026, not committed.** `logo.json` has `kendra` and `kendraSmall` (listed under new key `flat`: no tile, full size); `BrandMark` supports `highlight`, flat variants and a `small` prop (no caller uses it, all marks are 32 px or more); `--sc-logo-*` redefined (white glyph in dark); `ring-1` removed from the six callers; admin sidebar forces a white glyph until Step 2b. `npm run brand:icons` must not be run until Step 3 (it does not know `highlight` yet). Checked in Chrome: seller sidebar light and dark, site header, admin sidebar.
+ Add the two shapes and the `highlight` role, then switch `active`.
 
 **Step 2b. Admin menu and font.** Admin uses the brand menu. Check Mukta and measure page weight before and after.
 

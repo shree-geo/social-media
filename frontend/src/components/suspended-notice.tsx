@@ -16,7 +16,7 @@ export function SuspendedNotice({ me, onLogout }: { me: Me; onLogout: () => void
   const status = me.subscription.status === "SUSPENDED" || me.subscription.status === "CANCELLED" ? me.subscription.status : "NONE";
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col items-center justify-center gap-6 px-4 py-10 text-center">
-      <BrandMark className="size-12 ring-1 ring-line" />
+      <BrandMark className="size-12" />
       <div className="grid justify-items-center gap-3">
         <PauseCircle className="size-10 text-attention" aria-hidden />
         <h1 className="font-display text-2xl font-semibold text-ink">{t(`susp_${status}_title`)}</h1>

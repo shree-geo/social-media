@@ -107,7 +107,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <aside className="flex shrink-0 flex-col bg-admin-nav text-admin-nav-ink lg:sticky lg:top-0 lg:h-dvh lg:w-64">
         <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:pt-6">
           <p className="flex items-center gap-2 font-semibold">
-            <BrandMark className="size-8 ring-1 ring-nav-line" />
+            <BrandMark className="size-8 [--sc-logo-glyph:#ffffff]" /> {/* white parts on the navy sidebar until Step 2b */}
             {brand.name} {t("adminSuffix")}
           </p>
           <div className="flex items-center gap-1 lg:hidden">

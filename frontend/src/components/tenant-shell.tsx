@@ -307,7 +307,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden bg-nav text-nav-ink md:flex">
         <div className="mx-3 flex items-center gap-3 border-b border-nav-line px-1 pt-5 pb-4">
-          <BrandMark className="size-9 shrink-0 ring-1 ring-nav-line" />
+          <BrandMark className="size-9 shrink-0" />
           <div className="min-w-0">
             {me.data ? (
               <p className="truncate font-semibold text-nav-ink">{me.data.business_name}</p>

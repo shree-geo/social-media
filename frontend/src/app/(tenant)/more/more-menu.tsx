@@ -34,7 +34,7 @@ export function MoreMenu() {
     <main className="mx-auto grid w-full max-w-xl gap-5 px-4 py-6">
       <PageHeader title={tNav("more")} />
       <section className="flex items-center gap-3 rounded-panel bg-nav px-4 py-4 text-nav-ink">
-        <BrandMark className="size-10 shrink-0 ring-1 ring-nav-line" />
+        <BrandMark className="size-10 shrink-0" />
         <div className="min-w-0">
           <p className="truncate font-semibold">{me.data?.business_name ?? "\u00a0"}</p>
           <p className="truncate text-sm text-nav-ink-muted">

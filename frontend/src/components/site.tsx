@@ -107,7 +107,7 @@ async function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2 text-lg font-semibold">
-            <BrandMark className="size-8 ring-1 ring-nav-line" />
+            <BrandMark className="size-8" />
             {brand.name}
           </p>
           <p className="mt-2 max-w-xs text-nav-ink-muted">{brand.statement}</p>
