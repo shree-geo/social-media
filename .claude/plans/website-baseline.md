@@ -13,6 +13,8 @@ Measured in Step 3a, 28 December 2026, on the code of `bb898f3` (old look), Next
 
 JavaScript is every script in the page's HTML, gzip, without the old-browser file. The HTML was heavy because each page carried the text of the whole app.
 
+**Correction, Step 9:** the numbers reported for Steps 4 to 8 counted only the scripts all pages share, not each page's own part. Measured fully after Step 9: `/` 202.6 KB, `/about` 199.0 KB, `/contact` 201.2 KB, `/data-deletion` 200.3 KB. With a form switched on, its page grows by about 43 KB and passes the limit: decide that in Part B.
+
 **After Step 3c** a public or shop log in page carries only its own text. JavaScript is the same, CSS is 11.7 KB.
 
 | Page | HTML en / ne before | HTML en / ne after 3c |

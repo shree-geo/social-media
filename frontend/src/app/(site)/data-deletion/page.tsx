@@ -8,6 +8,8 @@ import { features } from "@/config/features";
 import { loadLegal } from "@/lib/legal";
 import type { Locale } from "@/lib/locale";
 
+import { DeletionRequestLive, DeletionStatusLive } from "./_components/deletion-forms-live";
+
 const text = async () => loadLegal("deletion", (await getLocale()) as Locale);
 
 export async function generateMetadata() {
@@ -32,17 +34,25 @@ async function FromMeta({ searchParams }: Pick<PageProps<"/data-deletion">, "sea
 export default async function DataDeletionPage({ searchParams }: PageProps<"/data-deletion">) {
   const t = await getTranslations("Site");
   const { sections, ...rest } = await text();
-  // Until the form is on, the box itself says how to ask, so the last section would only repeat it.
-  const shown = features.deletionForm ? sections : sections.filter((s) => s.id !== "other-ways");
+  const others = sections.filter((s) => s.id !== "other-ways");
+  // With the forms on, "Check your request" comes before the last section. While they are off, the box itself
+  // says how to ask, so the last section would only repeat it.
+  const shown = features.deletionForm ? [...others, { id: "check", title: t("check_title"), blocks: [] }, ...sections.filter((s) => s.id === "other-ways")] : others;
   return (
-    <LegalPage text={{ ...rest, sections: shown }}>
+    <LegalPage text={{ ...rest, sections: shown }} parts={{ check: <DeletionStatusLive /> }}>
       <Suspense>
         <FromMeta searchParams={searchParams} />
       </Suspense>
       <LegalBox title={t("askTitle")}>
-        <p className="mb-4">{t("askHow")}</p>
-        <ContactRows />
-        <p className="text-site-small text-ink-muted">{t("askNote")}</p>
+        {features.deletionForm ? (
+          <DeletionRequestLive />
+        ) : (
+          <>
+            <p className="mb-4">{t("askHow")}</p>
+            <ContactRows />
+            <p className="text-site-small text-ink-muted">{t("askNote")}</p>
+          </>
+        )}
       </LegalBox>
     </LegalPage>
   );

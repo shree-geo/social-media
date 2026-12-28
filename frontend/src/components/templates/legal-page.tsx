@@ -45,8 +45,8 @@ function Contents({ sections, className }: { sections: LegalSection[]; className
   ));
 }
 
-/** Privacy, Terms and Delete your data: contents beside the text, or folded above it on small screens. `children` go before the sections. */
-export async function LegalPage({ text, children }: { text: LegalText; children?: ReactNode }) {
+/** Privacy, Terms and Delete your data: contents beside the text, or folded above it on small screens. `children` go before the sections; `parts` adds something to the section with that id. */
+export async function LegalPage({ text, parts, children }: { text: LegalText; parts?: Record<string, ReactNode>; children?: ReactNode }) {
   const t = await getTranslations("Site");
   const locale = (await getLocale()) as Locale;
   return (
@@ -83,6 +83,7 @@ export async function LegalPage({ text, children }: { text: LegalText; children?
             {s.blocks.map((block, i) => (
               <Block key={i} block={block} locale={locale} />
             ))}
+            {parts?.[s.id]}
           </section>
         ))}
       </div>

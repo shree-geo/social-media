@@ -13,7 +13,11 @@
     "darkMode": "Dark mode",
     "brandHome": "{brand} home",
     "changeLanguage": "Change language",
-    "skipToContent": "Skip to the content"
+    "skipToContent": "Skip to the content",
+    "sending": "Sending…",
+    "sendOffline": "No internet right now. What you wrote is still here.",
+    "sendTooMany": "You have sent this a few times. Wait a little, or call us.",
+    "sendServer": "Something went wrong on our side. Try again in a minute."
   },
   "States": {
     "loading": "Loading",
