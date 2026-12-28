@@ -2,7 +2,7 @@
 /**
  * Regenerates every logo file from src/config/logo.json and the brand seeds in src/styles/theme.css:
  *   public/brand/app-icon.svg, public/brand/app-icon-1024.png (Meta app icon),
- *   src/app/icon.png, src/app/favicon.ico,
+ *   src/app/icon.png, src/app/apple-icon.png, src/app/favicon.ico (16, 32 and 48 px),
  *   ../backend/app/services/mail/assets/logo.png (the logo attached to every email).
  * Run: npm run brand:icons
  */
@@ -57,19 +57,27 @@ writeFileSync(at("../public/brand/app-icon.svg"), tileSvg);
 writeFileSync(at("../public/brand/app-icon-1024.png"), await png(tileSvg, 1024));
 writeFileSync(at("../src/app/icon.png"), await png(tileSvg, 512));
 
-// favicon.ico: an ICO container holding one 48px PNG (supported by every current browser), drawn with the small mark.
-const ico = await png(tileSmallSvg, 48);
-const header = Buffer.alloc(22);
-header.writeUInt16LE(0, 0);
-header.writeUInt16LE(1, 2);
-header.writeUInt16LE(1, 4);
-header[6] = 48;
-header[7] = 48;
-header.writeUInt16LE(1, 10); // color planes
-header.writeUInt16LE(32, 12); // bits per pixel
-header.writeUInt32LE(ico.length, 14);
-header.writeUInt32LE(22, 18);
-writeFileSync(at("../src/app/favicon.ico"), Buffer.concat([header, ico]));
+// apple-icon.png: the home-screen icon on iPhone and iPad (180 px, full-bleed tile; iOS rounds the corners).
+writeFileSync(at("../src/app/apple-icon.png"), await png(tileSvg, 180));
+
+// favicon.ico: an ICO container holding 16, 32 and 48 px PNGs (supported by every current browser), drawn with the small mark.
+const sizes = [16, 32, 48];
+const images = await Promise.all(sizes.map((px) => png(tileSmallSvg, px)));
+const header = Buffer.alloc(6 + 16 * sizes.length);
+header.writeUInt16LE(1, 2); // type: icon
+header.writeUInt16LE(sizes.length, 4);
+let offset = header.length;
+sizes.forEach((px, i) => {
+  const entry = 6 + 16 * i;
+  header[entry] = px;
+  header[entry + 1] = px;
+  header.writeUInt16LE(1, entry + 4); // color planes
+  header.writeUInt16LE(32, entry + 6); // bits per pixel
+  header.writeUInt32LE(images[i].length, entry + 8);
+  header.writeUInt32LE(offset, entry + 12);
+  offset += images[i].length;
+});
+writeFileSync(at("../src/app/favicon.ico"), Buffer.concat([header, ...images]));
 
 // Email logo: the flat mark on a transparent background (mail apps cannot draw SVG); older logos keep their tile.
 const mailSvg = isFlat ? markSvg({ glyph: brick }) : tileSvg;
