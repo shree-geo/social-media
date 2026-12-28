@@ -47,7 +47,7 @@ export function TenantsList() {
   const rows = all.filter(active.test);
 
   return (
-    <PageFrame as="div" width="wide">
+    <PageFrame as="div" width="full">
       <PageHeader
         title={t("tnTitle")}
         description={t("tnDesc")}

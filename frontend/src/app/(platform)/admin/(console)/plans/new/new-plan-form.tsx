@@ -93,7 +93,7 @@ export function NewPlanForm() {
   });
 
   return (
-    <PageFrame as="div" width="default">
+    <PageFrame as="div" width="full">
       <PageHeader breadcrumbs={[{ label: tAdmin("packages"), href: "/admin/plans" }, { label: t("np_title") }]} title={t("np_title")} description={t("np_desc")} />
       {error && <Alert>{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
