@@ -82,7 +82,7 @@ export function EmailsView() {
   if (data && data.items.length === 0 && data.total > 0 && page > 1) setPage(Math.ceil(data.total / data.page_size));
 
   return (
-    <PageFrame as="div" width="wide">
+    <PageFrame as="div" width="full">
       <PageHeader
         title={t("em_title")}
         description={t("em_desc")}

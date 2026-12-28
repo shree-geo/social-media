@@ -53,13 +53,13 @@ export function SettingsView() {
 
   if (me.data && !allowed) {
     return (
-      <PageFrame width="narrow">
+      <PageFrame width="full">
         <EmptyState icon={Lock} title={t("onlyOwner")} />
       </PageFrame>
     );
   }
   return (
-    <PageFrame width="narrow">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
       <div className="space-y-6">
       <BusinessDetailsForm />

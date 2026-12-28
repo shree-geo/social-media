@@ -144,7 +144,7 @@ export function OverviewView() {
 
   const data = overview.data;
   return (
-    <PageFrame as="div" width="wide">
+    <PageFrame as="div" width="full">
       <PageHeader title={t("ovTitle")} description={t("ovDesc")} />
       {overview.isPending && <Spinner />}
       {overview.isError && <Alert>{message(overview.error)}</Alert>}

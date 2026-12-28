@@ -12,6 +12,7 @@ import { cx } from "@/lib/cx";
  *   full     the lead board                       (96rem)
  *
  * The business app uses `as="main"` (it pads itself); the admin console's shell already pads, so it uses `as="div"`.
+ * Every page in both apps uses `full`, so the side margins are the same on all of them (`px-4 sm:px-6`).
  */
 const WIDTH = {
   narrow: "max-w-2xl",
@@ -29,5 +30,5 @@ export function PageFrame({ width = "wide", as: Tag = "main", className, childre
   className?: string;
   children: ReactNode;
 }) {
-  return <Tag className={cx("mx-auto w-full", WIDTH[width], Tag === "main" && "px-4 py-6 sm:px-8 sm:py-8", className)}>{children}</Tag>;
+  return <Tag className={cx("mx-auto w-full", WIDTH[width], Tag === "main" && "px-4 py-4 sm:px-6 sm:py-6", className)}>{children}</Tag>;
 }

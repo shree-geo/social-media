@@ -69,7 +69,7 @@ export function TenantDetailView() {
   if (tenant.isPending) return <Spinner />;
   if (tenant.isError || !tenant.data)
     return (
-      <PageFrame as="div" width="default">
+      <PageFrame as="div" width="full">
         <Breadcrumbs items={[{ label: t("businesses"), href: "/admin/tenants" }]} />
         <Alert tone="error">{errorText(tenant.error)}</Alert>
       </PageFrame>
@@ -80,7 +80,7 @@ export function TenantDetailView() {
   const status = sub?.effective_status ?? null;
 
   return (
-    <PageFrame as="div" width="default">
+    <PageFrame as="div" width="full">
       <PageHeader
         breadcrumbs={[{ label: t("businesses"), href: "/admin/tenants" }, { label: biz.business_name }]}
         title={biz.business_name}

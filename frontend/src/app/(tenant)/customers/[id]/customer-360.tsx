@@ -121,7 +121,7 @@ export function CustomerProfile() {
   const channels = [...new Set(c.identities.map((i) => i.provider))];
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader
         breadcrumbs={[{ label: t("title"), href: "/customers" }, { label: c.display_name }]}
         leading={<Avatar name={c.display_name} size="lg" />}

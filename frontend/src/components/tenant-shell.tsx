@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BellRing,
   Home,
-  LogOut,
   MessagesSquare,
   Menu,
   Package,
@@ -28,6 +27,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/atoms/brand-mark";
+import { SidebarFooter } from "@/components/molecules/sidebar-footer";
+import { SidebarGroup } from "@/components/molecules/sidebar-group";
 import { SidebarLink } from "@/components/molecules/sidebar-link";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { ThemeSwitch, useThemeLabels } from "@/components/molecules/theme-switch";
@@ -38,7 +39,7 @@ import { ApiError, api, type Me } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import type { ConversationPage } from "@/lib/inbox";
 
-type NavGroup = "sell" | "deliver" | "setup" | null;
+type NavGroup = "messages" | "sell" | "deliver" | "setup" | null;
 type NavItem = {
   href: string;
   label: string;
@@ -54,15 +55,15 @@ type NavItem = {
 // ``phone``: may be a phone tab (the first four someone can see); the rest are under "More" there.
 export const NAV: Omit<NavItem, "badge" | "badgeTone">[] = [
   { href: "/dashboard", label: "Home", icon: Home, permission: null, phone: true, group: null },
-  { href: "/inbox", label: "Inbox", icon: MessagesSquare, permission: "conversation.read", phone: true, group: "sell" },
-  { href: "/not-sent", label: "Not sent", icon: MailWarning, permission: "conversation.read", phone: false, group: "sell" },
-  { href: "/followups", label: "Follow-ups", icon: Send, permission: "lead.read", phone: false, group: "sell" },
+  { href: "/inbox", label: "Inbox", icon: MessagesSquare, permission: "conversation.read", phone: true, group: "messages" },
+  { href: "/not-sent", label: "Not sent", icon: MailWarning, permission: "conversation.read", phone: false, group: "messages" },
+  { href: "/followups", label: "Follow-ups", icon: Send, permission: "lead.read", phone: false, group: "messages" },
   { href: "/leads", label: "Leads", icon: Target, permission: "lead.read", phone: true, group: "sell" },
   { href: "/orders", label: "Orders", icon: ShoppingBag, permission: "order.read", phone: true, group: "sell" },
   { href: "/customers", label: "Customers", icon: Users, permission: "customer.read", phone: true, group: "sell" },
+  { href: "/products", label: "Products", icon: Package, permission: "product.read", phone: false, group: "sell" },
   { href: "/deliveries", label: "Deliveries", icon: Truck, permission: "delivery.read", phone: true, group: "deliver" },
   { href: "/payments", label: "Payments", icon: Wallet, permission: "payment.read", phone: false, group: "deliver" },
-  { href: "/products", label: "Products", icon: Package, permission: "product.read", phone: false, group: "setup" },
   { href: "/channels", label: "Channels", icon: Plug, permission: "channel.manage", phone: false, group: "setup" },
   { href: "/staff", label: "Staff", icon: UserCog, permission: "user.manage", phone: false, group: "setup" },
   { href: "/activity", label: "Activity", icon: ClipboardList, permission: "audit.read", phone: false, group: "setup" },
@@ -187,12 +188,11 @@ function SideGroups({ items, isActive }: { items: NavItem[]; isActive: (href: st
     else groups.push({ group: item.group, items: [item] });
   }
   return groups.map(({ group, items: groupItems }) => (
-    <div key={group ?? "top"} className="flex flex-col gap-0.5">
-      {group && <p className="px-3 pt-3 pb-1 text-xs font-medium text-nav-ink-muted">{t(`group_${group}`)}</p>}
+    <SidebarGroup key={group ?? "top"} label={group ? t(`group_${group}`) : undefined}>
       {groupItems.map((item) => (
         <NavLink key={item.href} item={item} variant="side" active={isActive(item.href)} />
       ))}
-    </div>
+    </SidebarGroup>
   ));
 }
 
@@ -230,11 +230,6 @@ function NavLink({ item, variant, active }: { item: NavItem; variant: "side" | "
       {label}
     </Link>
   );
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return parts.length ? (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() : "";
 }
 
 /** The label of a navigation item in the chosen language (keyed by its path: "/not-sent" is "not-sent"). */
@@ -297,7 +292,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden bg-nav text-nav-ink md:flex md:shadow-nav">
-        <div className="mx-3 flex items-center gap-3 border-b border-nav-line px-1 pt-5 pb-4">
+        <div className="mx-3 flex items-center gap-3 border-b border-nav-line px-1 pt-4 pb-3">
           <BrandMark className="size-9 shrink-0" />
           <div className="min-w-0">
             {me.data ? (
@@ -308,36 +303,25 @@ export function TenantShell({ children }: { children: ReactNode }) {
             <p className="truncate text-xs text-nav-ink-muted">{brand.name}</p>
           </div>
         </div>
-        <nav aria-label={tNav("main")} className="flex flex-col gap-1 overflow-y-auto px-2 pt-2">
+        <nav aria-label={tNav("main")} className="flex flex-col gap-px overflow-y-auto px-2 pt-1 pb-2">
           <Suspense fallback={<SideGroups items={nav} isActive={() => false} />}>
             <NavLinks items={nav} variant="side" />
           </Suspense>
         </nav>
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-nav-line px-4 pt-3">
-          <span className="text-xs font-medium text-nav-ink-muted">{tCommon("theme")}</span>
-          <ThemeSwitch tone="nav" labels={themeLabels} />
-        </div>
-        <div className="flex items-center justify-between gap-2 px-4 pt-2">
-          <span className="text-xs font-medium text-nav-ink-muted">{tCommon("language")}</span>
-          <LanguageSwitch tone="nav" />
-        </div>
-        <div className="flex items-center gap-3 px-4 py-3">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-nav-active text-xs font-semibold text-nav-ink" aria-hidden>
-            {initials(me.data?.full_name ?? "")}
-          </span>
-          <Link href="/account" className="min-w-0 flex-1 rounded-control hover:opacity-90" title={tCommon("myAccount")}>
-            <p className="truncate text-sm font-medium text-nav-ink">{me.data?.full_name ?? "\u00a0"}</p>
-            <p className="truncate text-xs text-nav-ink-muted">{me.data ? roleName(me.data.roles) : "\u00a0"}</p>
-          </Link>
-          <button
-            onClick={logout}
-            className="grid size-8 shrink-0 place-items-center rounded-control text-nav-ink-muted hover:bg-nav-hover hover:text-nav-ink"
-            aria-label={tCommon("logOut")}
-            title={tCommon("logOut")}
-          >
-            <LogOut className="size-4" aria-hidden />
-          </button>
-        </div>
+        <SidebarFooter
+          prefs={
+            <>
+              <ThemeSwitch tone="nav" labels={themeLabels} />
+              <LanguageSwitch tone="nav" />
+            </>
+          }
+          name={me.data?.full_name ?? ""}
+          role={me.data ? roleName(me.data.roles) : ""}
+          accountHref="/account"
+          accountLabel={tCommon("myAccount")}
+          onLogout={logout}
+          logoutLabel={tCommon("logOut")}
+        />
       </aside>
 
       {/* No top bar on phones: each screen has its own header, and the business name and

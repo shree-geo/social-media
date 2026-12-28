@@ -79,7 +79,7 @@ function LoginDetails({ created }: { created: TenantCreated }) {
   const labels = useLabels();
   const login = created.owner_login;
   return (
-    <PageFrame as="div" width="narrow">
+    <PageFrame as="div" width="full">
       <PageHeader
         title={t("nt_ready", { name: created.business_name })}
         description={t("nt_readyDesc", { status: labels.subscriptionStatus(created.subscription.status).toLowerCase(), date: d.adDay(created.subscription.expiry_date) }) + (created.receipt_number ? t("nt_readyReceipt", { receipt: created.receipt_number }) : "")}
@@ -176,7 +176,7 @@ export function NewTenantForm() {
   if (created) return <LoginDetails created={created} />;
 
   return (
-    <PageFrame as="div" width="default">
+    <PageFrame as="div" width="full">
       <PageHeader breadcrumbs={[{ label: tAdmin("businesses"), href: "/admin/tenants" }, { label: t("nt_title") }]} title={t("nt_title")} description={t("nt_desc")} />
       {error && <Alert tone="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">

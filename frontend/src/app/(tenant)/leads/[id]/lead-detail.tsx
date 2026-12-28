@@ -56,7 +56,7 @@ export function LeadDetail() {
   const open = isOpen(l.stage);
 
   return (
-    <PageFrame width="default">
+    <PageFrame width="full">
       <PageHeader
         breadcrumbs={[{ label: t("title"), href: "/leads" }, { label: l.lead_number }]}
         leading={<Avatar name={l.customer.display_name} size="lg" />}

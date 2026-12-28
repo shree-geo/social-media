@@ -40,7 +40,7 @@ export function PaymentsView() {
   const items = payments.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
       <FilterBar className="gap-x-4">
         <FilterSelect label={t("method")} value={method} onChange={(e) => setMethod(e.target.value)}>

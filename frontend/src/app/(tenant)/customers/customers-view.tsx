@@ -127,7 +127,7 @@ export function CustomersView() {
   const canMerge = me.data?.permissions.includes("customer.merge") ?? false;
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
       {canMerge && <Duplicates />}
       <FilterBar>

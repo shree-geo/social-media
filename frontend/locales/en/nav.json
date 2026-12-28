@@ -1,6 +1,7 @@
 {
   "Nav": {
     "main": "Main",
+    "group_messages": "Messages",
     "group_sell": "Sell",
     "group_deliver": "Deliver and collect",
     "group_setup": "Set up",

@@ -84,7 +84,7 @@ export function DeliveriesView() {
   };
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
       <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
         <TabList label={t("show")} fill className="mb-4">

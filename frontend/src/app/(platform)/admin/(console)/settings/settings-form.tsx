@@ -64,7 +64,7 @@ export function SettingsForm() {
   });
 
   return (
-    <PageFrame as="div" width="form">
+    <PageFrame as="div" width="full">
       <PageHeader title={t("stTitle")} description={t("stDesc")} />
       {error && <Alert>{error}</Alert>}
       {me.data && !canEdit && <Alert tone="warning">{t("stOnlySuper")}</Alert>}

@@ -132,7 +132,7 @@ export function FollowupsView() {
   });
 
   return (
-    <PageFrame width="narrow">
+    <PageFrame width="full">
       <PageHeader
         title={t("title")}
         description={t("description")}

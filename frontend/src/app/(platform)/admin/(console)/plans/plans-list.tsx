@@ -68,7 +68,7 @@ export function PlansList() {
   );
 
   return (
-    <PageFrame as="div" width="wide">
+    <PageFrame as="div" width="full">
       <PageHeader
         title={t("plTitle")}
         description={t("plDesc")}
