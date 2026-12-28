@@ -65,6 +65,10 @@ on("sc-admin-nav-ink-muted", ["sc-admin-nav-bg"], TEXT);
 on("sc-line-strong", ["sc-surface", "sc-paper"], UI); // input and control borders
 on("sc-focus", ["sc-paper", "sc-surface", "sc-sunken"], UI);
 on("sc-primary", ["sc-paper"], UI);
+on("sc-ink", ["sc-primary-soft", "sc-attention-soft"], TEXT);
+on("sc-attention-ink", ["sc-surface", "sc-paper"], TEXT);
+on("sc-nav-marker", ["sc-nav-bg"], UI); // the bar beside the current page
+on("sc-line-strong", ["sc-sunken"], UI);
 
 let failures = 0;
 for (const [label, theme] of [["light", light], ["dark", dark]]) {

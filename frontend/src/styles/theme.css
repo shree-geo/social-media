@@ -4,8 +4,8 @@
  * Components never use raw hex values or Tailwind's default palette; they use the semantic
  * utilities generated in section 4 (bg-surface, text-ink-muted, bg-primary, border-line ...).
  *
- * Palette: "Teal, Coral and Mist". Glacier teal for the brand and primary actions, coral
- * for "a customer is waiting for you", a pale mist-teal base for the sidebar and canvas.
+ * Palette: "Brick, Sky, Marigold and Cream". Brick for the brand and primary actions (sky in dark
+ * mode), marigold for "a customer is waiting for you", cream for the sidebar and canvas.
  * Channel colors are functional: they only ever mean "WhatsApp" / "Messenger" / "Instagram".
  *
  * To change the brand colors: edit the three seeds below, update the matching tokens in
@@ -19,55 +19,55 @@
 :root {
   /* Brand seeds: the three brand colors. The tokens below are set from them by hand
      (so every pair can be checked); check:contrast enforces that they stay in step. */
-  --sc-brand-primary: #0b6e6e; /* teal  -> --sc-primary */
-  --sc-brand-accent: #f2704c; /* coral -> --sc-attention */
-  --sc-brand-base: #e3f1f0; /* mist  -> --sc-nav-bg */
+  --sc-brand-primary: #8f3418; /* brick -> --sc-primary */
+  --sc-brand-accent: #f5b02e; /* marigold -> --sc-attention */
+  --sc-brand-base: #fbf1e6; /* cream -> --sc-nav-bg */
 
   /* Canvas and surfaces */
-  --sc-paper: #f2f9f8; /* app background */
+  --sc-paper: #fbf1e6; /* app background */
   --sc-surface: #ffffff; /* panels, list rows, inputs */
-  --sc-sunken: #e7f1f1; /* wells: inbound chat bubbles, table headers, skeletons */
+  --sc-sunken: #f3e6d8; /* wells: inbound chat bubbles, table headers, skeletons */
 
   /* Text */
-  --sc-ink: #032020;
-  --sc-ink-muted: #506f6f;
-  --sc-ink-subtle: #547171; /* placeholders and timestamps: still 4.5:1 or better */
-  --sc-line: #e1e6e6;
-  --sc-line-strong: #7e9090; /* input and control borders: 3:1 or better on surface */
+  --sc-ink: #3a150a;
+  --sc-ink-muted: #75503f;
+  --sc-ink-subtle: #7a5644; /* placeholders and timestamps: still 4.5:1 or better */
+  --sc-line: #e6d5c4;
+  --sc-line-strong: #9a7461; /* input and control borders: 3:1 or better on surface */
 
-  /* Brand: teal */
-  --sc-primary: #0b6e6e;
-  --sc-primary-hover: #095a5a;
-  --sc-primary-soft: #e7f1f1;
+  /* Brand: brick */
+  --sc-primary: #8f3418;
+  --sc-primary-hover: #732812;
+  --sc-primary-soft: #f6ddd1;
   --sc-on-primary: #ffffff;
 
-  /* Attention: coral (unread, waiting for reply, renewals due). Dark text on the fill. */
-  --sc-attention: #f2704c;
-  --sc-attention-soft: #fdebe5;
-  --sc-attention-ink: #8f2d12;
-  --sc-on-attention: #0a0a0a;
+  /* Attention: marigold (unread, waiting for reply, renewals due). Dark text on the fill. */
+  --sc-attention: #f5b02e;
+  --sc-attention-soft: #fdebc8;
+  --sc-attention-ink: #7a4b00;
+  --sc-on-attention: #3a150a;
 
   /* Status */
-  --sc-success: #17704a;
-  --sc-success-soft: #e2f4ea;
-  --sc-danger: #b93434;
-  --sc-danger-soft: #fbe7e7;
+  --sc-success: #2c6e3f;
+  --sc-success-soft: #e3f1e5;
+  --sc-danger: #a8123e;
+  --sc-danger-soft: #fbe3e8;
   --sc-on-danger: #ffffff;
 
   /* Order stages: one color per step, used by chips, the pipeline and the progress line.
-     Payments reuse them: paid = done, part paid = out (coral), unpaid = new, overdue = bad. */
-  --sc-stage-new: #4f6666;
-  --sc-stage-new-soft: #e8eeee;
-  --sc-stage-confirmed: #2f5fb3;
-  --sc-stage-confirmed-soft: #e6eefa;
-  --sc-stage-ready: #0b6e6e;
-  --sc-stage-ready-soft: #dcf0ef;
-  --sc-stage-out: #a03a17;
-  --sc-stage-out-soft: #fdebe5;
-  --sc-stage-done: #17704a;
-  --sc-stage-done-soft: #e2f4ea;
-  --sc-stage-bad: #b93434;
-  --sc-stage-bad-soft: #fbe7e7;
+     Payments reuse them: paid = done, part paid = out (amber), unpaid = new, overdue = bad. */
+  --sc-stage-new: #6b5a50;
+  --sc-stage-new-soft: #efe6dc;
+  --sc-stage-confirmed: #1a6393;
+  --sc-stage-confirmed-soft: #dceef8;
+  --sc-stage-ready: #6a4c93;
+  --sc-stage-ready-soft: #ece5f5;
+  --sc-stage-out: #8a5200;
+  --sc-stage-out-soft: #fdebc8;
+  --sc-stage-done: #2c6e3f;
+  --sc-stage-done-soft: #e3f1e5;
+  --sc-stage-bad: #a8123e;
+  --sc-stage-bad-soft: #fbe3e8;
 
   /* Channels */
   --sc-whatsapp: #1a9e55;
@@ -75,7 +75,7 @@
   --sc-instagram: #c13584;
 
   /* Focus ring */
-  --sc-focus: #0b6e6e;
+  --sc-focus: #1a6393;
 
   /* Backdrop behind dialogs (the same in light and dark) */
   --sc-scrim: rgb(0 0 0 / 0.5);
@@ -85,14 +85,14 @@
   --sc-logo-glyph: var(--sc-on-primary);
   --sc-logo-accent: var(--sc-attention);
 
-  /* Sidebar (business app): pale mist with dark text */
-  --sc-nav-bg: #e3f1f0;
-  --sc-nav-ink: #032020;
-  --sc-nav-ink-muted: #566f6f;
+  /* Sidebar (business app): cream with dark text */
+  --sc-nav-bg: #fbf1e6;
+  --sc-nav-ink: #3a150a;
+  --sc-nav-ink-muted: #75503f;
   --sc-nav-hover: rgb(3 32 32 / 0.05);
   --sc-nav-active: rgb(3 32 32 / 0.09);
   --sc-nav-line: rgb(3 32 32 / 0.12);
-  --sc-nav-marker: #f2704c; /* coral bar on the current page */
+  --sc-nav-marker: #8f3418; /* brick bar on the current page (marigold is only 1.7:1 on cream) */
 
   /* Sidebar (platform admin): dark navy so it is never mistaken for a business's app */
   --sc-admin-nav-bg: #0b2545;
@@ -105,50 +105,50 @@
 
 /* 2. Dark theme (data-theme is set before first paint from the saved choice or the device) */
 :root[data-theme="dark"] {
-  --sc-paper: #021414;
-  --sc-surface: #032020;
-  --sc-sunken: #0b2d2d;
-  --sc-ink: #ebefef;
-  --sc-ink-muted: #a0b1b1;
-  --sc-ink-subtle: #8fa3a3;
-  --sc-line: #2b5050;
-  --sc-line-strong: #698383;
-  --sc-primary: #6da8a8;
-  --sc-primary-hover: #88baba;
-  --sc-primary-soft: #183b3b;
-  --sc-on-primary: #0a0a0a;
-  --sc-attention: #f2704c;
-  --sc-attention-soft: #3a1d14;
-  --sc-attention-ink: #f8a58c;
-  --sc-on-attention: #0a0a0a;
-  --sc-success: #4cc48a;
-  --sc-success-soft: #14321f;
-  --sc-danger: #f07878;
-  --sc-danger-soft: #3a1717;
-  --sc-on-danger: #0a0a0a;
-  --sc-stage-new: #a0b1b1;
-  --sc-stage-new-soft: #1b3434;
-  --sc-stage-confirmed: #8db4f0;
-  --sc-stage-confirmed-soft: #1b2b4a;
-  --sc-stage-ready: #7ccfc9;
-  --sc-stage-ready-soft: #123a38;
-  --sc-stage-out: #f8a58c;
-  --sc-stage-out-soft: #3a1d14;
-  --sc-stage-done: #4cc48a;
-  --sc-stage-done-soft: #14321f;
-  --sc-stage-bad: #f07878;
-  --sc-stage-bad-soft: #3a1717;
+  --sc-paper: #1d0c06;
+  --sc-surface: #321a10;
+  --sc-sunken: #28140b;
+  --sc-ink: #fbf1e6;
+  --sc-ink-muted: #d3b5a3;
+  --sc-ink-subtle: #bc9e8d;
+  --sc-line: #55362a;
+  --sc-line-strong: #9c7867;
+  --sc-primary: #5bb4e5;
+  --sc-primary-hover: #86c8ee;
+  --sc-primary-soft: #16384a;
+  --sc-on-primary: #1d0c06;
+  --sc-attention: #f5b02e;
+  --sc-attention-soft: #4a3208;
+  --sc-attention-ink: #ffd68a;
+  --sc-on-attention: #1d0c06;
+  --sc-success: #86d19a;
+  --sc-success-soft: #1b3a25;
+  --sc-danger: #ff9db0;
+  --sc-danger-soft: #4a1a26;
+  --sc-on-danger: #1d0c06;
+  --sc-stage-new: #d3b5a3;
+  --sc-stage-new-soft: #3f2a20;
+  --sc-stage-confirmed: #8ccbf0;
+  --sc-stage-confirmed-soft: #16384a;
+  --sc-stage-ready: #c9b0ec;
+  --sc-stage-ready-soft: #35264f;
+  --sc-stage-out: #ffc658;
+  --sc-stage-out-soft: #4a3208;
+  --sc-stage-done: #86d19a;
+  --sc-stage-done-soft: #1b3a25;
+  --sc-stage-bad: #ff9db0;
+  --sc-stage-bad-soft: #4a1a26;
   --sc-whatsapp: #3ccf7a;
   --sc-messenger: #5b9bff;
   --sc-instagram: #e568b0;
-  --sc-focus: #88baba;
-  --sc-nav-bg: #031d1d;
-  --sc-nav-ink: #f5f5f5;
-  --sc-nav-ink-muted: #a8b7b7;
+  --sc-focus: #8ccbf0;
+  --sc-nav-bg: #321a10;
+  --sc-nav-ink: #fbf1e6;
+  --sc-nav-ink-muted: #d3b5a3;
   --sc-nav-hover: rgb(255 255 255 / 0.06);
   --sc-nav-active: rgb(255 255 255 / 0.12);
   --sc-nav-line: rgb(255 255 255 / 0.1);
-  --sc-nav-marker: #f2704c;
+  --sc-nav-marker: #f5b02e;
   --sc-admin-nav-bg: #071a33;
 }
 
