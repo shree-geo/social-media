@@ -16,6 +16,8 @@ Replace the teal, coral and mist look and the Peak bubble logo with the final My
 - **[Kit]** checked in the brand kit.
 - **[Assumption]** must be checked in the code in Step 0.
 
+**Later decision (28 December 2026): the brand is final, so the icon generator was removed.** `build-brand-icons.mjs`, `npm run brand:icons`, `sharp`, `public/brand/app-icon.svg`, `lib/logo.ts`, the old logo variants, `kendraSmall`, the tile and `cut` role, and `--sc-logo-tile` are gone. Favicon, icons and the Meta icon are the kit files copied as delivered; the email logo was rendered once from `mark-colour.svg`. Engineering rule 2 below is now satisfied by not generating anything. `build-backend-brand.mjs` stays (colours still come from `theme.css`).
+
 ## 1b. Decisions from TOR, 28 December 2026
 
 1. **Emails and invoice PDFs: include now.** Bring `mail/layout.py`, the email logo and the invoice CSS to the Kendra colours and logo. TOR chose this in answer to Step 0 finding 1; treat that as the separate written approval the roadmap asks for, limited to three backend files: `mail/layout.py`, `mail/assets/logo.png`, `invoices.py` (style only). Invoice content, numbers and the seller's name stay untouched.

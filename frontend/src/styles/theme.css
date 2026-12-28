@@ -8,10 +8,10 @@
  * mode), marigold for "a customer is waiting for you", cream for the sidebar and canvas.
  * Channel colors are functional: they only ever mean "WhatsApp" / "Messenger" / "Instagram".
  *
- * To change the brand colors: edit the three seeds below, update the matching tokens in
+ * To change the brand colors: edit the four seeds below, update the matching tokens in
  * section 1 and section 2, then run `npm run check:contrast` (it fails if any text or
  * control pair falls below WCAG 2.2 AA, or if a seed and its token drift apart) and
- * `npm run brand:icons` (regenerates the favicon and app icons). To change the logo, see
+ * `npm run brand:backend` (regenerates the email and invoice colours). To change the logo, see
  * src/config/logo.json. Full steps: docs/BRANDING.md.
  */
 
@@ -82,7 +82,6 @@
   --sc-scrim: rgb(0 0 0 / 0.5);
 
   /* Logo mark (see src/components/brand-mark.tsx): brick shapes, a sky part and a marigold part */
-  --sc-logo-tile: var(--sc-primary); /* only used by the older tiled variants */
   --sc-logo-glyph: var(--sc-brand-primary);
   --sc-logo-accent: var(--sc-brand-sky);
   --sc-logo-highlight: var(--sc-brand-accent);

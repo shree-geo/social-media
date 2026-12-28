@@ -32,8 +32,7 @@ The admin console uses the same menu colours as the business app and shows an "a
 1. In `theme.css`, edit the four seeds. Then set the tokens that are not a plain copy of a seed (hover, soft and ink shades, stage colours, dark theme values) in section 1 (light) and section 2 (dark).
 2. Run `npm run check:contrast` in `frontend/`. It fails if a text pair is under 4.5:1, a control border or focus ring is under 3:1, a seed and its token disagree, or `brand_colors.py` is out of date.
 3. Run `npm run brand:backend` to regenerate `backend/app/services/brand_colors.py` (emails, invoices, QR code).
-4. Run `npm run brand:icons` to regenerate the favicon, app icons and the email logo.
-5. Update `themeColor` in `frontend/src/app/layout.tsx` if the page backgrounds changed.
+4. Update `themeColor` in `frontend/src/app/layout.tsx` if the page backgrounds changed.
 
 Rules that go with these colours:
 - Brick and error red are close. An error or delete action always has an icon and a word, never colour alone. Do not put a solid danger button beside a solid main button.
@@ -41,17 +40,22 @@ Rules that go with these colours:
 - The active-page bar in the menu is brick in light mode (marigold is only 1.7:1 on cream) and marigold in dark mode.
 - Payment and channel colours (eSewa, Khalti, WhatsApp, Messenger, Instagram) keep their own colours.
 
-## Change the logo
+## The logo
 
-1. Open `frontend/src/config/logo.json`. `kendra` (full) and `kendraSmall` (simpler, for tiny sizes) are the current variants; older ones (`classic`, `outline`, `soft`, `summits`, `round`, `climbing`) are kept for undo.
-2. To add a logo, add a variant (shapes use a 96x96 grid; roles are `glyph`, `cut`, `accent`, `highlight`). If it has no tile, list it under `"flat"`. Set `"active"` to its name.
-3. Run `npm run brand:icons`.
+Inside the app, `BrandMark` (`components/atoms/brand-mark.tsx`) draws the logo inline from the shapes in `frontend/src/config/logo.json`. It follows the theme (brick in light mode, white in dark mode, sky and marigold parts) and costs no extra request. The shapes are the only copy in the code; change them there.
 
-`BrandMark` (`components/atoms/brand-mark.tsx`) draws it inline, so it follows the theme (brick in light mode, white in dark mode) and costs no extra request. `lib/logo.ts` chooses the variant. Files are used only where an image is required: browser icons, the home-screen icon, the link preview and email.
+Every other branding file is a **brand kit file, used as delivered** (nothing is generated):
 
-Generated files (commit them): `public/brand/app-icon.svg`, `public/brand/app-icon-1024.png`, `src/app/icon.png`, `src/app/apple-icon.png`, `src/app/favicon.ico` (16, 32 and 48 px), and `backend/app/services/mail/assets/logo.png`.
+| File | Used for | Kit source |
+|---|---|---|
+| `frontend/src/app/favicon.ico` | browser tab | `app-icons/web/favicon.ico` |
+| `frontend/src/app/icon.png` | 512 px icon | `app-icons/web/icon-512.png` |
+| `frontend/src/app/apple-icon.png` | iPhone and iPad home screen | `app-icons/web/apple-touch-icon.png` |
+| `frontend/src/app/opengraph-image.png` (+ `.alt.txt`) | link preview, 1200 x 630 | `link-preview-1200x630.png` |
+| `frontend/public/brand/app-icon-1024.png` | Meta app icon, uploaded by hand | `app-icons/ios/app-icon-1024.png` |
+| `backend/app/services/mail/assets/logo.png` | logo attached to every email (224 px, transparent) | rendered once from `logo-svg/mark-colour.svg` |
 
-`src/app/opengraph-image.png` (the link preview, 1200 x 630) and its `opengraph-image.alt.txt` are designed by hand and come from the brand kit; replace them when the design changes. Next.js adds the page tags itself, so do not paste tags into the layout.
+To change the logo, replace these files with the new kit's versions and update `logo.json`. Next.js adds the page tags itself for the files in `src/app/`, so do not paste tags into the layout.
 
 ## By hand, outside the app
 

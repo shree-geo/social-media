@@ -4,7 +4,7 @@ Done and committed on `feature/branding-teal-coral`: Stage 1 (Teal, Coral and Mi
 
 Decisions so far: Teal, Coral and Mist palette; Classic Peak logo; Radix UI; sharp as a dev dependency; extra scope of Nepali UI, dark-mode toggle, browser pass and tracker.
 
-**Update 2026-12-28:** the Teal, Coral and Mist palette and the Classic Peak logo described below were replaced by Brick, Sky, Marigold and Cream and the Kendra logo (plan: `.claude/plans/kendra-rebrand.md`; how-to: `docs/BRANDING.md`). The Stage 1 notes are kept as history. The admin console no longer has its own navy menu.
+**Update 2026-12-28:** the Teal, Coral and Mist palette and the Classic Peak logo described below were replaced by Brick, Sky, Marigold and Cream and the Kendra logo (plan: `.claude/plans/kendra-rebrand.md`; how-to: `docs/BRANDING.md`). The Stage 1 notes are kept as history; `scripts/build-brand-icons.mjs` mentioned below no longer exists (the brand is final and the kit files are used directly). The admin console no longer has its own navy menu.
 
 Issue-level status lives in `docs/ui-ux-tracker.md`; brand how-to in `docs/BRANDING.md`.
 

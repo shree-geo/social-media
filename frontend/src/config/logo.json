@@ -1,198 +1,30 @@
 {
- "_readme": "Logo config. Change \"active\" to switch the logo everywhere (BrandMark component, favicon and app icons via npm run brand:icons). Shapes use a 96x96 grid. Roles: glyph = the mark color, cut = what shows through it (the tile color), accent = the badge dot. paint: fill, stroke, or both (fill and stroke together). ring: draws the accent with a ring in the cut color. Variants listed in \"flat\" (kendra, kendraSmall) are drawn full size with no tile and ignore glyphScale; use kendraSmall under 32 px. Role highlight = the marigold part. The file icons (npm run brand:icons) do not support these yet.",
- "active": "kendra",
+ "_readme": "The logo shapes on a 96x96 grid, drawn by components/atoms/brand-mark.tsx. Roles: glyph (brick, white in dark mode), accent (sky), highlight (marigold); colours are the --sc-logo-* tokens in theme.css. The icons, link preview and email logo are brand-kit files, not generated.",
  "viewBox": 96,
- "glyphScale": 0.7,
- "variants": {
-  "classic": [
-   {
-    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M24,58L37,28L48,46L59,28L72,58",
-    "role": "cut",
-    "paint": "stroke",
-    "width": 7
-   },
-   {
-    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
-    "role": "accent",
-    "paint": "fill",
-    "ring": 4
-   }
-  ],
-  "outline": [
-   {
-    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
-    "role": "glyph",
-    "paint": "stroke",
-    "width": 6
-   },
-   {
-    "d": "M24,58L37,28L48,46L59,28L72,58",
-    "role": "glyph",
-    "paint": "stroke",
-    "width": 7
-   },
-   {
-    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
-    "role": "accent",
-    "paint": "fill",
-    "ring": 4
-   }
-  ],
-  "soft": [
-   {
-    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M22 58L35 32Q37 28 40 32L48 46L56 32Q59 28 61 32L74 58",
-    "role": "cut",
-    "paint": "stroke",
-    "width": 7
-   },
-   {
-    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
-    "role": "accent",
-    "paint": "fill",
-    "ring": 4
-   }
-  ],
-  "summits": [
-   {
-    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M20 60L42 26L64 60Z",
-    "role": "cut",
-    "paint": "both",
-    "width": 4
-   },
-   {
-    "d": "M46 60L62 38L78 60Z",
-    "role": "cut",
-    "paint": "both",
-    "width": 4,
-    "opacity": 0.55
-   },
-   {
-    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
-    "role": "accent",
-    "paint": "fill",
-    "ring": 4
-   }
-  ],
-  "round": [
-   {
-    "d": "M12 44a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M24 68L18 90L46 79Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M26,56L38,30L48,44L58,30L70,56",
-    "role": "cut",
-    "paint": "stroke",
-    "width": 7
-   },
-   {
-    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
-    "role": "accent",
-    "paint": "fill",
-    "ring": 4
-   }
-  ],
-  "climbing": [
-   {
-    "d": "M30 10H66A22 22 0 0 1 88 32V50A22 22 0 0 1 66 72H52L34 88V72H30A22 22 0 0 1 8 50V32A22 22 0 0 1 30 10Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M20,58L32,42L40,50L54,26L64,42L74,58",
-    "role": "cut",
-    "paint": "stroke",
-    "width": 7
-   },
-   {
-    "d": "M73 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",
-    "role": "accent",
-    "paint": "fill",
-    "ring": 4
-   }
-  ],
-  "kendra": [
-   {
-    "d": "M40.75 73.39A28 28 0 0 1 15.36 48.00L8.34 48.00A35 35 0 0 0 40.75 80.41Z",
-    "role": "highlight",
-    "paint": "fill"
-   },
-   {
-    "d": "M15.36 43.00A28 28 0 0 1 40.75 17.61L40.75 6.58A39 39 0 0 0 4.33 43.00Z",
-    "role": "accent",
-    "paint": "fill"
-   },
-   {
-    "d": "M45.75 17.61A28 28 0 0 1 71.14 43.00L86.68 43.00A43.5 43.5 0 0 0 45.75 2.07Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M71.14 48.00A28 28 0 0 1 45.75 73.39L45.75 93.94A48.5 48.5 0 0 0 91.69 48.00Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M34.75 38.00a8.5 8.5 0 1 0 17.0 0a8.5 8.5 0 1 0 -17.0 0Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M29.75 64.00V62.50A13.5 13 0 0 1 56.75 62.50V64.00Z",
-    "role": "glyph",
-    "paint": "fill"
-   }
-  ],
-  "kendraSmall": [
-   {
-    "d": "M39.00 67.13A22 22 0 0 1 21.37 49.50L6.22 49.50A37 37 0 0 0 39.00 82.28Z",
-    "role": "highlight",
-    "paint": "fill"
-   },
-   {
-    "d": "M21.37 41.50A22 22 0 0 1 39.00 23.87L39.00 5.70A40 40 0 0 0 3.20 41.50Z",
-    "role": "accent",
-    "paint": "fill"
-   },
-   {
-    "d": "M47.00 23.87A22 22 0 0 1 64.63 41.50L86.32 41.50A43.5 43.5 0 0 0 47.00 2.18Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M64.63 49.50A22 22 0 0 1 47.00 67.13L47.00 92.33A47 47 0 0 0 89.83 49.50Z",
-    "role": "glyph",
-    "paint": "fill"
-   },
-   {
-    "d": "M30.50 45.50a12.5 12.5 0 1 0 25.0 0a12.5 12.5 0 1 0 -25.0 0Z",
-    "role": "glyph",
-    "paint": "fill"
-   }
-  ]
- },
- "flat": [
-  "kendra",
-  "kendraSmall"
+ "shapes": [
+  {
+   "d": "M40.75 73.39A28 28 0 0 1 15.36 48.00L8.34 48.00A35 35 0 0 0 40.75 80.41Z",
+   "role": "highlight"
+  },
+  {
+   "d": "M15.36 43.00A28 28 0 0 1 40.75 17.61L40.75 6.58A39 39 0 0 0 4.33 43.00Z",
+   "role": "accent"
+  },
+  {
+   "d": "M45.75 17.61A28 28 0 0 1 71.14 43.00L86.68 43.00A43.5 43.5 0 0 0 45.75 2.07Z",
+   "role": "glyph"
+  },
+  {
+   "d": "M71.14 48.00A28 28 0 0 1 45.75 73.39L45.75 93.94A48.5 48.5 0 0 0 91.69 48.00Z",
+   "role": "glyph"
+  },
+  {
+   "d": "M34.75 38.00a8.5 8.5 0 1 0 17.0 0a8.5 8.5 0 1 0 -17.0 0Z",
+   "role": "glyph"
+  },
+  {
+   "d": "M29.75 64.00V62.50A13.5 13 0 0 1 56.75 62.50V64.00Z",
+   "role": "glyph"
+  }
  ]
 }
