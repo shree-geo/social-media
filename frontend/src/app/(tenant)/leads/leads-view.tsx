@@ -321,7 +321,7 @@ export function LeadsView() {
   ];
 
   return (
-    <PageFrame width={tab === "board" ? "full" : "wide"}>
+    <PageFrame width="full">
       <PageHeader
         title={t("title")}
         description={t("description")}

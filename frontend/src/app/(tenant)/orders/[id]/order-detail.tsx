@@ -73,7 +73,7 @@ export function OrderDetail() {
   if (order.isPending) return <Spinner />;
   if (order.isError) {
     return (
-      <PageFrame width="wide">
+      <PageFrame width="full">
         <Alert tone="error">{t("couldntOpen")}</Alert>
       </PageFrame>
     );
@@ -135,7 +135,7 @@ export function OrderDetail() {
   const placedAt = o.history[0]?.at;
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader
         breadcrumbs={[{ label: t("title"), href: "/orders" }, { label: o.order_number }]}
         title={o.order_number}

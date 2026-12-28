@@ -296,7 +296,7 @@ export function StaffView() {
   const iAmOwner = me.data?.roles.includes("OWNER") ?? false;
 
   return (
-    <PageFrame width="default">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
       {me.data && !canManage && <Alert tone="info">{t("onlyOwner")}</Alert>}
       {canManage && (

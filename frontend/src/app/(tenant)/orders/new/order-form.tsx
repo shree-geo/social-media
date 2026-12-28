@@ -70,7 +70,7 @@ export function OrderForm() {
   // Typing the address by hand must not show the form to someone who can't save an order.
   if (me.data && !me.data.permissions.includes("order.write")) {
     return (
-      <PageFrame width="form">
+      <PageFrame width="full">
         <PageHeader title={t("formTitle")} />
         <Alert tone="info">{t("noPermission")}</Alert>
         <Link href="/orders" className="text-sm font-medium text-primary hover:underline">
@@ -81,7 +81,7 @@ export function OrderForm() {
   }
   if (leadId && !lead.data) {
     return (
-      <PageFrame width="form">
+      <PageFrame width="full">
         {lead.isError ? <Alert tone="error">{t("leadUnavailable")}</Alert> : <Spinner />}
       </PageFrame>
     );
@@ -213,7 +213,7 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
   const fixedCustomer = Boolean(leadId || conversationId || presetCustomerId);
 
   return (
-    <PageFrame width="form">
+    <PageFrame width="full">
       <PageHeader
         breadcrumbs={[
           { label: leadId ? t("crumbLead") : conversationId ? t("crumbChat") : presetCustomerId ? t("crumbCustomer") : t("title"), href: back },

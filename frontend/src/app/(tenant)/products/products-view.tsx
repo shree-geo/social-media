@@ -29,7 +29,7 @@ export function ProductsView() {
   const canEdit = me.data?.permissions.includes("product.write") ?? false;
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader
         title={t("title")}
         description={t("description")}

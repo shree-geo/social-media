@@ -46,7 +46,7 @@ export function AccountView() {
   const roleName = useRoleName();
   const user = me.data;
   return (
-    <PageFrame width="form" className="grid gap-5">
+    <PageFrame width="full" className="grid gap-5">
       <PageHeader title={t("title")} description={t("description")} />
       {user && !user.email_verified && <VerifyEmail email={user.email} />}
       <Panel title={t("login")}>

@@ -338,7 +338,7 @@ export function Dashboard() {
   const today = new Date();
 
   return (
-    <div className={cx("mx-auto grid w-full min-w-0 gap-6 [&>*]:min-w-0", canReadReports ? "max-w-6xl" : "max-w-3xl")}>
+    <div className="grid w-full min-w-0 gap-6 [&>*]:min-w-0">
       <header className="flex min-w-0 flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-2xl font-semibold text-ink sm:text-title">{t("greeting", { name: firstName })}</h1>

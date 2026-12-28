@@ -50,7 +50,7 @@ export function OrdersView() {
   const items = orders.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader
         title={t("title")}
         description={t("description")}

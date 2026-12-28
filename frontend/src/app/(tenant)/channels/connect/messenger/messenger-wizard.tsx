@@ -109,7 +109,7 @@ export function MessengerWizard({ channel = "messenger" }: { channel?: PageChann
   }
 
   return (
-    <PageFrame width="narrow">
+    <PageFrame width="full">
       <Breadcrumbs items={[{ label: tc("title"), href: "/channels" }, { label: t(`${channel}.introTitle`) }]} className="mb-6" />
       <Stepper current={step} channel={channel} />
       {step === "intro" && <Intro channel={channel} ready={sdkReady} unavailable={preparation.isError} busy={busy} error={error ?? prepareError} onContinue={login} />}

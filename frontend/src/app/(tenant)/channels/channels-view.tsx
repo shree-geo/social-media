@@ -151,7 +151,7 @@ export function ChannelsView() {
   const instagram = data?.providers.find((p) => p.key === "instagram");
 
   return (
-    <PageFrame width="form">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
 
       {channels.error && <Alert tone="error">{t("loadFailed")}</Alert>}

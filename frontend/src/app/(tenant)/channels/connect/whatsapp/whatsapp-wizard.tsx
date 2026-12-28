@@ -238,7 +238,7 @@ export function WhatsAppWizard() {
   const stepIndex = step === "choose" ? (busy ? 1 : 0) : step === "finishing" ? 2 : 3;
 
   return (
-    <PageFrame width="narrow">
+    <PageFrame width="full">
       <Breadcrumbs items={[{ label: tc("title"), href: "/channels" }, { label: t("wa.connect") }]} className="mb-6" />
       <Stepper current={stepIndex} />
 

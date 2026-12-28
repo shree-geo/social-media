@@ -87,7 +87,7 @@ export function ActivityView() {
   const data = log.data;
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
       {me.data && !canRead && <Alert tone="info">{t("onlyOwner")}</Alert>}
       {canRead && (

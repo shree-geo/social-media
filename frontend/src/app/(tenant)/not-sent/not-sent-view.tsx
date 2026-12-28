@@ -116,7 +116,7 @@ export function NotSentView() {
   if (data && data.items.length === 0 && data.total > 0 && page > 1) setPage(Math.ceil(data.total / data.page_size));
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <PageHeader title={t("title")} description={t("description")} />
       {me.data && !canRead && <Alert tone="info">{t("noAccess")}</Alert>}
       {note && (
