@@ -52,7 +52,7 @@ export async function LegalPage({ text, children }: { text: LegalText; children?
   return (
     <article className="mx-auto grid max-w-site-page items-start px-site-gutter pt-7 pb-14 text-site-body leading-normal text-ink site-wide:grid-cols-[17.5rem_minmax(0,var(--sc-site-legal))] site-wide:gap-x-22 site-wide:pt-14 site-wide:pb-24">
       <header className="mb-6.5 site-wide:col-span-full site-wide:mb-11">
-        <h1 className="text-site-title-legal leading-tight font-bold tracking-tight text-balance">{text.title}</h1>
+        <h1 className="text-site-title-legal font-bold tracking-tight text-balance">{text.title}</h1>
         <p className="mt-3 max-w-170 text-site-intro leading-normal text-balance text-ink-muted">{text.intro}</p>
         <p className="mt-3 text-site-small text-ink-muted">
           {t("lastUpdated")} {legalDate(locale)}

@@ -220,6 +220,8 @@
   --sc-site-text-intro: 1.125rem; /* 18px  intro, names, box titles */
   --sc-site-text-body: 1.125rem; /* 18px  text and buttons */
   --sc-site-text-small: 1rem; /* 16px  labels; nothing on the website is smaller */
+  --sc-site-leading-title: 1.1; /* page titles */
+  --sc-site-leading-section: 1.14; /* section titles */
   --sc-site-radius-control: 12px; /* buttons, inputs, chips */
   --sc-site-radius-box: 16px;
   --sc-site-control: 3.5rem; /* 56px  height of buttons and inputs */
@@ -228,6 +230,12 @@
   --sc-site-legal: 45rem; /* 720px  widest legal text */
   --sc-site-gutter: 1.25rem; /* 20px  page padding, left and right */
   --sc-site-section: 3.5rem; /* 56px  space above and below a section */
+}
+
+/* Nepali letters are taller, so titles need more room. */
+:root:lang(ne) {
+  --sc-site-leading-title: 1.28;
+  --sc-site-leading-section: 1.32;
 }
 
 /* Same width as --breakpoint-site-menu in section 4 (a media query cannot read a variable). */
@@ -320,9 +328,12 @@
 
   --text-site-logo: var(--sc-site-text-logo);
   --text-site-title: var(--sc-site-text-title);
+  --text-site-title--line-height: var(--sc-site-leading-title);
   --text-site-title-legal: var(--sc-site-text-title-legal);
+  --text-site-title-legal--line-height: var(--sc-site-leading-title);
   --text-site-title-auth: var(--sc-site-text-title-auth);
   --text-site-section: var(--sc-site-text-section);
+  --text-site-section--line-height: var(--sc-site-leading-section);
   --text-site-part: var(--sc-site-text-part);
   --text-site-intro: var(--sc-site-text-intro);
   --text-site-body: var(--sc-site-text-body);
@@ -341,6 +352,8 @@
   --breakpoint-site-menu: 47.5rem; /* 760px  bigger text, columns */
   --breakpoint-site-split: 60rem; /* 960px  header links and log in left side show */
   --breakpoint-site-wide: 68.75rem; /* 1100px  landing sections in columns */
+
+  --animate-fill-line: fill-line linear both; /* the time line under "One sale"; the part sets how long */
 
   --radius-control: var(--sc-radius-control);
   --radius-panel: var(--sc-radius-panel);

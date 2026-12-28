@@ -39,20 +39,20 @@ export async function FeatureGrid() {
   return (
     <ul className="mt-6.5 grid gap-3.5 site-wide:mt-10 site-wide:grid-cols-12 site-wide:gap-5">
       <Feature title={t("about_chat_title")} text={t("about_chat_text")} wide="site-wide:col-span-7">
-        <Line name={t("about_ex_name1")} message={t("about_ex_msg1")} value="WhatsApp" />
+        <Line name={t("about_ex_name1")} message={t("ex_msg")} value="WhatsApp" />
         <Line name={t("about_ex_name2")} message={t("about_ex_msg2")} value="Instagram" />
         <Line name={t("about_ex_name3")} message={t("about_ex_msg3")} value="Messenger" />
       </Feature>
       <Feature title={t("about_order_title")} text={t("about_order_text")} wide="site-wide:col-span-5">
-        <Line name={t("about_ex_item")} value={t("about_ex_itemPrice")} />
-        <Line name={t("about_ex_deliveryCost")} value={t("about_ex_deliveryPrice")} />
-        <Line name={t("about_ex_total")} value={t("about_ex_totalPrice")} />
+        <Line name={t("about_ex_item")} value={t("ex_shoesPrice")} />
+        <Line name={t("about_ex_deliveryCost")} value={t("ex_deliveryPrice")} />
+        <Line name={t("about_ex_total")} value={t("ex_totalPrice")} />
       </Feature>
       <Feature title={t("about_parcel_title")} text={t("about_parcel_text")}>
         <Line name={t("about_ex_rider")} value={t("about_ex_onWay")} />
-        <Line name={t("about_ex_cash")} value={t("about_ex_totalPrice")} />
+        <Line name={t("about_ex_cash")} value={t("ex_totalPrice")} />
       </Feature>
-      <Feature title={t("about_paid_title")} text={t("about_paid_text")}>
+      <Feature title={t("about_paid_title")} text={t("paidBalance")}>
         {/* 2,000 of 3,200 is paid. The line under it says the same in words. */}
         <div className="mt-4 mb-2 h-2.5 overflow-hidden rounded-full bg-(--sc-ring-idle)" aria-hidden>
           <div className="h-full w-[62%] rounded-full bg-(--sc-brand-accent)" />
@@ -62,8 +62,8 @@ export async function FeatureGrid() {
         </div>
       </Feature>
       <Feature title={t("about_login_title")} text={t("about_login_text")}>
-        <Line name={t("about_ex_riderRole")} value={t("about_ex_riderSees")} />
-        <Line name={t("about_ex_accountant")} value={t("about_ex_accountantSees")} />
+        <Line name={t("roleRider")} value={t("about_ex_riderSees")} />
+        <Line name={t("roleAccountant")} value={t("about_ex_accountantSees")} />
       </Feature>
     </ul>
   );

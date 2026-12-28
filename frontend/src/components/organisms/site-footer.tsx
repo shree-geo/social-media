@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { BrandLogo } from "@/components/atoms/brand-logo";
 import { DarkSwitch } from "@/components/molecules/theme-switch";
+import { ExamplesNote } from "@/components/organisms/examples-note";
 import { routes } from "@/config/routes";
 
 /** Bottom of every public page. On a phone the links go under the logo and the light/dark switch. */
@@ -32,6 +33,7 @@ export async function SiteFooter() {
         </nav>
         <DarkSwitch />
       </div>
+      <ExamplesNote />
     </footer>
   );
 }

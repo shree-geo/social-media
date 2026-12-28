@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import logo from "@/config/logo.json";
 
 /** The middle of the ring in the logo's own numbers. The box is cut to 100 x 100 around it. */
@@ -13,6 +15,19 @@ const COLOR = {
   body: "var(--sc-ring-main)",
 } as const;
 type Part = keyof typeof COLOR;
+
+/** The four parts of a sale, in order. */
+export const RING_PARTS = ["chat", "order", "delivery", "payment"] as const;
+export type RingPart = (typeof RING_PARTS)[number];
+
+/** One part by itself, for the rings that move. The middle of the ring is at 0,0, so use `viewBox="-50 -50 100 100"`. */
+export function RingShape({ part, reached = true, className, style }: { part: Part; reached?: boolean; className?: string; style?: CSSProperties }) {
+  return (
+    <g className={className} style={{ fill: reached ? COLOR[part] : "var(--sc-ring-idle)", ...style }}>
+      <path d={logo.shapes.find((s) => s.part === part)?.d} transform={`translate(${-X} ${-Y})`} />
+    </g>
+  );
+}
 
 /** Signs that take the person's place in the middle, drawn around 0,0. */
 const SIGN = {

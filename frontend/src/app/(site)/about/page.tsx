@@ -24,7 +24,7 @@ export default async function AboutPage() {
         <h2 className={HEADING}>{t("about_oneTitle")}</h2>
         <p className="mt-3 max-w-150 text-site-intro leading-normal text-balance text-ink-muted">{t("about_oneIntro")}</p>
         <FeatureGrid />
-        <p className="mt-5 text-site-small text-ink-muted">{t("about_examples")}</p>
+        <p className="mt-5 text-site-small text-ink-muted">{t("examples")}</p>
       </section>
       <section className="bg-site-quiet">
         <div className={SECTION}>
