@@ -10,3 +10,6 @@ export const site: { address: Detail; hours: Detail } = {
   address: null,
   hours: null,
 };
+
+/** Shown before the number in a phone field. */
+export const phonePrefix = "+977";

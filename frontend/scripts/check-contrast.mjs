@@ -72,7 +72,8 @@ on("sc-line-strong", ["sc-sunken"], UI);
 const SITE = ["sc-site-bg", "sc-site-quiet"];
 for (const text of ["sc-ink", "sc-ink-muted", "sc-accent-ink", "sc-danger"]) on(text, SITE, TEXT);
 on("sc-line-strong", SITE, UI);
-on("sc-focus", SITE, UI);
+on("sc-focus", SITE, TEXT); // also the colour of links and "Show" in forms
+on("sc-band", ["sc-on-band-soft"], TEXT); // white button on the band, pressed
 on("sc-on-ring-main", ["sc-ring-main"], TEXT);
 on("sc-on-band", ["sc-band", "sc-band-hover"], TEXT);
 on("sc-on-band-soft", ["sc-band"], TEXT);

@@ -9,7 +9,10 @@
     "save": "Save",
     "add": "Add",
     "edit": "Edit",
-    "clear": "Clear"
+    "clear": "Clear",
+    "darkMode": "Dark mode",
+    "changeLanguage": "Change language",
+    "skipToContent": "Skip to the content"
   },
   "States": {
     "loading": "Loading",
@@ -22,6 +25,8 @@
     "nextPage": "Next page",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
+    "show": "Show",
+    "hide": "Hide",
     "breadcrumb": "Breadcrumb",
     "themeGroup": "Colour theme",
     "themeLight": "Light",

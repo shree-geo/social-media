@@ -1,6 +1,6 @@
 # Plan: put the final website, log in and message pages into the app
 
-**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 4, after TOR's yes to 3a and 3c.
+**Version 2, 28 December 2026. Status:** approved by TOR on 28 December 2026. Next: Step 5, after TOR's yes to Step 4.
 **What changed:** version 1 was written without seeing the code. This version is corrected with the Step 0 report (branch `develop`, commit `bb898f3`, 28 December 2026). It replaces version 1.
 **Changed in Step 3a (TOR, 28 December 2026):** no Playwright and no axe in the project. Vitest covers logic; pages and log in are checked by hand in Chrome with the list in `website-baseline.md`.
 **Changed before Step 3c (TOR, 28 December 2026): no `/ne` addresses.** English and Nepali already work through the `locale` cookie, so Step 3b is dropped and the fallback of 4.2 is used: one root layout, today's folders, today's addresses. **Ignore every `/ne`, `[locale]`, `proxy.ts`, `routing.ts`, `navigation.ts`, `hreflang`, `global-not-found` and "phone's language" below.** The globe sets the cookie on the same address, as `LanguageSwitch` does today.
@@ -119,15 +119,15 @@ And one limit: **do not build for later.** If a part is used once, it stays in i
 
 | Layer | Part | What to do | Runs on |
 |---|---|---|---|
-| Atom | Button | **Extend** `atoms/button.tsx`: add `onBand`, `onBandOutline` and size `site` | server |
+| Atom | Button | **Extend** `atoms/button.tsx`: add `outline`, `onBand`, `onBandOutline` and size `site` | server |
 | Atom | Logo | **Use** `atoms/brand-mark.tsx` | server |
 | Atom | `Ring`, `IconTile`, `SkipLink` | New | server |
 | Molecule | Input, Textarea, Label, Field | **Extend** `molecules/form-fields.tsx`: size `site`, hint and error joined to the field for screen readers | server |
 | Molecule | Password field | **Extend** `components/password-input.tsx` | client |
-| Molecule | Form message | **Use** `molecules/alert.tsx` | server |
+| Molecule | Form message | **Extend** `molecules/alert.tsx`: size `site`, because its text is 14px and the website's smallest is 16px | server |
 | Molecule | Choice chips | **Extend** `Chip` in `atoms/button.tsx` for checkbox and radio | server |
 | Molecule | Theme switch | **Extend** `molecules/theme-switch.tsx`: sun and moon look | client |
-| Molecule | Language list | **Extend** `molecules/language-switch.tsx` with `menu.tsx`: globe look, links to the other language | client |
+| Molecule | Language list | **Extend** `molecules/language-switch.tsx`: globe look. Not with `menu.tsx`: measured in Step 4, its library adds 23 KB to every public page, over the 15 KB limit | client |
 | Molecule | `Disclosure`, `PhoneField`, `InfoRow` | New | server |
 | Organism | `SiteHeader`, `SiteFooter`, `PageHero`, `TalkBand` | **Replace** `SiteHeader`, `SiteFooter`, `PageIntro`, `ContactBand` of `components/site.tsx`; then delete the old ones | server |
 | Organism | `ContactDetails` | **Replace** `ContactCards` in `components/site-contact.tsx`; keep its data hook | client |
@@ -329,7 +329,7 @@ The code does not keep three promises of the first design text, and first passwo
 
 ## 16. Next step
 
-Approved by TOR on 28 December 2026. Steps 3a and 3c are built; next is Step 4. Each step still needs a clear yes before commit and before push.
+Approved by TOR on 28 December 2026. Steps 3a, 3c and 4 are built; next is Step 5. Each step still needs a clear yes before commit and before push.
 
 ## 17. Sources, read 28 December 2026
 

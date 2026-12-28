@@ -6,6 +6,9 @@ export const LOCALE_COOKIE = "locale";
 /** Each language is named in its own script, so a person can find theirs. */
 export const LOCALE_LABEL: Record<Locale, string> = { en: "English", ne: "नेपाली" };
 
+/** For the website header, where there is no room for the full name. */
+export const LOCALE_SHORT: Record<Locale, string> = { en: "EN", ne: "ने" };
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }

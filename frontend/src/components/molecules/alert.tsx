@@ -12,18 +12,21 @@ const ALERT_STYLES = {
 
 export function Alert({
   tone = "error",
+  size = "md",
   title,
   children,
 }: {
   tone?: keyof typeof ALERT_STYLES;
+  /** `site` is the website and log in pages: 16px text, and the parent sets the space around it. */
+  size?: "md" | "site";
   title?: string;
   children?: ReactNode;
 }) {
   const { box, icon: Icon } = ALERT_STYLES[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cx("mb-5 flex gap-3 rounded-control border px-4 py-3", box)}>
+    <div role={tone === "error" ? "alert" : "status"} className={cx("flex gap-3 border px-4", size === "site" ? "rounded-site-control py-3.5" : "mb-5 rounded-control py-3", box)}>
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
-      <div className="min-w-0 text-sm">
+      <div className={cx("min-w-0", size === "site" ? "text-site-small" : "text-sm")}>
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className={title ? "mt-0.5" : undefined}>{children}</div>}
       </div>
