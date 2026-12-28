@@ -2,12 +2,26 @@
 
 Emails describe *what to say* (a `Mail`); this file decides *how it looks*. Change the look here only.
 Styles are inline and the structure is tables because mail apps (Gmail, Outlook) ignore most modern CSS.
-Colours match the app theme (frontend/src/styles/theme.css).
+Colours come from app/services/brand_colors.py, generated from the app theme (frontend/src/styles/theme.css).
 """
 
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
+
+from app.services.brand_colors import (
+    ATTENTION_INK,
+    ATTENTION_SOFT,
+    INK,
+    LINE,
+    MUTED,
+    ON_PRIMARY,
+    PAPER,
+    PRIMARY,
+    PRIMARY_SOFT,
+    SUBTLE,
+    SURFACE,
+)
 
 LOGO_CID = "myleadtoday-logo"
 LOGO_PATH = Path(__file__).parent / "assets" / "logo.png"
@@ -17,10 +31,6 @@ TAGLINE_NE = "हरेक च्याट, हरेक अर्डर, एक
 COMPANY = "Young Mind Creation Pvt. Ltd., Nepal"
 WEBSITE = "https://myleadtoday.cloud"
 
-# Theme colours
-INK, MUTED, SUBTLE = "#1a2142", "#545d80", "#8a91ac"
-PRIMARY, LINE, PAPER, SOFT = "#24306e", "#e6e9f2", "#f5f6fa", "#e7eaf7"
-ATTENTION_SOFT, ATTENTION_INK = "#fdf1dc", "#7a4a00"
 FONT = "Arial,'Noto Sans Devanagari','Noto Sans',sans-serif"
 
 
@@ -46,7 +56,7 @@ class Mail:
     button: tuple[Text, str] | None = None  # label, link
     details: list[tuple[Text, str]] = field(default_factory=list)  # small table: label, value
     note: Text | None = None  # notice box under the content
-    warning: bool = True  # True: marigold (expiry, security). False: soft indigo (information)
+    warning: bool = True  # True: marigold (expiry, security). False: soft brick (information)
 
 
 @dataclass(frozen=True)
@@ -121,7 +131,7 @@ def _button(mail: Mail) -> str:
     return (
         '<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:26px auto 14px">'
         f'<tr><td style="background:{PRIMARY};border-radius:10px">'
-        f'<a href="{_h(url)}" style="display:inline-block;padding:15px 34px;font:700 16px/1 {FONT};color:#ffffff;'
+        f'<a href="{_h(url)}" style="display:inline-block;padding:15px 34px;font:700 16px/1 {FONT};color:{ON_PRIMARY};'
         f'text-decoration:none">{_h(_both(label))}</a></td></tr></table>'
         f'<p style="margin:0 0 6px;font:12px/1.6 {FONT};color:{SUBTLE};word-break:break-all">'
         "Or copy this link · वा यो लिङ्क कपी गर्नुहोस्<br>"
@@ -132,7 +142,7 @@ def _button(mail: Mail) -> str:
 def _note(mail: Mail) -> str:
     if not mail.note:
         return ""
-    bg, ink = (ATTENTION_SOFT, ATTENTION_INK) if mail.warning else (SOFT, PRIMARY)
+    bg, ink = (ATTENTION_SOFT, ATTENTION_INK) if mail.warning else (PRIMARY_SOFT, PRIMARY)
     return (
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 4px">'
         f'<tr><td align="center" style="background:{bg};border-radius:10px;padding:14px 18px;font:13px/1.7 {FONT};'
@@ -160,11 +170,11 @@ def render_html(brand: Brand, mail: Mail) -> str:
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAPER}">'
         '<tr><td align="center" style="padding:32px 12px">'
         f'<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;'
-        f'background:#ffffff;border-radius:16px;border:1px solid {LINE}">'
+        f'background:{SURFACE};border-radius:16px;border:1px solid {LINE}">'
         # header: logo + brand name, separated from the content by a line
-        f'<tr><td align="center" style="padding:34px 40px 26px;border-bottom:1px solid #dde1ec;font-family:{FONT}">'
+        f'<tr><td align="center" style="padding:34px 40px 26px;border-bottom:1px solid {LINE};font-family:{FONT}">'
         f'<img src="cid:{LOGO_CID}" width="56" height="56" alt="{_h(brand.app_name)}" '
-        'style="display:block;margin:0 auto 14px;border-radius:13px;border:0">'
+        'style="display:block;margin:0 auto 14px;border:0">'
         f'<div style="font:700 20px/1.2 {FONT};color:{PRIMARY}">{_h(brand.app_name)}</div></td></tr>'
         # content
         f'<tr><td align="center" style="padding:36px 40px 8px;font-family:{FONT};color:{INK};text-align:center">'
