@@ -29,7 +29,7 @@ export function LanguageSwitch({ tone = "plain", className }: { tone?: keyof typ
               saveLocale(key);
               start(() => router.refresh());
             }}
-            className={cx("h-8 rounded-control px-2.5 text-sm transition-colors", pressed ? SWITCH_TONE[tone].on : SWITCH_TONE[tone].idle)}
+            className={cx("h-8 rounded-control transition-colors", tone === "nav" ? "px-2 text-xs font-medium" : "px-2.5 text-sm", pressed ? SWITCH_TONE[tone].on : SWITCH_TONE[tone].idle)}
           >
             {LOCALE_LABEL[key]}
           </button>

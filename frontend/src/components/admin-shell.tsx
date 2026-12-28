@@ -7,6 +7,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/atoms/brand-mark";
+import { SidebarFooter } from "@/components/molecules/sidebar-footer";
+import { SidebarGroup } from "@/components/molecules/sidebar-group";
 import { SidebarLink } from "@/components/molecules/sidebar-link";
 import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { brand } from "@/config/brand";
@@ -49,12 +51,11 @@ function AdminNav({ role }: { role?: string }) {
     const items = group.items.filter((item) => item.hideFor !== role);
     if (items.length === 0) return null;
     return (
-      <div key={group.label} className="contents lg:flex lg:flex-col lg:gap-0.5">
-        <p className="hidden px-3 pt-3 pb-1 text-xs font-medium text-nav-ink-muted lg:block">{t(group.label)}</p>
+      <SidebarGroup key={group.label} label={t(group.label)} className="contents lg:flex" labelClassName="hidden lg:block">
         {items.map((item) => (
           <AdminNavLink key={item.href} item={item} active={isActive(item)} />
         ))}
-      </div>
+      </SidebarGroup>
     );
   });
 }
@@ -95,7 +96,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col lg:flex-row">
       {/* Same brand menu colours as the business app; the "Admin" badge next to the logo tells them apart. */}
       <aside className="flex shrink-0 flex-col border-b border-nav-line bg-nav text-nav-ink lg:shadow-nav lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:pt-6">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:pt-5 lg:pb-2">
           <p className="flex items-center gap-2 font-semibold">
             <BrandMark className="size-8" />
             {brand.name}
@@ -108,22 +109,21 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        <nav aria-label={t("navLabel")} className="flex gap-1 overflow-x-auto px-2 pb-2 lg:mt-4 lg:flex-col lg:pb-0">
+        <nav aria-label={t("navLabel")} className="flex gap-1 overflow-x-auto px-2 pb-2 lg:mt-2 lg:flex-col lg:gap-px lg:pb-0">
           <Suspense fallback={NAV_GROUPS.flatMap((g) => g.items).map((item) => <AdminNavLink key={item.href} item={item} active={false} />)}>
             <AdminNav role={me.data?.role} />
           </Suspense>
         </nav>
-        <div className="mt-auto hidden border-t border-nav-line px-5 py-4 lg:block">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs opacity-75">{t("theme")}</span>
-            <ThemeSwitch tone="nav" />
-          </div>
-          <p className="truncate text-sm font-medium">{me.data?.full_name ?? "\u00a0"}</p>
-          <p className="truncate text-xs opacity-75">{me.data ? labels.platformRole(me.data.role) : "\u00a0"}</p>
-          <button onClick={logout} className="mt-3 inline-flex items-center gap-2 text-sm opacity-80 hover:opacity-100">
-            <LogOut className="size-4" aria-hidden />
-            {t("logOut")}
-          </button>
+        <div className="mt-auto hidden lg:block">
+          <SidebarFooter
+            prefs={<ThemeSwitch tone="nav" />}
+            name={me.data?.full_name ?? ""}
+            role={me.data ? labels.platformRole(me.data.role) : ""}
+            accountHref="/admin/account"
+            accountLabel={t("myAccount")}
+            onLogout={logout}
+            logoutLabel={t("logOut")}
+          />
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-6">{children}</main>
