@@ -54,7 +54,7 @@ All colors, fonts, type sizes and corner radii live in **one file**: `frontend/s
 | To change | Edit |
 |---|---|
 | Brand / accent / status colors | `--sc-*` values in section 1 (light) and section 2 (dark) |
-| Sidebar colors (business app / admin console) | `--sc-nav-*` and `--sc-admin-nav-bg` in sections 1 and 2 |
+| Sidebar colors (business app and admin console) | `--sc-nav-*` in sections 1 and 2 |
 | Font family | `--sc-font-sans` in section 3, and the `@fontsource/...` imports in `frontend/src/app/layout.tsx` |
 | Type sizes, line height | `--sc-text-*`, `--sc-leading-*` in section 3 |
 | Corner roundness | `--sc-radius-*` in section 3 |

@@ -1,7 +1,7 @@
 # Plan: put the new logo and colours into the app
 
 Save as `.claude/plans/kendra-rebrand.md` in the repo.
-Status: **Step 0 done, waiting for approval to start Step 1**. Written 24 December 2026; Step 0 checked against the code on 28 December 2026. No app code has been changed.
+Status: **Steps 0 to 4 done and committed on `feature/branding-kendra`; Step 5 (docs) done, uncommitted; Step 6 (release and outside places) not started**. Written 24 December 2026; Step 0 checked against the code on 28 December 2026. No app code has been changed.
 
 ## 1. Summary
 
@@ -200,7 +200,7 @@ Each step is one small commit, made only after a clear yes. Work on a new branch
 
 **Step 4. Check everything** (section 9), then show TOR the before and after screenshots.
 
-**Step 5. Docs.** Update the three files. In the tracker, add a new row for this change and mark row 13 as replaced. Keep the old decision in the history.
+**Step 5. Docs. DONE in the working tree 28 December 2026, not committed:** `docs/BRANDING.md` rewritten (one source per fact, four seeds, regenerate steps, by-hand Meta steps); `docs/DEVELOPMENT.md` nav line fixed; tracker decision line, row 13 marked replaced and new row 35; roadmap has an update note. Original text:  Update the three files. In the tracker, add a new row for this change and mark row 13 as replaced. Keep the old decision in the history.
 
 **Step 6. Release, then outside places** (section 8).
 
