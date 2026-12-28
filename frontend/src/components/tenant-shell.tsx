@@ -27,7 +27,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
+import { SidebarLink } from "@/components/molecules/sidebar-link";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { ThemeSwitch, useThemeLabels } from "@/components/molecules/theme-switch";
 import { SuspendedNotice } from "@/components/suspended-notice";
@@ -211,19 +212,9 @@ function NavLink({ item, variant, active }: { item: NavItem; variant: "side" | "
   ) : null;
   if (variant === "side") {
     return (
-      <Link
-        href={item.href}
-        aria-current={active ? "page" : undefined}
-        className={cx(
-          "relative flex items-center gap-3 rounded-control px-3 py-2 text-base transition-colors",
-          active ? "bg-nav-active font-semibold text-nav-ink" : "text-nav-ink-muted hover:bg-nav-hover hover:text-nav-ink",
-        )}
-      >
-        {active && <span className="absolute inset-y-2 -left-2 w-1 rounded-r-full bg-nav-marker" aria-hidden />}
-        <Icon className="size-[1.15rem]" aria-hidden />
-        <span className="flex-1">{label}</span>
-        {badge}
-      </Link>
+      <SidebarLink href={item.href} icon={Icon} active={active} badge={badge}>
+        {label}
+      </SidebarLink>
     );
   }
   return (

@@ -22,6 +22,7 @@
   --sc-brand-primary: #8f3418; /* brick -> --sc-primary */
   --sc-brand-accent: #f5b02e; /* marigold -> --sc-attention */
   --sc-brand-base: #fbf1e6; /* cream -> --sc-nav-bg */
+  --sc-brand-sky: #5bb4e5; /* sky -> dark --sc-primary, logo accent part */
 
   /* Canvas and surfaces */
   --sc-paper: #fbf1e6; /* app background */
@@ -36,13 +37,13 @@
   --sc-line-strong: #9a7461; /* input and control borders: 3:1 or better on surface */
 
   /* Brand: brick */
-  --sc-primary: #8f3418;
+  --sc-primary: var(--sc-brand-primary);
   --sc-primary-hover: #732812;
   --sc-primary-soft: #f6ddd1;
   --sc-on-primary: #ffffff;
 
   /* Attention: marigold (unread, waiting for reply, renewals due). Dark text on the fill. */
-  --sc-attention: #f5b02e;
+  --sc-attention: var(--sc-brand-accent);
   --sc-attention-soft: #fdebc8;
   --sc-attention-ink: #7a4b00;
   --sc-on-attention: #3a150a;
@@ -82,26 +83,18 @@
 
   /* Logo mark (see src/components/brand-mark.tsx): brick shapes, a sky part and a marigold part */
   --sc-logo-tile: var(--sc-primary); /* only used by the older tiled variants */
-  --sc-logo-glyph: #8f3418;
-  --sc-logo-accent: #5bb4e5;
-  --sc-logo-highlight: #f5b02e;
+  --sc-logo-glyph: var(--sc-brand-primary);
+  --sc-logo-accent: var(--sc-brand-sky);
+  --sc-logo-highlight: var(--sc-brand-accent);
 
   /* Sidebar (business app): cream with dark text */
-  --sc-nav-bg: #fbf1e6;
+  --sc-nav-bg: var(--sc-brand-base);
   --sc-nav-ink: #3a150a;
   --sc-nav-ink-muted: #75503f;
-  --sc-nav-hover: rgb(3 32 32 / 0.05);
-  --sc-nav-active: rgb(3 32 32 / 0.09);
-  --sc-nav-line: rgb(3 32 32 / 0.12);
-  --sc-nav-marker: #8f3418; /* brick bar on the current page (marigold is only 1.7:1 on cream) */
-
-  /* Sidebar (platform admin): dark navy so it is never mistaken for a business's app */
-  --sc-admin-nav-bg: #0b2545;
-  --sc-admin-nav-ink: #ffffff;
-  --sc-admin-nav-ink-muted: #b7c4d6;
-  --sc-admin-nav-hover: rgb(255 255 255 / 0.08);
-  --sc-admin-nav-active: rgb(255 255 255 / 0.14);
-  --sc-admin-nav-line: rgb(255 255 255 / 0.14);
+  --sc-nav-hover: rgb(58 21 10 / 0.05);
+  --sc-nav-active: rgb(58 21 10 / 0.09);
+  --sc-nav-line: rgb(58 21 10 / 0.12);
+  --sc-nav-marker: var(--sc-brand-primary); /* brick bar on the current page (marigold is only 1.7:1 on cream) */
 }
 
 /* 2. Dark theme (data-theme is set before first paint from the saved choice or the device) */
@@ -114,11 +107,11 @@
   --sc-ink-subtle: #bc9e8d;
   --sc-line: #55362a;
   --sc-line-strong: #9c7867;
-  --sc-primary: #5bb4e5;
+  --sc-primary: var(--sc-brand-sky);
   --sc-primary-hover: #86c8ee;
   --sc-primary-soft: #16384a;
   --sc-on-primary: #1d0c06;
-  --sc-attention: #f5b02e;
+  --sc-attention: var(--sc-brand-accent);
   --sc-attention-soft: #4a3208;
   --sc-attention-ink: #ffd68a;
   --sc-on-attention: #1d0c06;
@@ -150,8 +143,7 @@
   --sc-nav-hover: rgb(255 255 255 / 0.06);
   --sc-nav-active: rgb(255 255 255 / 0.12);
   --sc-nav-line: rgb(255 255 255 / 0.1);
-  --sc-nav-marker: #f5b02e;
-  --sc-admin-nav-bg: #071a33;
+  --sc-nav-marker: var(--sc-brand-accent);
 }
 
 /* 3. Typography and shape -------------------------------------------------------- */
@@ -244,12 +236,6 @@
   --color-nav-active: var(--sc-nav-active);
   --color-nav-line: var(--sc-nav-line);
   --color-nav-marker: var(--sc-nav-marker);
-  --color-admin-nav: var(--sc-admin-nav-bg);
-  --color-admin-nav-ink: var(--sc-admin-nav-ink);
-  --color-admin-nav-ink-muted: var(--sc-admin-nav-ink-muted);
-  --color-admin-nav-hover: var(--sc-admin-nav-hover);
-  --color-admin-nav-active: var(--sc-admin-nav-active);
-  --color-admin-nav-line: var(--sc-admin-nav-line);
 
   --font-sans: var(--sc-font-sans);
 

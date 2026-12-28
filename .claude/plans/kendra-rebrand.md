@@ -25,6 +25,18 @@ Replace the teal, coral and mist look and the Peak bubble logo with the final My
 
 Where a later line still says navy admin menu, backend untouched, or no font change, this section wins.
 
+## 1c. Engineering rules for this change (TOR, 28 December 2026): atomic, SSOT, DRY, SOLID
+
+Applied to the rebrand code, checked against what exists:
+1. **SSOT, colours.** `theme.css` seeds are the only place a brand hex is typed. Add a fourth seed `--sc-brand-sky` (needed by the dark main colour and the logo). Tokens that equal a seed (`--sc-primary`, `--sc-attention`, `--sc-nav-bg`, dark `--sc-primary`, dark `--sc-attention`, `--sc-logo-*`) are written as `var(--sc-brand-*)`. `check-contrast.mjs` resolves `var()` when it compares seeds with tokens.
+2. **SSOT, logo.** Shapes live only in `logo.json`. The app icon generator (Step 3) reads the same file and the same `flat` rule.
+3. **SSOT, backend colours (Step 2c).** Email and invoice colours come from one module, `backend/app/services/brand_colors.py`, generated from `theme.css` by a frontend script (`npm run brand:backend`) and checked by `check:contrast` so it cannot drift. Mail layout and invoices import it; no hex in either.
+4. **Atomic.** `BrandMark` is an atom, so it moves to `components/atoms/brand-mark.tsx`. The sidebar link that admin-shell and tenant-shell each wrote by hand becomes one molecule, `components/molecules/sidebar-link.tsx`. Imports are direct, no barrel files.
+5. **SRP.** Choosing which logo variant to draw (flat, small) is a small pure function in `lib/logo.ts`; `BrandMark` only draws.
+6. **Open/closed.** A new logo is data in `logo.json` (add a variant, add it to `flat`); no component edit.
+
+**Done so far (28 December 2026, uncommitted, with Step 2b):** rules 1, 4 and 5. Seeds `--sc-brand-*` (four now) drive the tokens through `var()`; `check-contrast.mjs` resolves them. `BrandMark` is `atoms/brand-mark.tsx` and `lib/logo.ts` picks the variant; `molecules/sidebar-link.tsx` replaces the two hand-written sidebar links. `tsc` (after `next typegen`) and ESLint are clean on the whole project. Rules 2, 3 and 6 land in Steps 3 and 2c.
+
 ## 1a. Step 0 findings (28 December 2026, read from the code)
 
 **Branch.** `feature/branding-teal-coral` is merged into `develop` (PR #4, merge commit `5b93dfe`, which is the current `develop` head) and is **not** in `master`. `develop` is 64 commits ahead of `master`. Start the new branch from `develop`: `feature/branding-kendra`.
@@ -180,7 +192,7 @@ Each step is one small commit, made only after a clear yes. Work on a new branch
 **Step 2. Logo. DONE in the working tree 28 December 2026, not committed.** `logo.json` has `kendra` and `kendraSmall` (listed under new key `flat`: no tile, full size); `BrandMark` supports `highlight`, flat variants and a `small` prop (no caller uses it, all marks are 32 px or more); `--sc-logo-*` redefined (white glyph in dark); `ring-1` removed from the six callers; admin sidebar forces a white glyph until Step 2b. `npm run brand:icons` must not be run until Step 3 (it does not know `highlight` yet). Checked in Chrome: seller sidebar light and dark, site header, admin sidebar.
  Add the two shapes and the `highlight` role, then switch `active`.
 
-**Step 2b. Admin menu and font.** Admin uses the brand menu. Check Mukta and measure page weight before and after.
+**Step 2b. Admin menu and font. DONE in the working tree 28 December 2026, not committed.** Admin sidebar uses `bg-nav`, `text-nav-ink`, the brand marker bar and an "admin" badge beside the logo; `--sc-admin-nav-*` tokens, `admin-nav` Tailwind colours, the `admin` theme-switch tone and two contrast pairs removed (42 pairs pass). Also fixed a Step 1 miss: `--sc-nav-hover/active/line` were still tinted `rgb(3 32 32)` (old teal ink), now `rgb(58 21 10)`. **Mukta: nothing to add.** The kit in this repo has no font files, and the app already loads `@fontsource/mukta` 400 to 700 as Latin and Devanagari woff2 subsets (about 20 KB and 100 KB each); Mukta stays the typeface. `docs/DEVELOPMENT.md:57` still mentions `--sc-admin-nav-bg`; fix in Step 5. Original text:  Admin uses the brand menu. Check Mukta and measure page weight before and after.
 
 **Step 2c. Emails and invoices (backend, style only).** Send a test email and render one sample invoice; compare with the "before" copies.
 

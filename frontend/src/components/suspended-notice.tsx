@@ -4,7 +4,7 @@ import { LogOut, PauseCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/atoms/button";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
 import { ContactCards, ReachUs } from "@/components/site-contact";
 import { brand } from "@/config/brand";
 import type { Me } from "@/lib/api";

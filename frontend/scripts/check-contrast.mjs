@@ -60,8 +60,6 @@ for (const tone of ["success", "danger"]) on(`sc-${tone}`, [`sc-${tone}-soft`, "
 for (const stage of ["new", "confirmed", "ready", "out", "done", "bad"]) on(`sc-stage-${stage}`, [`sc-stage-${stage}-soft`], TEXT);
 on("sc-nav-ink", ["sc-nav-bg"], TEXT);
 on("sc-nav-ink-muted", ["sc-nav-bg"], TEXT);
-on("sc-admin-nav-ink", ["sc-admin-nav-bg"], TEXT);
-on("sc-admin-nav-ink-muted", ["sc-admin-nav-bg"], TEXT);
 on("sc-line-strong", ["sc-surface", "sc-paper"], UI); // input and control borders
 on("sc-focus", ["sc-paper", "sc-surface", "sc-sunken"], UI);
 on("sc-primary", ["sc-paper"], UI);
@@ -81,13 +79,15 @@ for (const [label, theme] of [["light", light], ["dark", dark]]) {
   }
 }
 
-// The brand seeds must match the tokens they stand for (light theme).
+// Tokens that stand for a brand seed are written as var(--sc-brand-*); they must resolve to it,
+// and the seed must be a plain hex (light theme; the dark theme is checked through the pairs above).
 for (const [seed, token] of [["sc-brand-primary", "sc-primary"], ["sc-brand-accent", "sc-attention"], ["sc-brand-base", "sc-nav-bg"]]) {
-  if (light[seed]?.toLowerCase() !== light[token]?.toLowerCase()) {
+  if (resolve(light, seed).toLowerCase() !== resolve(light, token).toLowerCase()) {
     failures++;
     console.error(`FAIL seed: --${seed} (${light[seed]}) differs from --${token} (${light[token]}). Update both.`);
   }
 }
+for (const name of ["sc-logo-glyph", "sc-logo-accent", "sc-logo-highlight"]) resolve(light, name);
 
 if (failures) {
   console.error(`\n${failures} problem(s).`);

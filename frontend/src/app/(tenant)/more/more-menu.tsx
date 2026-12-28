@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { PageHeader } from "@/components/molecules/panel";
 import { ThemeSwitch, useThemeLabels } from "@/components/molecules/theme-switch";

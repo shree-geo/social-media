@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AuthHelp } from "@/components/auth-help";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { brand } from "@/config/brand";
 

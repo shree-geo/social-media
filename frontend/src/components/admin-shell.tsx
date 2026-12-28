@@ -3,16 +3,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Building2, LayoutDashboard, LogOut, Mail, MailWarning, Package, Settings, UserRound, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
+import { SidebarLink } from "@/components/molecules/sidebar-link";
 import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { brand } from "@/config/brand";
 import { useLabels } from "@/hooks/use-labels";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
-import { cx } from "@/lib/cx";
 
 type AdminNavItem = { href: string; label: "overview" | "businesses" | "packages" | "failedIncoming" | "emails" | "settings" | "myAccount"; icon: LucideIcon; exact: boolean; hideFor?: string };
 
@@ -51,7 +50,7 @@ function AdminNav({ role }: { role?: string }) {
     if (items.length === 0) return null;
     return (
       <div key={group.label} className="contents lg:flex lg:flex-col lg:gap-0.5">
-        <p className="hidden px-3 pt-3 pb-1 text-xs font-medium text-admin-nav-ink-muted lg:block">{t(group.label)}</p>
+        <p className="hidden px-3 pt-3 pb-1 text-xs font-medium text-nav-ink-muted lg:block">{t(group.label)}</p>
         {items.map((item) => (
           <AdminNavLink key={item.href} item={item} active={isActive(item)} />
         ))}
@@ -62,19 +61,10 @@ function AdminNav({ role }: { role?: string }) {
 
 function AdminNavLink({ item, active }: { item: AdminNavItem; active: boolean }) {
   const t = useTranslations("Admin");
-  const Icon = item.icon;
   return (
-    <Link
-      href={item.href}
-      aria-current={active ? "page" : undefined}
-      className={cx(
-        "flex items-center gap-3 rounded-control px-3 py-2.5 transition-colors",
-        active ? "bg-admin-nav-active font-semibold text-admin-nav-ink" : "text-admin-nav-ink-muted hover:bg-admin-nav-hover hover:text-admin-nav-ink",
-      )}
-    >
-      <Icon className="size-5" aria-hidden />
+    <SidebarLink href={item.href} icon={item.icon} active={active} markerClass="hidden lg:block">
       {t(item.label)}
-    </Link>
+    </SidebarLink>
   );
 }
 
@@ -103,15 +93,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
-      {/* Dark navy sidebar (--sc-admin-nav-bg) so the admin console is never mistaken for a business's app. */}
-      <aside className="flex shrink-0 flex-col bg-admin-nav text-admin-nav-ink lg:sticky lg:top-0 lg:h-dvh lg:w-64">
+      {/* Same brand menu colours as the business app; the "Admin" badge next to the logo tells them apart. */}
+      <aside className="flex shrink-0 flex-col border-b border-nav-line bg-nav text-nav-ink lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:pt-6">
           <p className="flex items-center gap-2 font-semibold">
-            <BrandMark className="size-8 [--sc-logo-glyph:#ffffff]" /> {/* white parts on the navy sidebar until Step 2b */}
-            {brand.name} {t("adminSuffix")}
+            <BrandMark className="size-8" />
+            {brand.name}
+            <span className="rounded-full bg-nav-active px-2 py-0.5 text-xs font-semibold">{t("adminSuffix")}</span>
           </p>
           <div className="flex items-center gap-1 lg:hidden">
-            <ThemeSwitch tone="admin" />
+            <ThemeSwitch tone="nav" />
             <button onClick={logout} className="grid size-10 place-items-center rounded-control" aria-label={t("logOut")}>
               <LogOut className="size-5" aria-hidden />
             </button>
@@ -122,10 +113,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <AdminNav role={me.data?.role} />
           </Suspense>
         </nav>
-        <div className="mt-auto hidden border-t border-admin-nav-line px-5 py-4 lg:block">
+        <div className="mt-auto hidden border-t border-nav-line px-5 py-4 lg:block">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs opacity-75">{t("theme")}</span>
-            <ThemeSwitch tone="admin" />
+            <ThemeSwitch tone="nav" />
           </div>
           <p className="truncate text-sm font-medium">{me.data?.full_name ?? "\u00a0"}</p>
           <p className="truncate text-xs opacity-75">{me.data ? labels.platformRole(me.data.role) : "\u00a0"}</p>

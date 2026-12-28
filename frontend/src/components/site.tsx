@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark } from "@/components/atoms/brand-mark";
 import { LanguageSwitch } from "@/components/molecules/language-switch";
 import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { ContactLine } from "@/components/site-contact";
