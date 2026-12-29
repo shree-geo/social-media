@@ -44,6 +44,7 @@
     "confirm_your_email": "आफ्नो इमेल पुष्टि गर्नुहोस्",
     "reset_your_password": "आफ्नो पासवर्ड रिसेट गर्नुहोस्",
     "log_in": "लगइन",
-    "page_not_found": "पृष्ठ फेला परेन"
+    "page_not_found": "पृष्ठ फेला परेन",
+    "requests_admin": "अनुरोध · एडमिन"
   }
 }

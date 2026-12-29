@@ -171,3 +171,47 @@ export type EmailPage = {
   problem_total: number;
   configured: boolean;
 };
+
+/** Requests from the public website (backend/app/api/v1/platform/website_requests.py). */
+export type WaitingRequests = { contact: number; deletion: number };
+
+export type RequestPage<Row> = { items: Row[]; total: number; page: number; page_size: number };
+
+export type ContactRequestItem = {
+  id: string;
+  name: string;
+  shop_name: string | null;
+  status: "new" | "handled";
+  created_at: string;
+};
+
+export type ContactRequestDetail = ContactRequestItem & {
+  phone: string;
+  email: string | null;
+  channels: string[];
+  message: string;
+  locale: string;
+  staff_note: string | null;
+  handled_at: string | null;
+  handled_by_name: string | null;
+};
+
+export type DeletionRequestItem = {
+  id: string;
+  code: string;
+  source: "form" | "meta";
+  who: "customer" | "owner" | "staff" | null;
+  shop_name: string | null;
+  status: "received" | "working" | "done" | "refused";
+  created_at: string;
+};
+
+export type DeletionRequestDetail = DeletionRequestItem & {
+  identifier: string | null;
+  contact: string | null;
+  locale: string | null;
+  staff_note: string | null;
+  closed_at: string | null;
+  details_cleared_at: string | null;
+  handled_by_name: string | null;
+};

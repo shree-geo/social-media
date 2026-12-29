@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Modal } from "@/components/modal";
 import { Alert } from "@/components/molecules/alert";
+import { DialogActions } from "@/components/molecules/dialog-actions";
 import { Field, SelectField } from "@/components/molecules/form-fields";
 import { useAdminText } from "@/hooks/use-admin-text";
 import { useLabels } from "@/hooks/use-labels";
@@ -13,7 +14,7 @@ import { money } from "@/lib/admin-subscription";
 import { api } from "@/lib/api";
 import { CYCLES, type Plan, type TenantDetail } from "@/lib/platform";
 
-import { DialogActions, type DialogProps } from "./billing-dialogs";
+import { type DialogProps } from "./billing-dialogs";
 
 export function PlanDialog({ sub, onClose, onDone }: DialogProps) {
   const t = useTranslations("AdminBusiness");

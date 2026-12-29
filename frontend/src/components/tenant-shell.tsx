@@ -27,6 +27,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/atoms/brand-mark";
+import { CountBadge } from "@/components/atoms/count-badge";
 import { SidebarFooter } from "@/components/molecules/sidebar-footer";
 import { SidebarGroup } from "@/components/molecules/sidebar-group";
 import { SidebarLink } from "@/components/molecules/sidebar-link";
@@ -201,16 +202,7 @@ function NavLink({ item, variant, active }: { item: NavItem; variant: "side" | "
   const label = useNavLabel()(item);
   const Icon = item.icon;
   const quiet = item.badgeTone === "quiet";
-  const badge = item.badge ? (
-    <span
-      className={cx(
-        "tabular min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-semibold",
-        quiet ? (variant === "side" ? "bg-nav-active text-nav-ink" : "bg-primary-soft text-primary") : "bg-attention text-on-attention",
-      )}
-    >
-      {item.badge > 99 ? "99+" : item.badge}
-    </span>
-  ) : null;
+  const badge = <CountBadge count={item.badge} tone={!quiet ? "attention" : variant === "side" ? "nav" : "primary"} />;
   if (variant === "side") {
     return (
       <SidebarLink href={item.href} icon={Icon} active={active} badge={badge}>

@@ -11,6 +11,7 @@ import { SubscriptionPill } from "@/components/atoms/pill";
 import { Spinner } from "@/components/atoms/spinner";
 import { LoginCard } from "@/components/login-card";
 import { Alert } from "@/components/molecules/alert";
+import { DetailItem } from "@/components/molecules/detail-item";
 import { Breadcrumbs } from "@/components/molecules/breadcrumbs";
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader, Panel } from "@/components/molecules/panel";
@@ -25,7 +26,7 @@ import type { TenantDetail } from "@/lib/platform";
 
 import { BusinessDialog, PlanDialog, StatusDialog } from "./_components/account-dialogs";
 import { ExpiryDialog, RenewDialog } from "./_components/billing-dialogs";
-import { Item, StatusAdvice } from "./_components/detail-parts";
+import { StatusAdvice } from "./_components/detail-parts";
 
 type Dialog = "renew" | "plan" | "expiry" | "suspend" | "cancel" | "business" | null;
 
@@ -118,17 +119,17 @@ export function TenantDetailView() {
             }
           >
             <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Item term={t("package")}>{sub.plan_name}</Item>
-              <Item term={t("pays")}>{labels.billingCycle(sub.billing_cycle)}</Item>
-              <Item term={t("price")}>
+              <DetailItem term={t("package")}>{sub.plan_name}</DetailItem>
+              <DetailItem term={t("pays")}>{labels.billingCycle(sub.billing_cycle)}</DetailItem>
+              <DetailItem term={t("price")}>
                 {money(sub.price_amount, sub.currency)}
                 {Number(sub.discount_amount) > 0 && <span className="text-ink-muted">{t("discountOff", { amount: money(sub.discount_amount, sub.currency) })}</span>}
-              </Item>
-              <Item term={t("started")}>{showDay(sub.start_date)}</Item>
-              <Item term={sub.status === "TRIAL" ? t("trialEnds") : t("paidUntil")}>
+              </DetailItem>
+              <DetailItem term={t("started")}>{showDay(sub.start_date)}</DetailItem>
+              <DetailItem term={sub.status === "TRIAL" ? t("trialEnds") : t("paidUntil")}>
                 {showDay(sub.expiry_date)} <span className="text-ink-muted">({daysText(sub.days_remaining)})</span>
-              </Item>
-              <Item term={t("gracePeriod")}>{t("graceAfter", { count: sub.grace_period_days })}</Item>
+              </DetailItem>
+              <DetailItem term={t("gracePeriod")}>{t("graceAfter", { count: sub.grace_period_days })}</DetailItem>
             </dl>
             <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
               {sub.status === "SUSPENDED" ? (
@@ -169,13 +170,13 @@ export function TenantDetailView() {
           }
         >
           <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Item term={t("businessName")}>{biz.business_name}</Item>
-            <Item term={t("registeredName")}>{biz.legal_name || "—"}</Item>
-            <Item term={t("taxNumber")}>{biz.tax_number || "—"}</Item>
-            <Item term={t("phone")}>{biz.phone || "—"}</Item>
-            <Item term={t("email")}>{biz.email || "—"}</Item>
-            <Item term={t("vatRegistered")}>{biz.vat_registered ? t("yes") : t("no")}</Item>
-            <Item term={t("owner")}>
+            <DetailItem term={t("businessName")}>{biz.business_name}</DetailItem>
+            <DetailItem term={t("registeredName")}>{biz.legal_name || "—"}</DetailItem>
+            <DetailItem term={t("taxNumber")}>{biz.tax_number || "—"}</DetailItem>
+            <DetailItem term={t("phone")}>{biz.phone || "—"}</DetailItem>
+            <DetailItem term={t("email")}>{biz.email || "—"}</DetailItem>
+            <DetailItem term={t("vatRegistered")}>{biz.vat_registered ? t("yes") : t("no")}</DetailItem>
+            <DetailItem term={t("owner")}>
               {biz.owner ? (
                 <>
                   {biz.owner.full_name}
@@ -202,8 +203,8 @@ export function TenantDetailView() {
               ) : (
                 "—"
               )}
-            </Item>
-            <Item term={t("joined")}>{d.adDay(biz.created_at)}</Item>
+            </DetailItem>
+            <DetailItem term={t("joined")}>{d.adDay(biz.created_at)}</DetailItem>
           </dl>
         </Panel>
 

@@ -147,7 +147,8 @@
       "mfa_disabled": "Two-step turned off",
       "mfa_recovery_used": "Recovery code used",
       "mfa_reset": "Two-step reset",
-      "renewal_reminder": "Renewal reminder"
+      "renewal_reminder": "Renewal reminder",
+      "website_request": "New website request"
     },
     "PlatformRole": {
       "PLATFORM_SUPER_ADMIN": "Super admin",

@@ -147,7 +147,8 @@
       "mfa_disabled": "दुई-चरण बन्द भयो",
       "mfa_recovery_used": "रिकभरी कोड प्रयोग भयो",
       "mfa_reset": "दुई-चरण रिसेट",
-      "renewal_reminder": "नवीकरणको सम्झना"
+      "renewal_reminder": "नवीकरणको सम्झना",
+      "website_request": "वेबसाइटको नयाँ अनुरोध"
     },
     "PlatformRole": {
       "PLATFORM_SUPER_ADMIN": "सुपर एडमिन",
