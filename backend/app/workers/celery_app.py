@@ -47,6 +47,7 @@ celery_app.conf.update(
         "leads-followups-due": {"task": "leads.followups_due", "schedule": 300.0},
         "followups-suggest": {"task": "followups.suggest", "schedule": 900.0},
         "channels-health-check": {"task": "channels.check_health", "schedule": crontab(hour=3, minute=0)},
+        "website-clean-up": {"task": "website.clean_up", "schedule": crontab(hour=2, minute=30)},
         "subscriptions-recompute-statuses": {
             "task": "subscriptions.recompute_statuses",
             "schedule": crontab(hour=0, minute=15),

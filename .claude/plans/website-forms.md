@@ -1,6 +1,6 @@
 # Part B: website forms that really send
 
-**Status, 29 December 2026:** B1 and B2 are committed on branch `feature/website-forms`. B3 is built and tested, waiting for review. The migration is not yet applied to the development database.
+**Status, 29 December 2026:** B1 to B3 are committed on branch `feature/website-forms`, and the migration is applied to the development database. B4 is built and tested, waiting for review.
 
 **Goal:** the contact form, the "Delete your data" form and "Check your request" work, and our team handles the requests in the admin console.
 
@@ -9,6 +9,8 @@
 - Personal details in a deletion request are cleared 90 days after it is closed. Code, status and dates stay as proof.
 - The deletion form gets one new required field: a phone or email where we can reach the person.
 - A contact request is New or Handled, with a private staff note.
+- All platform staff, Support too, handle both kinds of request.
+- The alert email goes to the support email in admin Settings.
 
 ## Database model
 
@@ -82,7 +84,6 @@ One migration, `0017`, and one new file, `backend/app/models/requests.py`. Both 
 7. **B7. Papers:** how to delete a person's data by hand, the privacy text (what we keep and how long), and `PUBLIC_PAGES.md`.
 
 ## I will ask when we reach them
-- Before B4: may Support staff handle requests, or only admins? And which address gets the alert email?
 - Before B6: a form adds about 43 KB, so these two pages pass their 207.5 KB limit. Is 255.5 KB, as for the log in pages, fine?
 
 ## Before we start

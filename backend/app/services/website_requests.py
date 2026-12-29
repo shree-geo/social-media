@@ -6,22 +6,29 @@ answers with one status. It never gives back what a person wrote.
 
 import re
 import secrets
-from datetime import UTC, datetime
-from typing import Any
+import uuid
+from datetime import UTC, datetime, timedelta
+from typing import Any, Literal
 
-from sqlalchemy import select
+from dateutil.relativedelta import relativedelta
+from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.ids import new_id
-from app.models import ContactRequest, DeletionRequest
+from app.models import ContactRequest, DeletionRequest, PlatformSetting
 from app.schemas.website import ContactRequestIn, DeletionRequestIn
 from app.services import rate_limit
 from app.services.idempotency import IdempotencyKeyReused
+from app.services.mail import outbox
 
 SENDS_PER_ADDRESS = 5
 SENDS_PER_PERSON = 3
 CHECKS_PER_ADDRESS = 20
+
+KEEP_CONTACT = relativedelta(months=12)  # counted from the day it arrived
+KEEP_DETAILS = timedelta(days=90)  # counted from the day a deletion request was closed
 
 # Without 0, O, 1, I and L, so a code can be read out on the phone.
 _ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
@@ -74,15 +81,37 @@ async def _add_once[T: ContactRequest | DeletionRequest](
     return row
 
 
-async def add_contact(session: AsyncSession, body: ContactRequestIn, *, key: str, address: str) -> None:
+async def _alert(
+    session: AsyncSession, kind: Literal["contact", "deletion"], request_id: uuid.UUID
+) -> uuid.UUID | None:
+    """Queue one email to our support address: that something came, never who wrote or what."""
+    settings = await session.get(PlatformSetting, 1)
+    if settings is None or not settings.support_email:
+        return None  # it still waits in the admin console
+    return await outbox.queue(
+        session,
+        kind="website_request",
+        to_email=settings.support_email,
+        params={"request": kind, "link": f"{get_settings().app_base_url}/admin/requests?tab={kind}"},
+        dedupe_key=f"website_request:{request_id}",
+    )
+
+
+async def add_contact(session: AsyncSession, body: ContactRequestIn, *, key: str, address: str) -> uuid.UUID | None:
+    """Returns the alert email to dispatch after the commit, if one was queued."""
     wrote = body.model_dump(exclude={"website"})
-    await _add_once(session, ContactRequest, key, wrote, {}, body.phone, address)
+    row = await _add_once(session, ContactRequest, key, wrote, {}, body.phone, address)
+    return await _alert(session, "contact", row.id)
 
 
-async def add_deletion(session: AsyncSession, body: DeletionRequestIn, *, key: str, address: str) -> str:
+async def add_deletion(
+    session: AsyncSession, body: DeletionRequestIn, *, key: str, address: str
+) -> tuple[str, uuid.UUID | None]:
+    """Returns the code, and the alert email to dispatch after the commit."""
     wrote = body.model_dump(exclude={"website"})
     extra = {"code": new_code(), "source": "form"}
-    return (await _add_once(session, DeletionRequest, key, wrote, extra, body.contact, address)).code
+    row = await _add_once(session, DeletionRequest, key, wrote, extra, body.contact, address)
+    return row.code, await _alert(session, "deletion", row.id)
 
 
 async def add_meta_deletion(session: AsyncSession) -> DeletionRequest:
@@ -97,3 +126,18 @@ async def deletion_status(session: AsyncSession, typed: str, *, address: str) ->
     await rate_limit.check("website_code", address, limit=CHECKS_PER_ADDRESS)
     found = await session.execute(select(DeletionRequest.status).where(DeletionRequest.code == clean_code(typed)))
     return found.scalar_one_or_none() or "unknown"
+
+
+async def clean_up(session: AsyncSession, *, now: datetime | None = None) -> tuple[int, int]:
+    """Daily: how many contact requests were deleted, and how many closed deletion requests were emptied."""
+    now = now or datetime.now(UTC)
+    old = await session.execute(
+        delete(ContactRequest).where(ContactRequest.created_at < now - KEEP_CONTACT).returning(ContactRequest.id)
+    )
+    emptied = await session.execute(
+        update(DeletionRequest)
+        .where(DeletionRequest.closed_at < now - KEEP_DETAILS, DeletionRequest.details_cleared_at.is_(None))
+        .values(identifier=None, contact=None, shop_name=None, staff_note=None, details_cleared_at=now)
+        .returning(DeletionRequest.id)
+    )
+    return len(old.all()), len(emptied.all())

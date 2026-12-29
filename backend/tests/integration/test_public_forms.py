@@ -75,7 +75,7 @@ async def test_deletion_request_gives_a_code_that_answers_only_the_status(
     make_client: ClientFactory, platform_db: AsyncEngine
 ) -> None:
     visitor, key = await _visitor(make_client), uuid.uuid4().hex
-    body = _deletion(who="customer", shop_name="Rajan Shoes", contact="Sita@example.com")
+    body = _deletion(who="customer", shop_name="Rajan Shoes", contact=f"Sita{secrets.token_hex(4)}@example.com")
     first, again = await _send(visitor, DELETION, body, key), await _send(visitor, DELETION, body, key)
     assert first.status_code == again.status_code == 201, first.text
     code = first.json()["code"]

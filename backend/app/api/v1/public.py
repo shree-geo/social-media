@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Header, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +19,7 @@ from app.schemas.platform import SiteContact
 from app.schemas.website import ContactRequestIn, DeletionCode, DeletionCodeIn, DeletionRequestIn, DeletionStatusOut
 from app.services import website_requests
 from app.services.idempotency import validate_key
+from app.services.mail import outbox
 from app.services.rate_limit import client_address
 
 router = APIRouter(prefix="/public", tags=["public"])
@@ -65,23 +66,25 @@ async def site(response: Response) -> SiteContact:
 
 @router.post("/contact-requests", status_code=204)
 async def send_contact_request(
-    body: ContactRequestIn, request: Request, idempotency_key: IdempotencyKey = None
+    body: ContactRequestIn, request: Request, background: BackgroundTasks, idempotency_key: IdempotencyKey = None
 ) -> None:
     key = validate_key(idempotency_key)
     _refuse_programs(body)
     async with _session() as session:
-        await website_requests.add_contact(session, body, key=key, address=client_address(request))
+        alert = await website_requests.add_contact(session, body, key=key, address=client_address(request))
+    background.add_task(outbox.dispatch, alert)
 
 
 @router.post("/deletion-requests", status_code=201)
 async def send_deletion_request(
-    body: DeletionRequestIn, request: Request, idempotency_key: IdempotencyKey = None
+    body: DeletionRequestIn, request: Request, background: BackgroundTasks, idempotency_key: IdempotencyKey = None
 ) -> DeletionCode:
     """Gives the code to keep. It is the only way to ask about the request later."""
     key = validate_key(idempotency_key)
     _refuse_programs(body)
     async with _session() as session:
-        code = await website_requests.add_deletion(session, body, key=key, address=client_address(request))
+        code, alert = await website_requests.add_deletion(session, body, key=key, address=client_address(request))
+    background.add_task(outbox.dispatch, alert)
     return DeletionCode(code=code)
 
 

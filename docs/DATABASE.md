@@ -509,6 +509,8 @@ erDiagram
 - `deletion_requests.code` is unique, random and in capital letters. The website answers it with the status only.
 - `handled_at` is set only while a contact request is `handled`; `closed_at` only while a deletion request is `done` or `refused`.
 - `details_cleared_at` can be set only on a closed request whose personal details are empty.
+- Our whole platform team handles them (`api/v1/platform/website_requests.py`). A finished request (from Meta, or already emptied) cannot be changed; `refused` needs a staff note with the reason.
+- Each new request queues one email to the support address in the admin Settings, with no personal details. Without that address nobody is emailed.
 - Meta's callback adds its request as `done`, because it removes the Facebook user id at once. Meta gets the code without dashes (it asks for letters and digits only).
 - Codes given to Meta users before 0017 were copied from `audit_logs` as `done`.
 - Never write names, phones or messages from these tables to `audit_logs`: it cannot be edited. Write the request id and the status change.
@@ -1236,7 +1238,7 @@ Applied by a dedicated seed command (idempotent), not by migrations:
 | `idempotency_keys` | 24 hours |
 | `refresh_tokens`, `auth_tokens`, invitations | deleted 30 days after expiry/revocation |
 | `audit_logs` | ≥ 3 years (configurable); later moved to monthly partitions / cold storage |
-| `contact_requests` | 12 months, then deleted (daily job, planned) |
-| `deletion_requests` | kept as proof; personal details and staff note emptied 90 days after closing (daily job, planned) |
+| `contact_requests` | 12 months, then deleted (daily job `website.clean_up`) |
+| `deletion_requests` | kept as proof; personal details and staff note emptied 90 days after closing (same job) |
 | messages, orders, invoices, payments | tenant lifetime; deleted/anonymized by tenant deletion workflow (spec §28) |
 | Cancelled tenant data | retained N days (config, default 90) after cancellation, then deletion workflow |
