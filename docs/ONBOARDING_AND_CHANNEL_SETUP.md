@@ -3,7 +3,7 @@
 How a new SME goes from "just signed with us" to "receiving Facebook and WhatsApp messages in the inbox", step by step. Covers what our team does, what the SME does, what the SME must have ready, what each wizard screen shows, what happens behind the scenes, and what to do when something goes wrong.
 
 > **Status:** MVP 1 plan, v0.1 (2026-10-28).
-> **In MVP 1:** admin-created accounts, first-login password change, setup checklist, **Facebook Messenger wizard**, **WhatsApp wizard**, channel health, disconnect/reconnect, assisted setup.
+> **In MVP 1:** admin-created accounts, one-time link to choose a password, setup checklist, **Facebook Messenger wizard**, **WhatsApp wizard**, channel health, disconnect/reconnect, assisted setup.
 > Related: spec §40–§42, [`ARCHITECTURE.md`](ARCHITECTURE.md) §7 and §9, [`DATABASE.md`](DATABASE.md) §5 and §7.
 
 ---
@@ -16,9 +16,9 @@ How a new SME goes from "just signed with us" to "receiving Facebook and WhatsAp
  0. Meta app ready (one-time, §2)
  1. Create tenant + package + dates
  2. Create Owner login
-    → temporary password generated
- 3. Share login details with SME  ─────────▶  4. Log in with temporary password
-    (phone / WhatsApp / email)                5. Forced: set a new password
+    → one-time link made (7 days)
+ 3. Email the link, or send it   ─────────▶  4. Open the link
+    on WhatsApp                               5. Choose a password, then log in
                                               6. Setup checklist appears
                                               7. Confirm business details
                                               8. Connect Facebook Page   (wizard A)
@@ -110,58 +110,41 @@ Platform Admin Console → **Tenants → New tenant**:
 
 **Login ID = email address.** (Phone-number login is post-MVP.) If the owner has no email, our team helps create one before onboarding — email is needed for password reset and important notices.
 
-### 3.2 Login details are generated
+### 3.2 A login link is made
 
 On **Create**, the system:
 
 1. Creates the tenant, subscription, the Owner user and the OWNER membership in one transaction.
-2. Generates a **temporary password** (14 characters, random, easy to read — no `0/O/1/l`).
-3. Shows it **once** to the admin:
-
-```text
-┌ Login details for Ram Sharma ───────────────────────────┐
-│ Login page:   https://app.<domain>/login                 │
-│ Email:        owner@sharmafurniture.com                  │
-│ Temporary password:  Kq7m-Rt4x-Wp9z      [Copy]          │
-│ Valid until:  2026-11-04 (7 days)                        │
-│                                                          │
-│ [Copy message for WhatsApp]  [Email login details]       │
-│ This password will not be shown again.                   │
-└──────────────────────────────────────────────────────────┘
-```
-
-"Copy message for WhatsApp" copies a ready-made bilingual message (English + Nepali) with the link, email and temporary password, so the admin can paste it to the SME.
+2. Makes a **one-time link** to `/set-password`. It works once, for 7 days. Only the hash of its token is stored.
+3. Emails the link, and shows it **once** to the admin with **Copy WhatsApp message** and **Copy link only**. When no email can be sent, the admin sends the message.
 
 Rules:
 
-- Stored only as an Argon2id hash; flagged `must_change_password = true`, `temp_password_expires_at = now + 7 days`.
-- If it expires or is lost: admin clicks **Reset login → Generate new temporary password** (old one stops working immediately). Audit-logged.
-- Admins never see or set the SME's real password.
+- If the link expires or is lost: admin clicks **Reset login**. That makes a new link and the old one stops working at once. Audit-logged.
+- Admins never see or set the SME's password.
 
-### 3.3 SME first login → forced password change
+### 3.3 SME first login
 
 ```text
-Login (email + temporary password)
+Open the link → /set-password
+   "Choose your password"  (at least 10 characters, not a common password), typed twice
    ↓
-"Welcome, Ram! Please set your own password"   ← the only screen allowed
-   New password  [            ]  ✓ at least 10 characters
-   Confirm       [            ]  ✓ not a common password
-   [Set password]
+All other sessions of that person end, the link is used up
    ↓
-All other sessions revoked, temporary password invalidated
-   ↓
-"Verify your email" banner (one click link sent to the email) — not blocking
+/login with email + new password (+ two-step code if it is on)
    ↓
 Setup checklist
 ```
 
-Backend enforcement: while `must_change_password = true`, every API call except `change-password`, `me` and `logout` returns `403 password_change_required`. The frontend only shows the change-password screen.
+- **Email address:** a link that came by email proves the address. When the admin sent the link another way, a "confirm your email" link (3 days) is emailed. It does not block anything.
+- **Forgot password:** `/forgot-password` emails a link that works once, for 1 hour. The page always gives the same answer, so nobody can find out who has an account.
+- **Password policy:** minimum 10 characters, checked against a list of common passwords, no forced complexity rules.
 
-Password policy: minimum 10 characters, checked against a common/breached-password list, no forced complexity rules. Email verification is needed before "forgot password" works for that account.
+**Temporary passwords** are used only for the first platform admin (made by the seed) and older accounts. While `must_change_password = true`, every API call except `change-password`, `me` and `logout` returns `403 password_change_required`, and the frontend only shows `/change-password`.
 
 ### 3.4 Staff accounts
 
-The Owner (or an Admin) adds staff the same way: **Settings → Users → Add user** → name, email, role → temporary password shown once with "Copy message for WhatsApp" → staff must change it at first login. Plan limit `max_users` is checked first.
+The Owner (or an Admin) adds staff the same way: **Settings → Users → Add user** → name, email, role → the same one-time link, by email or "Copy WhatsApp message" → staff choose their own password with it. Plan limit `max_users` is checked first.
 
 ---
 
@@ -493,9 +476,9 @@ Added to `DATABASE.md`:
 ## 12. API additions
 
 ```text
-POST /api/v1/auth/change-password                       (also used for forced first change)
-POST /api/v1/platform/tenants/{id}/owner/reset-login    → new temporary password (shown once)
-POST /api/v1/users                                       → returns temporary password once
+POST /api/v1/auth/change-password                       (also the forced first change of older accounts)
+POST /api/v1/platform/tenants/{id}/owner/reset-login    → new one-time link (shown once)
+POST /api/v1/users                                       → returns the one-time link once
 
 GET  /api/v1/onboarding/checklist
 POST /api/v1/onboarding/checklist/dismiss
@@ -516,8 +499,8 @@ POST /api/v1/webhooks/meta/data-deletion                 (signed_request → con
 
 ## 13. Acceptance criteria for MVP 1 (this part)
 
-1. Platform admin can create a tenant with package and dates and an Owner login; the temporary password is shown once and expires in 7 days.
-2. The Owner cannot do anything except change the password until it is changed; old temporary password then stops working.
+1. Platform admin can create a tenant with package and dates and an Owner login; the one-time link is shown once and expires in 7 days.
+2. The Owner chooses a password with the link; the link then stops working.
 3. The setup checklist shows after first login and updates automatically.
 4. An Owner with a Page they fully control can connect it in ≤ 5 minutes **without our help**, and a test message sent to the Page appears in the Inbox within 10 seconds.
 5. An Owner with a fresh number can connect WhatsApp in ≤ 10 minutes without our help, and a test message appears in the Inbox within 10 seconds; a reply from the Inbox reaches the phone.
@@ -536,7 +519,7 @@ POST /api/v1/webhooks/meta/data-deletion                 (signed_request → con
 | Phase (spec §54) | Work in this area |
 |---|---|
 | **Phase 0 — start now, runs in parallel** | §2 items 1–4, 8, 9; app review submissions as soon as the flows work in dev mode; Tech Provider application |
-| Phase 1 — Foundation | admin tenant creation, temporary password + forced change, staff users, checklist skeleton |
+| Phase 1 — Foundation | admin tenant creation, one-time login link, staff users, checklist skeleton |
 | Phase 2 — Customer + Inbox | webhook framework, setup-session framework, channel cards/health model |
 | **Phase 3 — Facebook Messenger** | Wizard A, deauthorize/data-deletion callbacks, health checks, help pages; record app-review screencast |
 | **Phase 4 — WhatsApp** | Wizard B (new number + coexistence), register/PIN, display-name status, help pages; record app-review screencast; Tech Provider go-live |

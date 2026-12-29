@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
+import { routes } from "@/config/routes";
 import { phoneDigits, useSiteContact } from "@/lib/site-contact";
 
 const LINK = "text-primary underline";
@@ -30,7 +31,7 @@ export function ReachUs({ linkClassName = LINK }: { linkClassName?: string }) {
     <>
       {t.rich("reachPage", {
         link: (c) => (
-          <Link href="/contact" className={linkClassName}>
+          <Link href={routes.contact} className={linkClassName}>
             {c}
           </Link>
         ),

@@ -293,10 +293,11 @@ A tenant user can belong to more than one tenant (e.g. an accountant serving sev
 Full user-facing flow: [`ONBOARDING_AND_CHANNEL_SETUP.md`](ONBOARDING_AND_CHANNEL_SETUP.md) §3.
 
 1. Platform admin creates the tenant, subscription and the Owner user (login = email).
-2. System generates a random **temporary password** (14 chars), stores only its Argon2id hash, sets `must_change_password = true` and `temp_password_expires_at = now + 7 days`, and shows it to the admin **once** (copy-for-WhatsApp message or email).
-3. Owner logs in. While `must_change_password` is true, every endpoint except `change-password`, `me` and `logout` returns `403 password_change_required`.
-4. After the change: all sessions are revoked, the temporary password is invalid, and an email verification link is sent (needed before password reset works).
-5. Owner/Admin add staff the same way. Platform admin can **reset login** (new temporary password; old one invalid immediately). All steps audit-logged.
+2. System makes a **one-time link** to `/set-password` (7 days, only the hash of its token is stored), emails it, and shows it to the admin **once** (copy-for-WhatsApp message).
+3. Owner opens the link and chooses a password. All sessions of that person end, the link is used up, and the Owner logs in.
+4. A link that came by email also confirms the email address; otherwise a "confirm your email" link is sent.
+5. Owner/Admin add staff the same way. Platform admin can **reset login** (new link; old one invalid immediately). All steps audit-logged.
+6. Temporary passwords are used only for the first platform admin (seed) and older accounts: while `must_change_password` is true, every endpoint except `change-password`, `me` and `logout` returns `403 password_change_required`.
 
 No public registration endpoint in the MVP.
 
@@ -757,12 +758,12 @@ Implementation notes:
 
 - Next.js (latest stable at scaffold time), App Router, TypeScript strict, Tailwind, shadcn/ui, TanStack Query, React Hook Form + Zod.
 - **Client-rendered app shell.** Data is fetched from the browser directly to `/api/*` on the same origin, with cookies. The Next.js server does not proxy API calls or hold tokens — there is no backend-for-frontend layer to secure.
-- `proxy.ts` only redirects users without a session cookie to the login page; real authorization is always the API's job.
+- There is no `proxy.ts`. The app shell asks `/api/v1/auth/me` and goes to the login page when the API answers 401; real authorization is always the API's job.
 - Permissions from `/api/v1/auth/me` hide UI the user can't use (UX only).
 - Shared Zod schemas mirror the OpenAPI schema; TypeScript API types are generated from OpenAPI (`openapi-typescript`) in CI so frontend and backend can't drift.
 - **Mobile first:** inbox, order creation, delivery and payment recording are designed for phone screens first. Installable **PWA** (manifest + service worker for the app shell; no offline data in MVP).
 - Times stored UTC, displayed in the tenant timezone (default Asia/Kathmandu); optional Bikram Sambat date display.
-- Languages: English UI in MVP; strings go through an i18n layer so Nepali can be added.
+- Languages: English and Nepali, with next-intl. Text is in `frontend/locales/`; the choice is a `locale` cookie, not part of the address.
 
 ### Main screens (MVP)
 
@@ -787,7 +788,7 @@ Platform admin: Tenants · Subscriptions (expiring / grace / expired) · Subscri
 
 - **Logs:** structured JSON to stdout (`structlog`): `timestamp, level, msg, request_id, correlation_id, tenant_id, user_id, route, status, duration_ms`. Secret redaction filter. No customer message bodies in logs.
 - **Request id:** accepted from `X-Request-ID` (validated) or generated; returned in responses and error bodies; propagated into Celery tasks as `correlation_id`.
-- **Errors:** Sentry SDK (backend, worker, frontend), with PII scrubbing; enabled when `SENTRY_DSN` is set.
+- **Errors:** planned, not built: Sentry SDK (backend, worker, frontend) with PII scrubbing. The `SENTRY_DSN` setting exists but nothing reads it yet.
 - **Metrics:** Prometheus endpoint (internal only): HTTP latency/status, webhook receive/process counts and lag, queue depth, task failures, outbound send success/failure per provider, active SSE connections.
 - **Tracing:** OpenTelemetry instrumentation for FastAPI, SQLAlchemy, httpx, Celery; exporter configured by env (off by default).
 - **Health:**
@@ -813,7 +814,7 @@ Detailed in `SECURITY.md` (to be written). Architectural controls:
 | Webhooks | HMAC-SHA256 signature, raw-body verification, idempotency, size limits |
 | SSRF | only allowlisted Meta hosts for outbound calls; user-supplied URLs are never fetched in MVP |
 | Files | MIME sniffing, size limits, random object keys, private bucket, signed URLs, scanner hook |
-| Headers | HSTS, CSP, X-Content-Type-Options, Referrer-Policy, frame-ancestors none |
+| Headers | HSTS, X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY; CSP on API answers only, **not yet on web pages** |
 | Secrets | env/secret manager only, encrypted credentials, redacted logs, `.env` never committed |
 | Privacy | data minimization, retention jobs, customer/tenant export and deletion workflows (spec §28) |
 

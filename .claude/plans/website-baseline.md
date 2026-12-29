@@ -24,6 +24,8 @@ JavaScript is every script in the page's HTML, gzip, without the old-browser fil
 | `/login` | 66.5 / 77.9 KB | 12.8 / 14.2 KB |
 | `/admin/login` | 66.5 / 77.8 KB | not changed: it shares its layout with the whole admin console |
 
+**After Step 11** (new script, reads about 6 KB higher than the Step 9 one): `/` 208.5 KB, `/about` 204.9 KB, `/contact` 207.1 KB, `/privacy` and `/terms` 204.5 KB, `/data-deletion` 206.2 KB, shop log in pages 251.6 KB, `/admin/login` 256.5 KB.
+
 ## Lighthouse 13.9.1, phone setting, on the laptop (middle of 3 runs)
 
 | Page | Performance | Accessibility | Largest content | Layout shift | Blocking time |

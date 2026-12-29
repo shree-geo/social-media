@@ -6,6 +6,8 @@ Decisions so far: Teal, Coral and Mist palette; Classic Peak logo; Radix UI; sha
 
 **Update 2026-12-28:** the Teal, Coral and Mist palette and the Classic Peak logo described below were replaced by Brick, Sky, Marigold and Cream and the Kendra logo (how-to: `docs/BRANDING.md`; the finished rebrand plan was removed, it is in git history). The Stage 1 notes are kept as history; `scripts/build-brand-icons.mjs` mentioned below no longer exists (the brand is final and the kit files are used directly). The admin console no longer has its own navy menu.
 
+**Update 2026-12-29:** the public and log in pages have a new design. Plan and decisions: `.claude/plans/website-ui.md`; how to change things: `docs/PUBLIC_PAGES.md`.
+
 Issue-level status lives in `docs/ui-ux-tracker.md`; brand how-to in `docs/BRANDING.md`.
 
 Each stage below needs your approval before I start. I implement, verify (ESLint, tsc, build, browser) and commit, one stage at a time.

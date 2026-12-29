@@ -33,7 +33,3 @@ export function Alert({
     </div>
   );
 }
-
-export function ErrorBanner({ message }: { message: string | null }) {
-  return message ? <Alert tone="error">{message}</Alert> : null;
-}
