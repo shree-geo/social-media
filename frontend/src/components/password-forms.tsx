@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Button, buttonClass } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
@@ -10,6 +10,7 @@ import { Field } from "@/components/molecules/form-fields";
 import { PasswordInput } from "@/components/password-input";
 import { brand } from "@/config/brand";
 import { routes } from "@/config/routes";
+import { useHydrated } from "@/hooks/use-hydrated";
 import type { Realm } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { focusOnShow } from "@/lib/focus";
@@ -29,6 +30,16 @@ function AuthTitle({ title, children }: { title: string; children?: ReactNode })
       {children && <p className="mt-2.5 text-site-body text-ink-muted">{children}</p>}
     </>
   );
+}
+
+/** `post`, so the browser never writes a password into the page address, even if our code did not load. */
+function AuthForm(props: Omit<ComponentProps<"form">, "method" | "noValidate" | "className">) {
+  return <form method="post" noValidate className="mt-8 space-y-5" {...props} />;
+}
+
+/** Waits for the page to be ready: pressed earlier, the browser itself would send the form, not our code. */
+function SubmitButton(props: Omit<ComponentProps<typeof Button>, "type" | "size" | "disabled">) {
+  return <Button type="submit" size="site" disabled={!useHydrated()} {...props} />;
 }
 
 /** Small text under a line, below the form: what to do when you cannot go on. */
@@ -53,7 +64,7 @@ export function LoginForm({ realm }: { realm: Realm }) {
   return (
     <>
       <AuthTitle title={shop ? t("loginTitle") : t("adminLoginTitle")}>{!shop && t("adminLoginIntro")}</AuthTitle>
-      <form onSubmit={submitPassword} noValidate className="mt-8 space-y-5">
+      <AuthForm onSubmit={submitPassword}>
         {error && <Alert size="site">{error}</Alert>}
         <Field
           size="site"
@@ -73,14 +84,14 @@ export function LoginForm({ realm }: { realm: Realm }) {
           {...form.register("password")}
         />
         <div className={ACTIONS}>
-          <Button type="submit" size="site" loading={isSubmitting}>
+          <SubmitButton loading={isSubmitting}>
             {t("logIn")}
-          </Button>
+          </SubmitButton>
           <Link href={PATHS[realm].forgotPage} className={ACTION_LINK}>
             {t("forgotLink")}
           </Link>
         </div>
-      </form>
+      </AuthForm>
       {shop && (
         <AuthHelpText>
           <p>{t("firstTime")}</p>
@@ -103,7 +114,7 @@ function CodeForm({ code, error, shop }: { code: ReturnType<typeof useLogin>["co
   return (
     <div data-step="code">
       <AuthTitle title={recovery ? t("twoStepTitle") : t("codeTitle")}>{recovery ? t("recoveryIntro") : t("codeIntro", { brand: brand.name })}</AuthTitle>
-      <form onSubmit={code.submit} noValidate className="mt-8 space-y-5">
+      <AuthForm onSubmit={code.submit}>
         {error && <Alert size="site">{error}</Alert>}
         <Field
           key={recovery ? "recovery" : "app"}
@@ -120,14 +131,14 @@ function CodeForm({ code, error, shop }: { code: ReturnType<typeof useLogin>["co
           style={recovery ? undefined : { letterSpacing: "0.4em" }}
         />
         <div className={ACTIONS}>
-          <Button type="submit" size="site" loading={code.busy}>
+          <SubmitButton loading={code.busy}>
             {t("continue")}
-          </Button>
+          </SubmitButton>
           <button type="button" onClick={code.cancel} className={ACTION_LINK}>
             {t("backToLogin")}
           </button>
         </div>
-      </form>
+      </AuthForm>
       <AuthHelpText>
         <p>{recovery ? switchKind(t("useAuthenticator")) : t.rich("lostPhone", { link: switchKind })}</p>
         {shop && <p>{t.rich("noCodes", { link: contactLink })}</p>}
@@ -161,7 +172,7 @@ export function ForgotPasswordForm({ realm }: { realm: Realm }) {
           </div>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+        <AuthForm onSubmit={submit}>
           {error.form && <Alert size="site">{error.form}</Alert>}
           <Field
             size="site"
@@ -177,12 +188,12 @@ export function ForgotPasswordForm({ realm }: { realm: Realm }) {
             error={error.field}
           />
           <div className={ACTIONS}>
-            <Button type="submit" size="site" loading={busy}>
+            <SubmitButton loading={busy}>
               {t("sendLink")}
-            </Button>
+            </SubmitButton>
             {back}
           </div>
-        </form>
+        </AuthForm>
       )}
       {realm === "tenant" && (
         <AuthHelpText>
@@ -262,7 +273,7 @@ export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "
           b: (chunks) => <strong className="font-semibold wrap-anywhere text-ink">{chunks}</strong>,
         })}
       </AuthTitle>
-      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+      <AuthForm onSubmit={submit}>
         {error && <Alert size="site">{error}</Alert>}
         <PasswordInput
           size="site"
@@ -273,10 +284,10 @@ export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "
           {...form.register("new_password")}
         />
         <PasswordInput size="site" label={t("typeAgain")} autoComplete="new-password" error={errors.confirm?.message} {...form.register("confirm")} />
-        <Button type="submit" size="site" loading={isSubmitting}>
+        <SubmitButton loading={isSubmitting}>
           {t("savePassword")}
-        </Button>
-      </form>
+        </SubmitButton>
+      </AuthForm>
       {realm === "tenant" && (
         <AuthHelpText>
           <p>{t("neverAsk")}</p>
@@ -316,7 +327,7 @@ function ChangePasswordForm({ realm, firstLogin }: { realm: Realm; firstLogin: b
   return (
     <>
       <AuthTitle title={firstLogin ? t("setOwnTitle") : t("changeTitle")}>{firstLogin ? t("tempIntro") : t("changeIntro")}</AuthTitle>
-      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+      <AuthForm onSubmit={submit}>
         {error && <Alert size="site">{error}</Alert>}
         <PasswordInput
           size="site"
@@ -340,10 +351,10 @@ function ChangePasswordForm({ realm, firstLogin }: { realm: Realm; firstLogin: b
           error={errors.confirm?.message}
           {...form.register("confirm")}
         />
-        <Button type="submit" size="site" loading={isSubmitting}>
+        <SubmitButton loading={isSubmitting}>
           {t("savePassword")}
-        </Button>
-      </form>
+        </SubmitButton>
+      </AuthForm>
       {realm === "tenant" && (
         <AuthHelpText>
           <p>{t("neverAsk")}</p>

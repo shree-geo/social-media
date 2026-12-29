@@ -12,6 +12,7 @@ from datetime import timedelta
 from fastapi import Request
 from redis.asyncio import Redis
 
+from app.core.client_ip import client_ip
 from app.core.config import get_settings
 from app.core.exceptions import RateLimited
 from app.core.logging import get_logger
@@ -23,12 +24,11 @@ _TIMEOUT = 1.0  # seconds: a slow Redis must not hold up the form
 
 
 def client_address(request: Request) -> str:
-    """Who is calling. Our Nginx always overwrites X-Real-IP; X-Forwarded-For can start with an invented address."""
-    raw = request.headers.get("x-real-ip") or (request.client.host if request.client else "")
-    try:
-        address = ipaddress.ip_address(raw)
-    except ValueError:
-        return raw
+    """Who is calling, for counting."""
+    raw = client_ip(request)
+    if raw is None:
+        return "unknown"
+    address = ipaddress.ip_address(raw)
     if address.version == 6:  # one home or phone gets a whole /64, so count that as one caller
         return str(ipaddress.ip_network((address, 64), strict=False))
     return raw

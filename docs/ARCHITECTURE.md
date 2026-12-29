@@ -809,7 +809,7 @@ Detailed in `SECURITY.md` (to be written). Architectural controls:
 | AuthZ | backend permission dependencies, 404 on foreign ids |
 | CSRF | SameSite cookies + double-submit token |
 | CORS | allowlist; app runs same-origin so CORS is closed by default |
-| Rate limiting | Nginx per IP + Redis per user/tenant/endpoint; strict on auth and webhooks. Public website forms (`services/rate_limit.py`): 5 sends an hour per address, 3 per phone or email, 20 code checks an hour per address |
+| Rate limiting | Nginx per IP + Redis per user/tenant/endpoint; strict on auth and webhooks. Public website forms (`services/rate_limit.py`): 5 sends an hour per address, 3 per phone or email, 20 code checks an hour per address. The address, here and in the activity log, is `X-Real-IP` from our Nginx (`core/client_ip.py`); `X-Forwarded-For` can be invented |
 | Input | Pydantic strict models, max sizes, allowlisted filters, ORM parameterized queries |
 | Webhooks | HMAC-SHA256 signature, raw-body verification, idempotency, size limits |
 | SSRF | only allowlisted Meta hosts for outbound calls; user-supplied URLs are never fetched in MVP |

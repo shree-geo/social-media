@@ -14,6 +14,7 @@ from fastapi import Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.client_ip import client_ip
 from app.core.config import get_settings
 from app.core.database import platform_sessionmaker, runtime_sessionmaker, set_tenant_context
 from app.core.exceptions import AppError, Forbidden, Unauthorized
@@ -57,7 +58,7 @@ class SubscriptionBlocked(AppError):
 
 def request_info(request: Request) -> RequestInfo:
     return RequestInfo(
-        ip=request.client.host if request.client else None,
+        ip=client_ip(request),
         user_agent=request.headers.get("user-agent"),
         request_id=getattr(request.state, "request_id", None),
     )

@@ -138,6 +138,7 @@ export function SecurityPanel({ realm }: { realm: Realm }) {
               {t("cantScan")} <span className="tabular font-semibold break-all text-ink select-all">{setup.secret}</span>
             </p>
             <form
+              method="post"
               className="mt-4"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -163,6 +164,7 @@ export function SecurityPanel({ realm }: { realm: Realm }) {
           </p>
           {proof ? (
             <form
+              method="post"
               className="mt-4 max-w-sm"
               onSubmit={(e) => {
                 e.preventDefault();

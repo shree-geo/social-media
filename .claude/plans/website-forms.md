@@ -1,6 +1,6 @@
 # Part B: website forms that really send
 
-**Status, 29 December 2026:** B1 to B7 are committed on branch `feature/website-forms`, and the migration is applied to the development database. Next: two security fixes (log in and password forms; the address in the activity log).
+**Status, 29 December 2026:** B1 to B7 are committed on branch `feature/website-forms`, and the migration is applied to the development database. The two security fixes after it (log in and password forms; the address in the activity log) are committed too.
 
 **Goal:** the contact form, the "Delete your data" form and "Check your request" work, and our team handles the requests in the admin console.
 
