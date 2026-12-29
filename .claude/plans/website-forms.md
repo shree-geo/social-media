@@ -1,6 +1,6 @@
 # Part B: website forms that really send
 
-**Status, 29 December 2026:** B1 is committed on branch `feature/website-forms`. B2 is built and tested, waiting for review. The migration is not yet applied to the development database.
+**Status, 29 December 2026:** B1 and B2 are committed on branch `feature/website-forms`. B3 is built and tested, waiting for review. The migration is not yet applied to the development database.
 
 **Goal:** the contact form, the "Delete your data" form and "Check your request" work, and our team handles the requests in the admin console.
 

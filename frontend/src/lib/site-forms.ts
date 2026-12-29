@@ -52,6 +52,17 @@ export type DeletionRequest = z.output<typeof deletionSchema>;
 
 export const codeSchema = z.object({ code: z.string().trim().toUpperCase().min(1, "check_codeError").max(MAX.short) });
 
+/**
+ * The code in a link from Meta, as we show it; `null` for anything else, so a made-up link cannot put its own
+ * words on our page. New codes come without dashes (backend/app/api/v1/meta_callbacks.py), older ones are 16 hex digits.
+ */
+export function codeFromMeta(code: unknown): string | null {
+  if (typeof code !== "string") return null;
+  if (/^[0-9a-f]{16}$/.test(code)) return code;
+  const ours = /^MLT([2-9A-HJKMNP-Z]{4})([2-9A-HJKMNP-Z]{4})([2-9A-HJKMNP-Z]{4})$/.exec(code);
+  return ours && ["MLT", ...ours.slice(1)].join("-");
+}
+
 /** `unknown`: we have no request with that code. */
 export type DeletionStatus = "received" | "working" | "done" | "refused" | "unknown";
 

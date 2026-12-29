@@ -509,6 +509,7 @@ erDiagram
 - `deletion_requests.code` is unique, random and in capital letters. The website answers it with the status only.
 - `handled_at` is set only while a contact request is `handled`; `closed_at` only while a deletion request is `done` or `refused`.
 - `details_cleared_at` can be set only on a closed request whose personal details are empty.
+- Meta's callback adds its request as `done`, because it removes the Facebook user id at once. Meta gets the code without dashes (it asks for letters and digits only).
 - Codes given to Meta users before 0017 were copied from `audit_logs` as `done`.
 - Never write names, phones or messages from these tables to `audit_logs`: it cannot be edited. Write the request id and the status change.
 

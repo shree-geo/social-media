@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import en from "../../locales/en/site.json";
 import { ApiError } from "@/lib/api";
-import { codeSchema, contactSchema, deletionSchema, MAX, sendErrorText } from "@/lib/site-forms";
+import { codeFromMeta, codeSchema, contactSchema, deletionSchema, MAX, sendErrorText } from "@/lib/site-forms";
 
 const contact = { name: "Rajan Shah", phone: "9812345678", shop: "", email: "", channels: [], message: "Price?" };
 /** Field and message of each mistake. */
@@ -61,4 +61,12 @@ it("says why sending failed", () => {
   expect(sendErrorText(new ApiError(429, "error", ""))).toBe("sendTooMany");
   expect(sendErrorText(new ApiError(500, "error", ""))).toBe("sendServer");
   expect(sendErrorText(new Error("anything else"))).toBe("sendServer");
+});
+
+it("shows only codes that our server gives to Meta", () => {
+  expect(codeFromMeta("MLT7K4F9Q2MX8TD")).toBe("MLT-7K4F-9Q2M-X8TD");
+  expect(codeFromMeta("0123456789abcdef")).toBe("0123456789abcdef");
+  for (const other of [undefined, ["MLT7K4F9Q2MX8TD"], "", "Call 9800000000 now", "MLT7K4F9Q2MX8T0", "MLT7K4F9Q2MX8TDX"]) {
+    expect(codeFromMeta(other)).toBeNull();
+  }
 });

@@ -6,6 +6,7 @@ answers with one status. It never gives back what a person wrote.
 
 import re
 import secrets
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -82,6 +83,14 @@ async def add_deletion(session: AsyncSession, body: DeletionRequestIn, *, key: s
     wrote = body.model_dump(exclude={"website"})
     extra = {"code": new_code(), "source": "form"}
     return (await _add_once(session, DeletionRequest, key, wrote, extra, body.contact, address)).code
+
+
+async def add_meta_deletion(session: AsyncSession) -> DeletionRequest:
+    """A request that came through Meta. The caller has already removed the data, so it starts as done."""
+    row = DeletionRequest(code=new_code(), source="meta", status="done", closed_at=datetime.now(UTC))
+    session.add(row)
+    await session.flush()
+    return row
 
 
 async def deletion_status(session: AsyncSession, typed: str, *, address: str) -> str:

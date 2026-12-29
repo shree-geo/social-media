@@ -7,6 +7,7 @@ import { brand } from "@/config/brand";
 import { features } from "@/config/features";
 import { loadLegal } from "@/lib/legal";
 import type { Locale } from "@/lib/locale";
+import { codeFromMeta } from "@/lib/site-forms";
 
 import { DeletionRequestLive, DeletionStatusLive } from "./_components/deletion-forms-live";
 
@@ -17,11 +18,10 @@ export async function generateMetadata() {
   return { title: `${title} · ${brand.name}`, description: intro };
 }
 
-/** Meta sends a person here with the code our server gave it. We cannot look the code up yet, so the page only repeats it. */
+/** Meta sends a person here with the code our server gave it. */
 async function FromMeta({ searchParams }: Pick<PageProps<"/data-deletion">, "searchParams">) {
-  const { code } = await searchParams;
-  // Only the form that backend/app/api/v1/meta_callbacks.py makes, so a made-up link cannot put other words here.
-  if (typeof code !== "string" || !/^[0-9a-f]{16}$/.test(code)) return null;
+  const code = codeFromMeta((await searchParams).code);
+  if (!code) return null;
   const t = await getTranslations("Site");
   return (
     <p role="status" className="mb-6.5 rounded-site-box bg-site-quiet px-5 py-4 wrap-anywhere">
