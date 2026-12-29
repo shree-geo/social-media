@@ -1,6 +1,6 @@
 # Part B: website forms that really send
 
-**Status, 29 December 2026:** B1 to B5 are committed on branch `feature/website-forms`, and the migration is applied to the development database. B6 is built and the forms are switched on, waiting for review.
+**Status, 29 December 2026:** B1 to B7 are committed on branch `feature/website-forms`, and the migration is applied to the development database. Next: two security fixes (log in and password forms; the address in the activity log).
 
 **Goal:** the contact form, the "Delete your data" form and "Check your request" work, and our team handles the requests in the admin console.
 
@@ -11,6 +11,7 @@
 - A contact request is New or Handled, with a private staff note.
 - All platform staff, Support too, handle both kinds of request.
 - The alert email goes to the support email in admin Settings.
+- Deleting a customer's data: a written guide and a tested server command (`app.cli delete-customer`), decided in B7.
 - The contact and data deletion pages may use 255.5 KB of JavaScript, as the log in pages do. The other public pages keep 207.5 KB.
 
 ## Database model

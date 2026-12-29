@@ -1,10 +1,11 @@
-"""Operational commands: ``python -m app.cli seed``, ``demo-inbox``, ``connect-whatsapp``."""
+"""Operational commands: ``python -m app.cli seed``, ``demo-inbox``, ``connect-whatsapp``, ``delete-customer``..."""
 
 import argparse
 import asyncio
 import getpass
 import os
 import sys
+import uuid
 
 from app.core.config import get_settings
 from app.core.database import dispose_engines, platform_sessionmaker
@@ -183,6 +184,55 @@ async def _reset_platform_mfa(email: str) -> int:
     return 0
 
 
+async def _find_customer(words: str) -> int:
+    from app.services import erasure
+
+    try:
+        async with platform_sessionmaker()() as session:
+            found = await erasure.find(session, words)
+    except erasure.CannotErase as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    finally:
+        await dispose_engines()
+    for m in found:
+        print(f"{m.customer_id}  {m.shop} | {m.name} | {m.phone or '-'} | {m.email or '-'}")
+    print(f"{len(found)} found." + (" Only the first 50 are shown." if len(found) == 50 else ""))
+    return 0
+
+
+async def _delete_customer(customer_id: uuid.UUID, code: str, confirm: bool) -> int:
+    """Without ``confirm`` everything is rolled back, so the list it prints is what would really go."""
+    from app.services import erasure
+    from app.services.storage import StorageUnavailable
+
+    try:
+        async with platform_sessionmaker()() as session, session.begin() as transaction:
+            erased = await erasure.erase_customer(session, customer_id, code=code)
+            if confirm:
+                await erasure.delete_files(erased)
+            else:
+                await transaction.rollback()
+    except erasure.CannotErase as exc:
+        print(f"Nothing was deleted. {exc}", file=sys.stderr)
+        return 1
+    except StorageUnavailable:
+        print("Nothing was deleted from the database: file storage did not answer. Run it again.", file=sys.stderr)
+        return 1
+    finally:
+        await dispose_engines()
+    print(f"{erased.name}, customer of {erased.shop}")
+    print("Deleted:" if confirm else "Would be deleted:")
+    for what, count in erased.counts.items():
+        print(f"  {count:>5}  {what}")
+    if erased.kept:
+        print("Stays, because the shop needs it for its books:")
+        for what, count in erased.kept.items():
+            print(f"  {count:>5}  {what}")
+    print("Done." if confirm else "NOTHING was deleted yet. Check the name and shop, then add --confirm.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -199,7 +249,17 @@ def main(argv: list[str] | None = None) -> int:
     wa.add_argument("--phone-number-id", required=True, help="Phone number ID (WhatsApp → API Setup)")
     reset = sub.add_parser("reset-platform-mfa", help="clear two-step login for a platform user who lost their phone")
     reset.add_argument("email")
+    find = sub.add_parser("find-customer", help="find a person in every shop, by phone, email or name")
+    find.add_argument("words")
+    erase = sub.add_parser("delete-customer", help="delete a customer's personal data (docs/DELETE_PERSONAL_DATA.md)")
+    erase.add_argument("customer_id", type=uuid.UUID)
+    erase.add_argument("--code", required=True, help="the code of the deletion request, for the activity log")
+    erase.add_argument("--confirm", action="store_true", help="really delete; without it, only show what would go")
     args = parser.parse_args(argv)
+    if args.command == "find-customer":
+        return asyncio.run(_find_customer(args.words))
+    if args.command == "delete-customer":
+        return asyncio.run(_delete_customer(args.customer_id, args.code, args.confirm))
     if args.command == "reset-platform-mfa":
         return asyncio.run(_reset_platform_mfa(args.email))
     if args.command == "seed":

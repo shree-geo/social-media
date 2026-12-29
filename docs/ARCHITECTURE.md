@@ -526,7 +526,7 @@ Design rules:
 - **Concurrency.** Two events for the same new customer can be processed in parallel; identity creation uses `INSERT … ON CONFLICT DO NOTHING` + re-select inside the transaction.
 - **Failures.** Transient errors retry with exponential backoff + jitter (max 8 attempts). After that the event becomes `dead` (dead-letter) and appears in the platform admin "failed events" view with a replay button. Each attempt is recorded in `webhook_event_attempts`.
 - **Unknown accounts.** Events for an unconnected/disconnected account are marked `ignored` and kept for the retention period.
-- Raw payloads are retained 30 days, then the payload is purged (row kept).
+- Raw payloads: purging them after 30 days is planned, not built (DATABASE.md §16).
 
 ### Media
 
@@ -743,7 +743,7 @@ Beat schedule (Asia/Kathmandu):
 | Expiry reminders | daily 09:00 |
 | Re-enqueue stuck webhook events / queued messages | every minute |
 | Channel token health check | daily 03:00 |
-| Purge raw webhook payloads > 30 days, expired idempotency keys, expired tokens | daily 02:00 |
+| Purge raw webhook payloads > 30 days, expired idempotency keys, expired tokens | planned, not built |
 | Usage counters rollover | monthly |
 
 Implementation notes:

@@ -74,6 +74,10 @@ def _get(key: str) -> bytes:
     return body
 
 
+def _delete(key: str) -> None:
+    _client().delete_object(Bucket=get_settings().s3_bucket, Key=key)
+
+
 @dataclass(frozen=True)
 class Stored:
     object_id: uuid.UUID
@@ -121,4 +125,13 @@ async def get(stored: StoredObject) -> bytes:
         return await asyncio.to_thread(_get, stored.object_key)
     except Exception as exc:
         log.warning("storage_get_failed", purpose=stored.purpose, exc_info=True)
+        raise StorageUnavailable() from exc
+
+
+async def delete(key: str) -> None:
+    """Remove the file itself. One that is already gone is fine."""
+    try:
+        await asyncio.to_thread(_delete, key)
+    except Exception as exc:
+        log.warning("storage_delete_failed", exc_info=True)
         raise StorageUnavailable() from exc

@@ -54,6 +54,7 @@
       "CUSTOMER_UPDATED": "Changed a customer",
       "CUSTOMER_MERGED": "Merged two customers",
       "CUSTOMER_UNMERGED": "Undid a customer merge",
+      "CUSTOMER_ERASED": "Deleted a customer's personal data",
       "PRODUCT_CREATED": "Added a product",
       "PRODUCT_UPDATED": "Changed a product",
       "PRODUCT_PHOTO_SET": "Set a product photo",
@@ -94,6 +95,9 @@
       "7": "Settings and subscription"
     },
     "field": {
+      "request": "Request",
+      "messages": "Messages deleted",
+      "orders_kept": "Orders kept",
       "full_name": "Full name",
       "name": "Name",
       "display_name": "Name",

@@ -15,7 +15,16 @@ Each fact is written once, so one change shows everywhere.
 | A colour, text size or spacing | `src/styles/theme.css`. See `docs/BRANDING.md` |
 | A question on the home page | `ask_q…` and `ask_a…` in `site.json`. For a new one, also add its number in `src/app/(site)/_components/questions.tsx` |
 | An error message on a log in page | The text in `auth.json`. Which server code gives which text: `src/lib/auth-errors.ts` |
-| Switch on the contact or deletion form | `src/config/features.ts`. **Not before the backend can receive them** |
+| Switch the contact or deletion form off or on | `src/config/features.ts`. While one is off, the page shows how to call or write instead |
+| A field in those forms, or its rule | `src/lib/site-forms.ts`, **and** the same rule in `backend/app/schemas/website.py` |
+| How many times one person may send | `backend/app/services/website_requests.py` |
+| How long we keep what people send | `KEEP_CONTACT` and `KEEP_DETAILS` in the same file, **and** the privacy policy in both languages |
+
+## The two forms
+
+- What people send is in the admin console, **Requests**. An alert goes to the support email in Settings; while that is empty, nobody gets one.
+- What to do with a request to delete data: [`DELETE_PERSONAL_DATA.md`](DELETE_PERSONAL_DATA.md).
+- These two pages may use 255.5 KB of JavaScript, the other public pages 207.5 KB.
 
 ## Add a page
 

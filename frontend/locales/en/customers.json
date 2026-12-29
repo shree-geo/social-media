@@ -19,7 +19,7 @@
     "listedTwice": "{count, plural, one {# customer may be listed twice} other {# customers may be listed twice}}",
     "mergeHelp": "Keeping one moves all chats, notes and addresses onto it. You can undo this later.",
     "notAvailable": "This customer isn't available",
-    "notAvailableBody": "They may have been merged into another customer record.",
+    "notAvailableBody": "They may have been merged into another customer, or deleted.",
     "customerSince": "Customer since {date}",
     "openChat": "Open chat",
     "twiceTitle": "This customer may be listed twice",

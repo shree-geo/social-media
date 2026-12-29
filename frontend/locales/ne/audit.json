@@ -54,6 +54,7 @@
       "CUSTOMER_UPDATED": "ग्राहकको विवरण बदलियो",
       "CUSTOMER_MERGED": "दुई ग्राहक एउटै बनाइयो",
       "CUSTOMER_UNMERGED": "ग्राहकको मिलाइ उल्ट्याइयो",
+      "CUSTOMER_ERASED": "ग्राहकको व्यक्तिगत डाटा मेटाइयो",
       "PRODUCT_CREATED": "सामान थपियो",
       "PRODUCT_UPDATED": "सामानको विवरण बदलियो",
       "PRODUCT_PHOTO_SET": "सामानको फोटो राखियो",
@@ -94,6 +95,9 @@
       "7": "सेटिङ र सदस्यता"
     },
     "field": {
+      "request": "अनुरोध",
+      "messages": "मेटाइएका म्यासेज",
+      "orders_kept": "राखिएका अर्डर",
       "full_name": "पूरा नाम",
       "name": "नाम",
       "display_name": "नाम",

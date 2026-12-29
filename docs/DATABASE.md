@@ -592,7 +592,7 @@ erDiagram
         text event_type
         uuid tenant_id "set after routing"
         uuid channel_account_id
-        jsonb payload "purged after 30 days"
+        jsonb payload "purge after 30 days is planned"
         timestamptz received_at
         timestamptz processed_at
         text processing_status "received processing processed ignored failed dead"
@@ -1234,11 +1234,12 @@ Applied by a dedicated seed command (idempotent), not by migrations:
 
 | Data | Retention |
 |---|---|
-| `webhook_events.payload` | 30 days, then set to `NULL` (row kept 1 year) |
-| `idempotency_keys` | 24 hours |
-| `refresh_tokens`, `auth_tokens`, invitations | deleted 30 days after expiry/revocation |
+| `webhook_events.payload` | planned: 30 days, then set to `NULL` (row kept 1 year). **No job does this yet**, so it is kept until the customer is deleted |
+| `idempotency_keys` | valid 24 hours; the job that removes old rows is planned |
+| `refresh_tokens`, `auth_tokens`, invitations | planned: deleted 30 days after expiry/revocation |
 | `audit_logs` | ≥ 3 years (configurable); later moved to monthly partitions / cold storage |
 | `contact_requests` | 12 months, then deleted (daily job `website.clean_up`) |
 | `deletion_requests` | kept as proof; personal details and staff note emptied 90 days after closing (same job) |
+| One customer, when they ask | `python -m app.cli delete-customer` ([`DELETE_PERSONAL_DATA.md`](DELETE_PERSONAL_DATA.md)) |
 | messages, orders, invoices, payments | tenant lifetime; deleted/anonymized by tenant deletion workflow (spec §28) |
 | Cancelled tenant data | retained N days (config, default 90) after cancellation, then deletion workflow |
