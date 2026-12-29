@@ -3,7 +3,7 @@
 import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { useTheme } from "@/hooks/use-theme";
+import { useIsDark, useTheme } from "@/hooks/use-theme";
 import { cx } from "@/lib/cx";
 import { THEME_CHOICES, type ThemeChoice } from "@/lib/theme";
 
@@ -50,5 +50,29 @@ export function ThemeSwitch({ tone = "plain", className, labels }: { tone?: keyo
         );
       })}
     </div>
+  );
+}
+
+/** Sun and moon switch: the website and log in pages. The knob follows `data-theme` in CSS, so it is right before the script loads. */
+export function DarkSwitch({ className }: { className?: string }) {
+  const t = useTranslations("Common");
+  const [, setChoice] = useTheme();
+  const dark = useIsDark();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label={t("darkMode")}
+      onClick={() => setChoice(dark ? "light" : "dark")}
+      className={cx("group inline-flex min-h-11 items-center rounded-full", className)}
+    >
+      <span className="block h-8 w-13.5 rounded-full border border-line-strong bg-site-quiet p-0.75 transition-colors group-hover:border-ink">
+        <span className="grid size-6 place-items-center rounded-full bg-ink text-site transition-transform [[data-theme=dark]_&]:translate-x-5.5">
+          <Sun className="size-4 [[data-theme=dark]_&]:hidden" aria-hidden />
+          <Moon className="hidden size-4 [[data-theme=dark]_&]:block" aria-hidden />
+        </span>
+      </span>
+    </button>
   );
 }

@@ -1,35 +1,35 @@
-import { SearchX } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import Link from "next/link";
 
-import { ErrorPanel } from "@/components/molecules/error-panel";
+import { buttonClass } from "@/components/atoms/button";
+import { IntlScope } from "@/components/intl-scope";
+import { MessagePage } from "@/components/templates/message-page";
+import { routes } from "@/config/routes";
 import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = () => pageTitle("page_not_found");
 
-/** Reads the language cookie, so it sits in its own Suspense and the rest of the page stays static. */
 async function Content() {
   const t = await getTranslations("Site");
   return (
-    <ErrorPanel
-      icon={SearchX}
+    <MessagePage
+      look="missing"
       title={t("notFound")}
-      links={[
-        { href: "/dashboard", label: t("goHomeApp") },
-        { href: "/login", label: t("loginLink") },
-      ]}
+      actions={
+        <Link href={routes.home} className={buttonClass("primary", "site")}>
+          {t("goHome")}
+        </Link>
+      }
     >
       {t("notFoundBody")}
-    </ErrorPanel>
+    </MessagePage>
   );
 }
 
 export default function NotFound() {
   return (
-    <main className="min-h-dvh bg-paper">
-      <Suspense fallback={null}>
-        <Content />
-      </Suspense>
-    </main>
+    <IntlScope only={["Common"]}>
+      <Content />
+    </IntlScope>
   );
 }

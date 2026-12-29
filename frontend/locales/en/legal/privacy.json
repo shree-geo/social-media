@@ -1,0 +1,186 @@
+{
+  "title": "Privacy policy",
+  "intro": "What we keep, why we keep it, and how to have it deleted.",
+  "short": [
+    "We keep what a shop needs to answer, deliver and get paid.",
+    "We do not sell your information, and we do not use it for advertising.",
+    "Each shop is kept apart from every other shop.",
+    "You can ask us to delete your information at any time."
+  ],
+  "sections": [
+    {
+      "id": "who-we-are",
+      "title": "Who we are",
+      "blocks": [
+        {
+          "text": "MyLeadToday is run by {company}, {address}, Nepal. In this page, “we” means that company."
+        }
+      ]
+    },
+    {
+      "id": "whose-information",
+      "title": "Whose information this is about",
+      "blocks": [
+        {
+          "rows": [
+            [
+              "Shop owners and staff",
+              "You have a login. We decide how your account information is used, as this page explains."
+            ],
+            [
+              "Customers of a shop",
+              "You wrote to a shop that uses MyLeadToday. The shop decides how your information is used. We keep it for them."
+            ],
+            [
+              "Visitors to this website",
+              "You only give us what you type in a form."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-we-keep",
+      "title": "What we keep",
+      "blocks": [
+        {
+          "list": [
+            "Account: name, email, phone, role in the shop, and a password that we cannot read.",
+            "Shop: name, address, phone, PAN or VAT number, products and prices.",
+            "Customers: name, phone, delivery address, and the messages, photos and files they send to the shop.",
+            "Sales: orders, bills, deliveries, and a record of what was paid. We never see card or wallet passwords.",
+            "Activity: who changed what in the shop, and when they logged in."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "information-from-meta",
+      "title": "Facebook, Instagram and WhatsApp",
+      "blocks": [
+        {
+          "text": "When a shop connects its page or number, Meta sends us the messages that customers write to that shop, with the name and phone number or account that comes with them. We also send the shop’s replies back through Meta."
+        },
+        {
+          "text": "We use this only to show the shop its own chats and to send its replies. We do not read your other chats, your friends or your posts."
+        }
+      ]
+    },
+    {
+      "id": "how-we-use-information",
+      "title": "How we use it",
+      "blocks": [
+        {
+          "list": [
+            "To run the service: chats, orders, bills, deliveries and payment records.",
+            "To keep accounts safe and to find mistakes.",
+            "To help when a shop asks us, and to call people who left their number.",
+            "To follow the law."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "who-can-see-it",
+      "title": "Who can see it",
+      "blocks": [
+        {
+          "list": [
+            "The shop’s own staff, and only the parts their role allows.",
+            "A few people in our team, when they help a shop or fix a problem.",
+            "Meta, to receive and send the messages.",
+            "Companies that run our servers, email and error reports. They may only work for us, not use it themselves.",
+            "The authorities, only when the law requires it."
+          ]
+        },
+        {
+          "text": "Our servers are in {serverCountry}. If that is outside Nepal, your information is stored outside Nepal."
+        }
+      ]
+    },
+    {
+      "id": "how-long-we-keep-it",
+      "title": "How long we keep it",
+      "blocks": [
+        {
+          "rows": [
+            [
+              "Chats, customers, orders, bills and payments",
+              "As long as the shop uses MyLeadToday"
+            ],
+            [
+              "After a shop closes its account",
+              "Until you ask us to delete it"
+            ],
+            [
+              "The original copy of each message from Meta",
+              "The same as the chats"
+            ],
+            [
+              "The activity record of a shop",
+              "At least 3 years, so changes to money can be checked"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "how-we-protect-it",
+      "title": "How we protect it",
+      "blocks": [
+        {
+          "text": "Information travels encrypted. The keys that connect a shop to Meta are stored encrypted. Every page of the app needs a login, and each person sees only what their role allows. You can add a second login step with a code from your phone."
+        },
+        {
+          "text": "No system is perfectly safe. If something happens to your information, we tell the shop and the people affected as soon as we can."
+        }
+      ]
+    },
+    {
+      "id": "cookies",
+      "title": "Cookies",
+      "blocks": [
+        {
+          "text": "We use cookies only to keep you logged in and safe. Your language and dark mode choices are saved on your own device. We have no advertising cookies."
+        }
+      ]
+    },
+    {
+      "id": "your-choices",
+      "title": "Your choices",
+      "blocks": [
+        {
+          "text": "You can ask to see your information, correct it, or have it deleted."
+        },
+        {
+          "list": [
+            "If you are a customer of a shop, ask the shop first. You can also write to us.",
+            "If you own a shop or work in one, write to us or change it in the app."
+          ]
+        },
+        {
+          "link": "See how to delete your data",
+          "to": "dataDeletion"
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "title": "Changes to this page",
+      "blocks": [
+        {
+          "text": "If we change something important, we tell shop owners before it starts and put the new date at the top."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "Questions",
+      "blocks": [
+        {
+          "contact": "details"
+        }
+      ]
+    }
+  ]
+}

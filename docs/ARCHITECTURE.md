@@ -151,48 +151,71 @@ Domains are configuration, not code.
 /
 ├── backend/
 │   ├── app/
-│   │   ├── api/v1/
-│   │   │   ├── auth/  tenants/  users/  customers/  conversations/  messages/
-│   │   │   ├── channels/  products/  orders/  invoices/  deliveries/  payments/
-│   │   │   ├── dashboard/  subscription/  notifications/  events/      # tenant API
-│   │   │   ├── platform/      # platform admin API (tenants, plans, subscriptions)
-│   │   │   ├── webhooks/      # whatsapp, messenger
-│   │   │   └── audit/
+│   │   ├── main.py
+│   │   ├── cli.py             # seed, demo inbox, connect a WhatsApp test number
+│   │   ├── api/
+│   │   │   ├── deps.py  health.py  pagination.py
+│   │   │   └── v1/            # tenant API: one file per area (auth, orders, leads, channels, webhooks, public ...)
+│   │   │       └── platform/  # platform admin API
 │   │   ├── core/              # config, security, permissions, logging, database, exceptions, crypto
 │   │   ├── models/            # SQLAlchemy models
 │   │   ├── schemas/           # Pydantic v2 request/response models
 │   │   ├── services/          # business logic per domain
-│   │   ├── repositories/      # tenant-scoped data access
-│   │   ├── integrations/
-│   │   │   ├── base.py        # SocialChannelAdapter + normalized event types
-│   │   │   ├── whatsapp/
-│   │   │   ├── messenger/
-│   │   │   └── storage/  email/
-│   │   ├── workers/           # Celery app, tasks per queue, beat schedule
-│   │   ├── middleware/        # request id, security headers, rate limit, tenant context
-│   │   └── main.py
-│   ├── alembic/
+│   │   │   └── mail/          # email layout, templates, outbox, sending
+│   │   ├── repositories/      # empty today
+│   │   ├── integrations/      # base.py (channel adapter), registry
+│   │   │   ├── messenger/  whatsapp/  instagram/
+│   │   │   └── meta/          # shared by the three: Graph API, signed requests, webhooks
+│   │   ├── workers/           # Celery app, tasks, queues
+│   │   ├── middleware/        # request context
+│   │   └── assets/            # fonts for invoice PDFs
+│   ├── alembic/versions/      # migrations
 │   ├── tests/  (unit/ integration/ security/)
 │   ├── pyproject.toml
 │   └── Dockerfile
 ├── frontend/
+│   ├── locales/  (en/ ne/)    # all page text, one file per feature, and legal/ for the legal pages; same keys in both languages
+│   ├── scripts/               # check-contrast, check-locales, check-launch (before a release), build-backend-brand
+│   ├── public/
 │   ├── src/
-│   │   ├── app/
-│   │   │   ├── (auth)/        # login, change-password (forced first login), reset-password
-│   │   │   ├── (tenant)/      # dashboard, inbox, customers, orders, ...
-│   │   │   └── (platform)/    # platform admin console
-│   │   ├── components/  features/  lib/  hooks/  services/  types/
-│   │   └── proxy.ts           # route guard (named middleware.ts before Next.js 16)
-│   ├── e2e/                   # Playwright
+│   │   ├── app/               # addresses; brackets are groups and not part of the address
+│   │   │   ├── (site)/        # public pages: home, about, contact, privacy, terms, data-deletion
+│   │   │   ├── (auth)/        # login, forgot, reset, set and change password, verify-email
+│   │   │   ├── (tenant)/      # business app: dashboard, inbox, leads, orders, customers, ...
+│   │   │   ├── (platform)/admin/   # admin sign-in, and (console)/ with the admin pages
+│   │   │   ├── preview/       # development only (404 in production): website parts and message pages
+│   │   │   ├── layout.tsx     # one root layout: fonts, theme script, providers
+│   │   │   └── addresses.test.ts   # fails if a public or log in address disappears
+│   │   ├── components/        # shared parts; a file imports only from smaller layers (ESLint checks it)
+│   │   │   ├── atoms/         # button, pill, avatar, spinner, logo
+│   │   │   ├── molecules/     # fields, menu, tabs, panel, alert, language and theme switch
+│   │   │   ├── organisms/     # website header, footer, page top, talk-to-us band, contact rows
+│   │   │   ├── templates/     # whole-page layouts: message page (not found, error, paused), legal page, log in page
+│   │   │   └── *.tsx          # older larger parts: shells, dialogs, password forms, website parts
+│   │   ├── config/            # one source for facts: brand, logo, routes, site (address, hours), features (switches)
+│   │   ├── hooks/             # shared behaviour and labels
+│   │   ├── i18n/              # reads the `locale` cookie and loads locales/; there are no /ne addresses
+│   │   ├── lib/               # API client, theme, language, dates, one file per domain; unit tests beside the file
+│   │   └── styles/theme.css   # every colour, size and font
+│   ├── eslint.config.mjs      # also holds the layer rules
+│   ├── vitest.config.mts      # unit tests: npm test
 │   └── Dockerfile
 ├── infra/
 │   ├── nginx/
-│   ├── postgres/init/         # DB roles, extensions
-├── docs/                      # ARCHITECTURE.md, DATABASE.md, SECURITY.md, ...
-├── docker-compose.yml         # + docker-compose.dev.yml, docker-compose.prod.yml
+│   └── postgres/init/         # DB roles, grants
+├── docs/                      # ARCHITECTURE.md, DATABASE.md, DEVELOPMENT.md, BRANDING.md, ...
+│   └── brand/                 # master logo files and brand guide
+├── .claude/
+│   ├── plans/                 # approved plans and design files
+│   └── rules/                 # frontend UI rules for Claude Code
+├── .github/workflows/ci.yml
+├── docker-compose.yml         # + docker-compose.dev.yml, .prod.yml, .server.yml
+├── Makefile
 ├── .env.example
 └── README.md
 ```
+
+A part used by one page only stays beside that page in `_components/`. A part shared by several pages goes in `components/`. There are no barrel (`index.ts`) files.
 
 ---
 
@@ -270,10 +293,11 @@ A tenant user can belong to more than one tenant (e.g. an accountant serving sev
 Full user-facing flow: [`ONBOARDING_AND_CHANNEL_SETUP.md`](ONBOARDING_AND_CHANNEL_SETUP.md) §3.
 
 1. Platform admin creates the tenant, subscription and the Owner user (login = email).
-2. System generates a random **temporary password** (14 chars), stores only its Argon2id hash, sets `must_change_password = true` and `temp_password_expires_at = now + 7 days`, and shows it to the admin **once** (copy-for-WhatsApp message or email).
-3. Owner logs in. While `must_change_password` is true, every endpoint except `change-password`, `me` and `logout` returns `403 password_change_required`.
-4. After the change: all sessions are revoked, the temporary password is invalid, and an email verification link is sent (needed before password reset works).
-5. Owner/Admin add staff the same way. Platform admin can **reset login** (new temporary password; old one invalid immediately). All steps audit-logged.
+2. System makes a **one-time link** to `/set-password` (7 days, only the hash of its token is stored), emails it, and shows it to the admin **once** (copy-for-WhatsApp message).
+3. Owner opens the link and chooses a password. All sessions of that person end, the link is used up, and the Owner logs in.
+4. A link that came by email also confirms the email address; otherwise a "confirm your email" link is sent.
+5. Owner/Admin add staff the same way. Platform admin can **reset login** (new link; old one invalid immediately). All steps audit-logged.
+6. Temporary passwords are used only for the first platform admin (seed) and older accounts: while `must_change_password` is true, every endpoint except `change-password`, `me` and `logout` returns `403 password_change_required`.
 
 No public registration endpoint in the MVP.
 
@@ -734,12 +758,12 @@ Implementation notes:
 
 - Next.js (latest stable at scaffold time), App Router, TypeScript strict, Tailwind, shadcn/ui, TanStack Query, React Hook Form + Zod.
 - **Client-rendered app shell.** Data is fetched from the browser directly to `/api/*` on the same origin, with cookies. The Next.js server does not proxy API calls or hold tokens — there is no backend-for-frontend layer to secure.
-- `proxy.ts` only redirects users without a session cookie to the login page; real authorization is always the API's job.
+- There is no `proxy.ts`. The app shell asks `/api/v1/auth/me` and goes to the login page when the API answers 401; real authorization is always the API's job.
 - Permissions from `/api/v1/auth/me` hide UI the user can't use (UX only).
 - Shared Zod schemas mirror the OpenAPI schema; TypeScript API types are generated from OpenAPI (`openapi-typescript`) in CI so frontend and backend can't drift.
 - **Mobile first:** inbox, order creation, delivery and payment recording are designed for phone screens first. Installable **PWA** (manifest + service worker for the app shell; no offline data in MVP).
 - Times stored UTC, displayed in the tenant timezone (default Asia/Kathmandu); optional Bikram Sambat date display.
-- Languages: English UI in MVP; strings go through an i18n layer so Nepali can be added.
+- Languages: English and Nepali, with next-intl. Text is in `frontend/locales/`; the choice is a `locale` cookie, not part of the address.
 
 ### Main screens (MVP)
 
@@ -764,7 +788,7 @@ Platform admin: Tenants · Subscriptions (expiring / grace / expired) · Subscri
 
 - **Logs:** structured JSON to stdout (`structlog`): `timestamp, level, msg, request_id, correlation_id, tenant_id, user_id, route, status, duration_ms`. Secret redaction filter. No customer message bodies in logs.
 - **Request id:** accepted from `X-Request-ID` (validated) or generated; returned in responses and error bodies; propagated into Celery tasks as `correlation_id`.
-- **Errors:** Sentry SDK (backend, worker, frontend), with PII scrubbing; enabled when `SENTRY_DSN` is set.
+- **Errors:** planned, not built: Sentry SDK (backend, worker, frontend) with PII scrubbing. The `SENTRY_DSN` setting exists but nothing reads it yet.
 - **Metrics:** Prometheus endpoint (internal only): HTTP latency/status, webhook receive/process counts and lag, queue depth, task failures, outbound send success/failure per provider, active SSE connections.
 - **Tracing:** OpenTelemetry instrumentation for FastAPI, SQLAlchemy, httpx, Celery; exporter configured by env (off by default).
 - **Health:**
@@ -790,7 +814,7 @@ Detailed in `SECURITY.md` (to be written). Architectural controls:
 | Webhooks | HMAC-SHA256 signature, raw-body verification, idempotency, size limits |
 | SSRF | only allowlisted Meta hosts for outbound calls; user-supplied URLs are never fetched in MVP |
 | Files | MIME sniffing, size limits, random object keys, private bucket, signed URLs, scanner hook |
-| Headers | HSTS, CSP, X-Content-Type-Options, Referrer-Policy, frame-ancestors none |
+| Headers | HSTS, X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY; CSP on API answers only, **not yet on web pages** |
 | Secrets | env/secret manager only, encrypted credentials, redacted logs, `.env` never committed |
 | Privacy | data minimization, retention jobs, customer/tenant export and deletion workflows (spec §28) |
 

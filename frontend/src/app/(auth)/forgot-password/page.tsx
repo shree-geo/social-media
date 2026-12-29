@@ -1,13 +1,16 @@
-import { AuthScreen } from "@/components/auth-screen";
+import { getTranslations } from "next-intl/server";
+
 import { ForgotPasswordForm } from "@/components/password-forms";
+import { AuthPage } from "@/components/templates/auth-page";
 import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = () => pageTitle("forgot_password");
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const t = await getTranslations("Auth");
   return (
-    <AuthScreen>
+    <AuthPage side={{ title: t("forgotSideTitle"), text: t("forgotSideText") }}>
       <ForgotPasswordForm realm="tenant" />
-    </AuthScreen>
+    </AuthPage>
   );
 }

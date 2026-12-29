@@ -9,7 +9,15 @@
     "save": "Save",
     "add": "Add",
     "edit": "Edit",
-    "clear": "Clear"
+    "clear": "Clear",
+    "darkMode": "Dark mode",
+    "brandHome": "{brand} home",
+    "changeLanguage": "Change language",
+    "skipToContent": "Skip to the content",
+    "sending": "Sending…",
+    "sendOffline": "No internet right now. What you wrote is still here.",
+    "sendTooMany": "You have sent this a few times. Wait a little, or call us.",
+    "sendServer": "Something went wrong on our side. Try again in a minute."
   },
   "States": {
     "loading": "Loading",
@@ -22,6 +30,8 @@
     "nextPage": "Next page",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
+    "show": "Show",
+    "hide": "Hide",
     "breadcrumb": "Breadcrumb",
     "themeGroup": "Colour theme",
     "themeLight": "Light",

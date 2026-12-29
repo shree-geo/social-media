@@ -1,0 +1,65 @@
+{
+  "title": "Delete your data",
+  "intro": "Anyone can ask: customers, shop owners and staff. It is free.",
+  "sections": [
+    {
+      "id": "what-happens-next",
+      "title": "What happens next",
+      "blocks": [
+        {
+          "list": [
+            "We check that the request is really from you.",
+            "If you wrote to a shop, we also tell that shop, because your chat is theirs too.",
+            "Our team deletes your data and tells you when it is done."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-we-delete",
+      "title": "What we delete and what stays",
+      "blocks": [
+        {
+          "rows": [
+            [
+              "Deleted",
+              "Name, phone, address, chats, photos and files"
+            ],
+            [
+              "May stay",
+              "Bills and payment records that the law asks the shop to keep, and the record of who changed what"
+            ],
+            [
+              "Not ours to delete",
+              "Messages inside WhatsApp, Messenger and Instagram. Delete those in the app itself."
+            ]
+          ]
+        },
+        {
+          "text": "If we cannot delete something, we tell you what it is and why."
+        }
+      ]
+    },
+    {
+      "id": "connected-page",
+      "title": "If you connected a page or number",
+      "blocks": [
+        {
+          "text": "A shop owner can stop the connection at any time. In MyLeadToday, open Channels and choose Disconnect. On Facebook, open Settings, then Business integrations, and remove MyLeadToday."
+        },
+        {
+          "text": "This stops new messages. To delete what we already have, send the request above."
+        }
+      ]
+    },
+    {
+      "id": "other-ways",
+      "title": "Other ways to ask",
+      "blocks": [
+        {
+          "contact": "details"
+        }
+      ]
+    }
+  ]
+}

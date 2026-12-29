@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/molecules/panel";
 import { ThemeSwitch, useThemeLabels } from "@/components/molecules/theme-switch";
 import { NAV, splitPhoneNav, useMe, useNavLabel, useRoleName } from "@/components/tenant-shell";
 import { brand } from "@/config/brand";
+import { routes } from "@/config/routes";
 import { api } from "@/lib/api";
 
 /** Phone-only: the business and your account, sections that don't fit in the tab bar, and log out. */
@@ -27,7 +28,7 @@ export function MoreMenu() {
 
   async function logout() {
     await api("tenant", "POST", "/api/v1/auth/logout").catch(() => undefined);
-    router.replace("/login");
+    router.replace(routes.login);
   }
 
   return (

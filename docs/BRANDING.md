@@ -10,6 +10,8 @@ Colours and the logo are configuration, not code. One file holds each fact, and 
 | The four brand colours (seeds) and every colour token, light and dark | `frontend/src/styles/theme.css` | the whole app; `check-contrast.mjs`; the icon generator; the backend colour generator |
 | Logo shapes and which variant is active | `frontend/src/config/logo.json` | `BrandMark`, the icon generator |
 | Product name and wording | `frontend/src/config/brand.ts` | the app |
+| Website sizes: text, buttons, spacing, where the layout changes (`--sc-site-*`) | `frontend/src/styles/theme.css` | public and log in pages |
+| Shapes of the big ring on the website | `frontend/src/config/logo.json`, drawn by `components/atoms/ring.tsx` | home, about, log in and message pages |
 | Colours for emails, invoice PDFs and the MFA QR code | `backend/app/services/brand_colors.py`, **generated** from `theme.css` | `mail/layout.py`, `invoices.py`, `mfa.py` |
 
 Never type a brand hex anywhere else. Components use the semantic classes (`bg-primary`, `text-ink-muted`, `bg-nav` and so on); the backend imports `brand_colors`.

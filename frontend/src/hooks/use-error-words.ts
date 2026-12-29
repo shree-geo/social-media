@@ -2,34 +2,34 @@
 
 import { useSyncExternalStore } from "react";
 
-import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, type Locale } from "@/lib/locale";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, onLocaleChange, type Locale } from "@/lib/locale";
 
 /**
  * Words for the crash screens and toasts that sit outside the language scope (they cannot load message files, and
  * must keep working when the app itself is broken). Only the language cookie is read.
  */
-const WORDS = {
+export const WORDS = {
   en: {
     title: "Something went wrong",
-    body: "This page could not be shown. Try again in a moment.",
+    body: "It is not your fault. Wait a minute, then try again.",
     appBody: "The app could not start. Try again in a moment.",
-    home: "Go to the home page",
     retry: "Try again",
     reference: "Reference",
     notifications: "Notifications",
     dismiss: "Dismiss",
+    common: { brandHome: "{brand} home", changeLanguage: "Change language", darkMode: "Dark mode" },
   },
   ne: {
-    title: "केही गडबड भयो",
-    body: "यो पृष्ठ देखाउन सकिएन। केही क्षणपछि फेरि प्रयास गर्नुहोस्।",
+    title: "केही बिग्रियो",
+    body: "तपाईंको गल्ती होइन। एक मिनेट पर्खेर फेरि प्रयास गर्नुहोस्।",
     appBody: "एप सुरु हुन सकेन। केही क्षणपछि फेरि प्रयास गर्नुहोस्।",
-    home: "गृहपृष्ठमा जानुहोस्",
     retry: "फेरि प्रयास गर्नुहोस्",
     reference: "सन्दर्भ",
     notifications: "सूचनाहरू",
     dismiss: "हटाउनुहोस्",
+    common: { brandHome: "{brand} गृहपृष्ठ", changeLanguage: "भाषा बदल्नुहोस्", darkMode: "अँध्यारो मोड" },
   },
-} satisfies Record<Locale, Record<string, string>>;
+} satisfies Record<Locale, Record<string, string | Record<string, string>>>;
 
 function readLocale(): Locale {
   const match = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]+)`));
@@ -38,9 +38,9 @@ function readLocale(): Locale {
 
 export function useErrorWords() {
   const locale = useSyncExternalStore(
-    () => () => undefined,
+    onLocaleChange,
     readLocale,
     () => DEFAULT_LOCALE,
   );
-  return WORDS[locale];
+  return { locale, ...WORDS[locale] };
 }

@@ -1,77 +1,59 @@
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
-import { PageIntro } from "@/components/site";
-import { ReachUs } from "@/components/site-contact";
+import { ContactRows } from "@/components/organisms/contact-rows";
+import { LegalBox, LegalPage } from "@/components/templates/legal-page";
 import { brand } from "@/config/brand";
+import { features } from "@/config/features";
+import { loadLegal } from "@/lib/legal";
+import type { Locale } from "@/lib/locale";
 
-export const metadata = { title: "Data deletion" };
+import { DeletionRequestLive, DeletionStatusLive } from "./_components/deletion-forms-live";
 
-/** How to ask for data to be deleted, and where Meta sends people after a deletion request from Facebook
- * (both required for app review). */
-export default function DataDeletionPage() {
+const text = async () => loadLegal("deletion", (await getLocale()) as Locale);
+
+export async function generateMetadata() {
+  const { title, intro } = await text();
+  return { title: `${title} · ${brand.name}`, description: intro };
+}
+
+/** Meta sends a person here with the code our server gave it. We cannot look the code up yet, so the page only repeats it. */
+async function FromMeta({ searchParams }: Pick<PageProps<"/data-deletion">, "searchParams">) {
+  const { code } = await searchParams;
+  // Only the form that backend/app/api/v1/meta_callbacks.py makes, so a made-up link cannot put other words here.
+  if (typeof code !== "string" || !/^[0-9a-f]{16}$/.test(code)) return null;
+  const t = await getTranslations("Site");
   return (
-    <>
-      <PageIntro eyebrow="Legal" title="Deleting your data">
-        How to remove your information from {brand.name}.
-      </PageIntro>
-      <section className="mx-auto grid max-w-3xl gap-10 px-4 py-12 leading-relaxed text-ink sm:px-6">
-        <div>
-          <h2 className="text-xl font-semibold">If you connected a Facebook Page</h2>
-          <ol className="mt-3 grid list-decimal gap-1.5 pl-5">
-            <li>On Facebook, open Settings &amp; privacy → Settings → Business integrations.</li>
-            <li>
-              Find {brand.name} and choose <strong>Remove</strong>.
-            </li>
-          </ol>
-          <p className="mt-3">
-            Facebook tells us straight away. We stop receiving messages from any Page you connected, remove your Facebook user ID and give
-            you a confirmation code.
-          </p>
-        </div>
+    <p role="status" className="mb-6.5 rounded-site-box bg-site-quiet px-5 py-4 wrap-anywhere">
+      {t.rich("askFromMeta", { code: () => <strong className="tabular">{code}</strong> })}
+    </p>
+  );
+}
 
-        <div className="rounded-panel border border-success/30 bg-success-soft p-5">
-          <h2 className="font-semibold text-ink">Came here from Facebook after removing {brand.name}?</h2>
-          <p className="mt-1 text-ink-muted">
-            Your request has been received and processed. Keep the confirmation code from the link you followed in case you need to ask us
-            about it.
-          </p>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold">If you messaged a business that uses {brand.name}</h2>
-          <p className="mt-3">
-            The business controls its customer records, so ask it to delete your information. You can also contact us and we will pass your
-            request on and confirm when it is done.
-          </p>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold">Business owners and staff</h2>
-          <p className="mt-3">
-            To close your business account and delete its data, or to remove a staff login, contact us from the email address on the
-            account.
-          </p>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold">By email</h2>
-          <p className="mt-3">
-            Anyone can email{" "}
-            <a href={`mailto:${brand.privacyEmail}`} className="text-primary underline">
-              {brand.privacyEmail}
-            </a>{" "}
-            with the subject &ldquo;Delete my data&rdquo;. We confirm and complete the request within 30 days.
-          </p>
-        </div>
-
-        <p className="text-ink-muted">
-          Questions? Please <ReachUs english />. Read more in our{" "}
-          <Link href="/privacy" className="text-primary underline">
-            privacy policy
-          </Link>
-          .
-        </p>
-      </section>
-    </>
+/** Public address: Meta's app settings point to it. The words are in `locales/<language>/legal/deletion.json`. */
+export default async function DataDeletionPage({ searchParams }: PageProps<"/data-deletion">) {
+  const t = await getTranslations("Site");
+  const { sections, ...rest } = await text();
+  const others = sections.filter((s) => s.id !== "other-ways");
+  // With the forms on, "Check your request" comes before the last section. While they are off, the box itself
+  // says how to ask, so the last section would only repeat it.
+  const shown = features.deletionForm ? [...others, { id: "check", title: t("check_title"), blocks: [] }, ...sections.filter((s) => s.id === "other-ways")] : others;
+  return (
+    <LegalPage text={{ ...rest, sections: shown }} parts={{ check: <DeletionStatusLive /> }}>
+      <Suspense>
+        <FromMeta searchParams={searchParams} />
+      </Suspense>
+      <LegalBox title={t("askTitle")}>
+        {features.deletionForm ? (
+          <DeletionRequestLive />
+        ) : (
+          <>
+            <p className="mb-4">{t("askHow")}</p>
+            <ContactRows />
+            <p className="text-site-small text-ink-muted">{t("askNote")}</p>
+          </>
+        )}
+      </LegalBox>
+    </LegalPage>
   );
 }

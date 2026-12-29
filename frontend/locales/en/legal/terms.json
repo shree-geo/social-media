@@ -1,0 +1,157 @@
+{
+  "title": "Terms and conditions",
+  "intro": "The rules between your shop and us, in plain words.",
+  "short": [
+    "Your shop, your customers and your money stay yours.",
+    "You use MyLeadToday honestly and follow Meta’s rules for messages.",
+    "Our bills are order bills, not IRD-approved tax bills.",
+    "You can leave at any time."
+  ],
+  "sections": [
+    {
+      "id": "agreement",
+      "title": "Agreeing to these terms",
+      "blocks": [
+        {
+          "text": "These terms are between your business and {company}, which runs MyLeadToday. By using the app, you agree to them for your business and your staff."
+        }
+      ]
+    },
+    {
+      "id": "what-the-app-does",
+      "title": "What the app does",
+      "blocks": [
+        {
+          "text": "MyLeadToday brings your WhatsApp, Messenger and Instagram chats together, and helps you record orders, bills, deliveries and payments. It does not sell for you, hold your money, book couriers or give tax advice."
+        }
+      ]
+    },
+    {
+      "id": "your-account",
+      "title": "Your account",
+      "blocks": [
+        {
+          "list": [
+            "We open the account with you. Give us correct details.",
+            "Each person uses their own login. Do not share passwords.",
+            "You choose what each staff member can do. Turn off a login when someone leaves.",
+            "Tell us quickly if you think someone else has used your account."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acceptable-use",
+      "title": "What we ask of you",
+      "blocks": [
+        {
+          "list": [
+            "Sell only what is legal in Nepal.",
+            "Tell your customers the right price, delivery cost and return rules.",
+            "Use customer information only to serve that customer.",
+            "Do not send spam, cheat anyone, or try to break into the app."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "messages-and-meta",
+      "title": "Messages and Meta’s rules",
+      "blocks": [
+        {
+          "text": "WhatsApp, Messenger and Instagram belong to Meta, and Meta’s rules apply to you too. For example, there are limits on writing to a customer after 24 hours without a message from them."
+        },
+        {
+          "text": "Meta can change, limit or stop a page or number. We cannot control that, but we help you where we can."
+        }
+      ]
+    },
+    {
+      "id": "money-and-bills",
+      "title": "Money and bills",
+      "blocks": [
+        {
+          "list": [
+            "Customers pay you directly. We only keep the record that you write.",
+            "Check each payment yourself before you send the goods.",
+            "The bills made in the app are not IRD-approved tax bills. Your tax and your tax bills are your responsibility."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan-and-price",
+      "title": "Your plan and price",
+      "blocks": [
+        {
+          "text": "We tell you the price before you start. It depends on your staff and how many pages you connect. You pay us for the time agreed. If the price changes, we tell you before your next payment."
+        },
+        {
+          "text": "Refunds: {refundRule}."
+        }
+      ]
+    },
+    {
+      "id": "if-your-plan-runs-out",
+      "title": "If your plan runs out",
+      "blocks": [
+        {
+          "list": [
+            "You get some extra days to pay. Everything still works.",
+            "A free trial has no extra days.",
+            "After that you can still look at everything, but not add or change.",
+            "Messages from customers are still saved, so nothing is lost."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pausing-or-closing",
+      "title": "Pausing or closing",
+      "blocks": [
+        {
+          "text": "You can close your account at any time. Tell us and we do it with you."
+        },
+        {
+          "text": "We can pause an account that breaks these terms or the law, or puts others at risk. We tell the owner why, unless the law stops us."
+        },
+        {
+          "text": "After closing, your information stays with us until you ask us to delete it. You can ask for a copy first."
+        }
+      ]
+    },
+    {
+      "id": "when-something-goes-wrong",
+      "title": "When something goes wrong",
+      "blocks": [
+        {
+          "text": "We work to keep the app running, but it can stop for repairs, internet problems or problems at Meta. Tell us and we fix it as fast as we can."
+        },
+        {
+          "text": "We are not responsible for a sale you lose, for what your customers or couriers do, or for wrong information typed into the app. Our total responsibility is limited to {liabilityLimit}. Nothing here takes away a right that the law of Nepal gives you."
+        }
+      ]
+    },
+    {
+      "id": "changes-and-law",
+      "title": "Changes and the law",
+      "blocks": [
+        {
+          "text": "If we change these terms in an important way, we tell you before it starts. If you do not agree, you can close your account."
+        },
+        {
+          "text": "The law of Nepal applies. We first try to solve a problem by talking. If that fails, the courts of {courtDistrict} decide."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "Questions",
+      "blocks": [
+        {
+          "contact": "details"
+        }
+      ]
+    }
+  ]
+}

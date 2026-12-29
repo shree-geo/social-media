@@ -85,5 +85,14 @@ jobs:
       - name: Type-check
         run: npx next typegen && npx tsc --noEmit
 
+      - name: Unit tests
+        run: npm test
+
+      - name: Colour contrast
+        run: npm run check:contrast
+
+      - name: English and Nepali texts
+        run: npm run check:locales
+
       - name: Build
         run: npm run build

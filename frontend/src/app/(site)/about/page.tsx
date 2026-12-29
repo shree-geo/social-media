@@ -1,62 +1,38 @@
-import { HandHeart, Lock, MapPin, Smartphone, type LucideIcon } from "lucide-react";
-
 import { getTranslations } from "next-intl/server";
 
-import { ContactBand, PageIntro } from "@/components/site";
+import { PageHero } from "@/components/organisms/page-hero";
+import { TalkBand } from "@/components/organisms/talk-band";
 import { brand } from "@/config/brand";
+
+import { FeatureGrid } from "./_components/feature-grid";
+import { Promises } from "./_components/promises";
 
 export async function generateMetadata() {
   const t = await getTranslations("Site");
-  return { title: t("title_about", { brand: brand.name }) };
+  return { title: t("title_about", { brand: brand.name }), description: t("about_intro") };
 }
 
-const VALUES: { icon: LucideIcon; key: string }[] = [
-  { icon: MapPin, key: "val1" },
-  { icon: Smartphone, key: "val2" },
-  { icon: HandHeart, key: "val3" },
-  { icon: Lock, key: "val4" },
-];
+const SECTION = "mx-auto max-w-site-page px-site-gutter py-site-section";
+const HEADING = "text-site-section font-bold text-balance";
 
 export default async function AboutPage() {
   const t = await getTranslations("Site");
   return (
-    <>
-      <PageIntro eyebrow={t("about_eyebrow")} title={t("about_title")}>
-        {t("about_intro")}
-      </PageIntro>
-
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
-        <div>
-          <h2 className="text-2xl font-bold text-ink">{t("about_why", { brand: brand.name })}</h2>
-          <div className="mt-4 grid gap-4 text-lg text-ink-muted">
-            <p>{t("about_p1")}</p>
-            <p>{t("about_p2", { brand: brand.name })}</p>
-          </div>
-        </div>
-        <blockquote className="self-start rounded-panel bg-nav p-8 text-nav-ink">
-          <p className="text-2xl leading-snug font-semibold">{brand.statement}</p>
-          <p className="mt-3 text-lg text-nav-ink-muted">{brand.statementNe}</p>
-        </blockquote>
+    <div className="text-site-body leading-normal text-ink">
+      <PageHero title={t("about_title", { brand: brand.name })}>{t("about_intro")}</PageHero>
+      <section className={SECTION}>
+        <h2 className={HEADING}>{t("about_oneTitle")}</h2>
+        <p className="mt-3 max-w-150 text-site-intro leading-normal text-balance text-ink-muted">{t("about_oneIntro")}</p>
+        <FeatureGrid />
+        <p className="mt-5 text-site-small text-ink-muted">{t("examples")}</p>
       </section>
-
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="text-2xl font-bold text-ink">{t("about_care")}</h2>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map(({ icon: Icon, key }) => (
-              <li key={key}>
-                <span className="grid size-11 place-items-center rounded-control bg-primary-soft text-primary">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <h3 className="mt-4 font-semibold text-ink">{t(`${key}_title`)}</h3>
-                <p className="mt-1.5 text-ink-muted">{t(`${key}_text`)}</p>
-              </li>
-            ))}
-          </ul>
+      <section className="bg-site-quiet">
+        <div className={SECTION}>
+          <h2 className={HEADING}>{t("about_promiseTitle")}</h2>
+          <Promises />
         </div>
       </section>
-
-      <ContactBand />
-    </>
+      <TalkBand />
+    </div>
   );
 }
