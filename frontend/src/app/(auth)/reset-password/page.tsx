@@ -1,17 +1,18 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { AuthScreen } from "@/components/auth-screen";
 import { LinkPasswordForm } from "@/components/password-forms";
+import { AuthPage } from "@/components/templates/auth-page";
 import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = () => pageTitle("reset_your_password");
 
 async function Content({ searchParams }: { searchParams: PageProps<"/reset-password">["searchParams"] }) {
-  const { token } = await searchParams;
+  const [{ token }, t] = await Promise.all([searchParams, getTranslations("Auth")]);
   return (
-    <AuthScreen>
+    <AuthPage side={{ title: t("forgotSideTitle"), text: t("forgotSideText") }}>
       <LinkPasswordForm realm="tenant" mode="reset" token={typeof token === "string" ? token : ""} />
-    </AuthScreen>
+    </AuthPage>
   );
 }
 

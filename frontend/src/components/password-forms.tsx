@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Button } from "@/components/atoms/button";
+import { Button, buttonClass } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { Field } from "@/components/molecules/form-fields";
 import { PasswordInput } from "@/components/password-input";
@@ -194,61 +194,90 @@ export function ForgotPasswordForm({ realm }: { realm: Realm }) {
   );
 }
 
+/** What happened, in place of a form. The keyboard and the screen reader go on from here. */
+function AuthMessage({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <div ref={focusOnShow} tabIndex={-1} className="outline-none">
+      <AuthTitle title={title}>{text}</AuthTitle>
+      <div className={cx("mt-8", ACTIONS)}>{children}</div>
+    </div>
+  );
+}
+
 /** The page behind an emailed link: "set your password" (new account) or "reset your password". */
 export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "set" | "reset"; token: string }) {
   const t = useTranslations("Auth");
-  const { info, error, done, form, submit } = useLinkPassword(realm, mode, token);
-  const { errors } = form.formState;
+  const states = useTranslations("States");
+  const { info, checkFailed, checkAgain, error, done, form, submit } = useLinkPassword(realm, mode, token);
+  const { errors, isSubmitting } = form.formState;
+  const { loginPage, forgotPage } = PATHS[realm];
 
-  if (info === null) return <p className="text-ink-muted">{t("checking")}</p>;
-  if (!info.valid) {
+  if (checkFailed) {
     return (
-      <>
-        <h1 className="font-display text-2xl font-semibold text-ink">{t("badLinkTitle")}</h1>
-        <p className="mt-1 mb-6 text-ink-muted">
-          {mode === "reset" ? t("badLinkReset") : t("badLinkSet")}
-        </p>
-        <Link href={mode === "reset" ? PATHS[realm].forgotPage : PATHS[realm].loginPage} className="text-sm font-medium text-primary hover:underline">
-          {mode === "reset" ? t("sendNewLink") : t("goToLogin")}
+      <AuthMessage title={t("checkFailedTitle")} text={checkFailed}>
+        <Button size="site" onClick={checkAgain}>
+          {states("tryAgain")}
+        </Button>
+      </AuthMessage>
+    );
+  }
+  if (info === null) return <AuthTitle title={t("checking")} />;
+  if (!info.valid) {
+    return mode === "reset" ? (
+      <AuthMessage title={t("badLinkTitle")} text={t("badLinkReset")}>
+        <Link href={forgotPage} className={buttonClass("primary", "site")}>
+          {t("sendNewLink")}
         </Link>
-      </>
+        <Link href={loginPage} className={ACTION_LINK}>
+          {t("backToLogin")}
+        </Link>
+      </AuthMessage>
+    ) : (
+      <AuthMessage title={t("badLinkTitle")} text={t("badLinkSet")}>
+        <Link href={loginPage} className={buttonClass("primary", "site")}>
+          {t("goToLogin")}
+        </Link>
+      </AuthMessage>
     );
   }
   if (done) {
     return (
-      <>
-        <h1 className="font-display text-2xl font-semibold text-ink">{t("savedTitle")}</h1>
-        <p className="mt-1 mb-6 text-ink-muted">{t("takingYou")}</p>
-        <Link href={PATHS[realm].loginPage} className="text-sm font-medium text-primary hover:underline">
+      <AuthMessage title={t("savedTitle")} text={t("takingYou")}>
+        <Link href={loginPage} className={buttonClass("primary", "site")}>
           {t("logInNow")}
         </Link>
-      </>
+      </AuthMessage>
     );
   }
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{mode === "set" ? t("chooseTitle") : t("chooseNewTitle")}</h1>
-      <p className="mt-1 mb-8 text-ink-muted">
+      <AuthTitle title={mode === "set" ? t("chooseTitle") : t("chooseNewTitle")}>
         {t.rich(info.full_name ? "willLoginNamed" : "willLogin", {
           name: info.full_name ?? "",
           email: info.email ?? "",
-          b: (chunks) => <strong className="font-semibold text-ink">{chunks}</strong>,
+          b: (chunks) => <strong className="font-semibold wrap-anywhere text-ink">{chunks}</strong>,
         })}
-      </p>
-      <form onSubmit={submit} noValidate>
-        {error && <Alert tone="error">{error}</Alert>}
+      </AuthTitle>
+      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+        {error && <Alert size="site">{error}</Alert>}
         <PasswordInput
+          size="site"
           label={t("newPassword")}
           autoComplete="new-password"
           hint={t("passwordHint")}
           error={errors.new_password?.message}
           {...form.register("new_password")}
         />
-        <PasswordInput label={t("typeAgain")} autoComplete="new-password" error={errors.confirm?.message} {...form.register("confirm")} />
-        <Button type="submit" loading={form.formState.isSubmitting} className="mt-2 w-full">
+        <PasswordInput size="site" label={t("typeAgain")} autoComplete="new-password" error={errors.confirm?.message} {...form.register("confirm")} />
+        <Button type="submit" size="site" loading={isSubmitting}>
           {t("savePassword")}
         </Button>
       </form>
+      {realm === "tenant" && (
+        <AuthHelpText>
+          <p>{t("neverAsk")}</p>
+        </AuthHelpText>
+      )}
     </>
   );
 }

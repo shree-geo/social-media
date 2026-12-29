@@ -20,7 +20,9 @@ export function authErrorText(error: unknown): AuthErrorText {
   return Object.hasOwn(TEXT, error.code) ? TEXT[error.code as keyof typeof TEXT] : "Common.sendServer";
 }
 
-/** The same for "Forgot password", where too many tries is about sending, not about the password. */
-export function forgotErrorText(error: unknown): AuthErrorText | "Common.sendTooMany" {
-  return error instanceof ApiError && error.status === 429 ? "Common.sendTooMany" : authErrorText(error);
+/** The same for the password pages, where too many tries is about sending, not about logging in. */
+export function passwordErrorText(error: unknown): AuthErrorText | "Auth.errWeak" | "Common.sendTooMany" {
+  if (error instanceof ApiError && error.status === 429) return "Common.sendTooMany";
+  if (error instanceof ApiError && error.code === "password_rejected") return "Auth.errWeak";
+  return authErrorText(error);
 }

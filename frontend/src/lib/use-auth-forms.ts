@@ -3,12 +3,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { routes } from "@/config/routes";
-import { authErrorText, forgotErrorText } from "@/lib/auth-errors";
+import { authErrorText, passwordErrorText } from "@/lib/auth-errors";
 import { ApiError, api, type LinkInfo, type Realm, type SessionResponse } from "@/lib/api";
 
 /**
@@ -156,7 +156,7 @@ export function useForgotPassword(realm: Realm) {
       await api(realm, "POST", `${AUTH_PATHS[realm].api}/forgot-password`, { email: email.trim() });
       setSent("yes");
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 422 ? { field: t("errEmail") } : { form: text(forgotErrorText(err)) });
+      setError(err instanceof ApiError && err.status === 422 ? { field: t("errEmail") } : { form: text(passwordErrorText(err)) });
     } finally {
       setBusy(false);
     }
@@ -177,22 +177,35 @@ export function useForgotPassword(realm: Realm) {
 
 const NO_LINK: LinkInfo = { valid: false, purpose: null, email: null, full_name: null };
 
-/** An emailed link: "set your password" (new account) or "reset your password". `info` is null while we check the link. */
+/**
+ * An emailed link: "set your password" (new account) or "reset your password". `info` is null while we check the link.
+ * `checkFailed` is why we could not check it, such as no internet. The link itself may still be good.
+ */
 export function useLinkPassword(realm: Realm, mode: "set" | "reset", token: string) {
   const t = useTranslations("Auth");
+  const text = useTranslations();
   const router = useRouter();
   const [info, setInfo] = useState<LinkInfo | null>(token ? null : NO_LINK);
+  const [checkError, setCheckError] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const schema = useMemo(() => newPasswordSchema(t), [t]);
   const form = useForm<z.infer<ReturnType<typeof newPasswordSchema>>>({ resolver: zodResolver(schema) });
 
+  const check = useCallback(
+    () =>
+      api<LinkInfo>(realm, "POST", `${AUTH_PATHS[realm].api}/link-info`, { token })
+        .then(setInfo)
+        .catch((err: unknown) => {
+          const refused = err instanceof ApiError && err.status < 500 && err.status !== 429;
+          if (refused) setInfo(NO_LINK);
+          else setCheckError(err);
+        }),
+    [realm, token],
+  );
   useEffect(() => {
-    if (!token) return;
-    api<LinkInfo>(realm, "POST", `${AUTH_PATHS[realm].api}/link-info`, { token })
-      .then(setInfo)
-      .catch(() => setInfo(NO_LINK));
-  }, [realm, token]);
+    if (token) void check();
+  }, [token, check]);
 
   const submit = form.handleSubmit(async ({ new_password }) => {
     setError(null);
@@ -201,11 +214,25 @@ export function useLinkPassword(realm: Realm, mode: "set" | "reset", token: stri
       setDone(true);
       setTimeout(() => router.replace(AUTH_PATHS[realm].loginPage), 2500);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("offline"));
+      const code = err instanceof ApiError ? err.code : null;
+      if (code === "link_invalid") setInfo(NO_LINK);
+      else if (code === "password_rejected") form.setError("new_password", { message: text(passwordErrorText(err)) }, { shouldFocus: true });
+      else setError(text(passwordErrorText(err)));
     }
   });
 
-  return { info, error, done, form, submit };
+  return {
+    info,
+    checkFailed: checkError ? text(passwordErrorText(checkError)) : null,
+    checkAgain() {
+      setCheckError(null);
+      void check();
+    },
+    error,
+    done,
+    form,
+    submit,
+  };
 }
 
 /** The "confirm your email" link. */

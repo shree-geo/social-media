@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/api";
-import { authErrorText, forgotErrorText } from "@/lib/auth-errors";
+import { authErrorText, passwordErrorText } from "@/lib/auth-errors";
 
 import en from "../../locales/en/auth.json";
 import ne from "../../locales/ne/auth.json";
@@ -31,10 +31,11 @@ describe("authErrorText", () => {
   });
 });
 
-describe("forgotErrorText", () => {
+describe("passwordErrorText", () => {
   it.each([
     [new ApiError(429, "error", ""), "Common.sendTooMany"],
+    [new ApiError(422, "password_rejected", "This password is too common."), "Auth.errWeak"],
     [new ApiError(500, "error", ""), "Common.sendServer"],
     [new TypeError("Failed to fetch"), "Auth.offline"],
-  ])("%s gives %s", (error, text) => expect(forgotErrorText(error)).toBe(text));
+  ])("%s gives %s", (error, text) => expect(passwordErrorText(error)).toBe(text));
 });
