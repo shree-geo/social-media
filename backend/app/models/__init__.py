@@ -60,6 +60,7 @@ from app.models.platform import (
     TenantSettings,
     UsageRecord,
 )
+from app.models.requests import ContactRequest, DeletionRequest
 from app.models.sales import Invoice, InvoiceItem, Order, OrderItem, OrderStatusHistory
 from app.models.system import AuditLog, DocumentSequence, EmailOutbox, IdempotencyKey, Notification, StoredObject
 
@@ -71,6 +72,7 @@ __all__ = [
     "ChannelConnection",
     "ChannelCredential",
     "ChannelSetupSession",
+    "ContactRequest",
     "Conversation",
     "Customer",
     "CustomerAddress",
@@ -80,6 +82,7 @@ __all__ = [
     "CustomerNote",
     "CustomerTag",
     "CustomerTagLink",
+    "DeletionRequest",
     "Delivery",
     "DeliveryStatusHistory",
     "DocumentSequence",

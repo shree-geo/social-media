@@ -81,6 +81,7 @@ flowchart LR
 |---|---|---|
 | Platform | `platform_users`, `plans`, `plan_prices`, `plan_features`, `tenants`, `tenant_settings`, `subscriptions`, `subscription_history`, `subscription_payments`, `usage_records` | `tenant_settings`, `subscriptions`¹, `subscription_history`¹, `subscription_payments`¹, `usage_records` |
 | Identity & access | `users`, `tenant_onboarding`, `tenant_memberships`, `roles`, `permissions`, `role_permissions`, `membership_roles`, `auth_tokens`, `refresh_tokens` | `tenant_onboarding`, `tenant_memberships`, `membership_roles` |
+| Website requests | `contact_requests`, `deletion_requests` | none: platform side only, no access for `app_runtime` |
 | Audit & system | `audit_logs`, `idempotency_keys`, `document_sequences`, `notifications`, `stored_objects` | all (audit: nullable tenant²) |
 | Channels | `channel_connections`, `channel_accounts`, `channel_credentials`, `channel_setup_sessions`, `webhook_events`, `webhook_event_attempts` | first four |
 | Customers | `customers`, `customer_identities`, `customer_addresses`, `customer_tags`, `customer_tag_links`, `customer_notes`, `customer_duplicate_candidates`, `customer_merges` | all |
@@ -496,6 +497,20 @@ erDiagram
 | `stored_objects` | `UNIQUE (bucket, object_key)`; `CHECK (size_bytes >= 0)` |
 | `idempotency_keys` | PK `(tenant_id, key)`; `ix (expires_at)` for cleanup |
 | `notifications` | `ix (tenant_id, user_id, created_at DESC) WHERE read_at IS NULL` |
+
+---
+
+### Requests from the public website
+
+`contact_requests` holds messages from the contact form. `deletion_requests` holds requests to delete a person's data, from the form (`source = form`) and from Meta's callback (`source = meta`). Migration `0017`, models in `backend/app/models/requests.py`.
+
+- No `tenant_id`: the writer may belong to no business. `app_runtime` has no access; only `app_platform` reads and writes them.
+- `request_key` is unique, so a form sent twice on slow internet is saved once.
+- `deletion_requests.code` is unique, random and in capital letters. The website answers it with the status only.
+- `handled_at` is set only while a contact request is `handled`; `closed_at` only while a deletion request is `done` or `refused`.
+- `details_cleared_at` can be set only on a closed request whose personal details are empty.
+- Codes given to Meta users before 0017 were copied from `audit_logs` as `done`.
+- Never write names, phones or messages from these tables to `audit_logs`: it cannot be edited. Write the request id and the status change.
 
 ---
 
@@ -1220,5 +1235,7 @@ Applied by a dedicated seed command (idempotent), not by migrations:
 | `idempotency_keys` | 24 hours |
 | `refresh_tokens`, `auth_tokens`, invitations | deleted 30 days after expiry/revocation |
 | `audit_logs` | ≥ 3 years (configurable); later moved to monthly partitions / cold storage |
+| `contact_requests` | 12 months, then deleted (daily job, planned) |
+| `deletion_requests` | kept as proof; personal details and staff note emptied 90 days after closing (daily job, planned) |
 | messages, orders, invoices, payments | tenant lifetime; deleted/anonymized by tenant deletion workflow (spec §28) |
 | Cancelled tenant data | retained N days (config, default 90) after cancellation, then deletion workflow |
