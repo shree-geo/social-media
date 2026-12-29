@@ -87,7 +87,7 @@ export function LanguageMenu({ className }: { className?: string }) {
         aria-expanded={open}
         aria-busy={pending}
         onClick={() => setOpen((was) => !was)}
-        className="group inline-flex min-h-11 items-center gap-1.5 rounded-site-control px-1.5 text-site-small font-semibold text-ink transition-colors hover:bg-site-quiet aria-expanded:bg-site-quiet min-[24rem]:px-2.5"
+        className="group inline-flex min-h-11 items-center gap-1.5 rounded-site-control px-1.5 text-site-small font-medium text-ink transition-colors hover:bg-site-quiet aria-expanded:bg-site-quiet min-[24rem]:px-2.5"
       >
         <Globe className="size-5" aria-hidden />
         {LOCALE_SHORT[current]}
@@ -107,7 +107,7 @@ export function LanguageMenu({ className }: { className?: string }) {
                 button.current?.focus();
                 if (key !== current) choose(key);
               }}
-              className="flex min-h-11 items-center justify-between rounded-control px-3 text-site-small font-semibold text-ink hover:bg-sunken aria-pressed:bg-sunken"
+              className="flex min-h-11 items-center justify-between rounded-control px-3 text-site-small font-medium text-ink hover:bg-sunken aria-pressed:bg-sunken"
             >
               {LOCALE_LABEL[key]}
               {current === key && <Check className="size-5 text-accent-ink" aria-hidden />}

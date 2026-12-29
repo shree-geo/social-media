@@ -17,7 +17,7 @@ export async function SiteFooter() {
   ];
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto flex w-full max-w-site-page flex-wrap items-center gap-x-7 gap-y-1 px-site-gutter pt-7 pb-3 text-site-small text-ink site-menu:min-h-26 site-menu:py-4">
+      <div className="mx-auto flex w-full max-w-site-page flex-wrap items-center gap-x-7 gap-y-1 px-site-gutter pt-6 pb-3 text-site-small text-ink site-menu:min-h-20 site-menu:py-4">
         <BrandLogo className="mr-auto" />
         <nav aria-label={t("footNav")} className="order-last basis-full site-menu:order-none site-menu:basis-auto">
           <ul className="flex flex-wrap gap-x-6 site-menu:gap-x-7">

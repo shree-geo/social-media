@@ -21,7 +21,7 @@ export const SITE_FIELD_ROW_INPUT = "h-full w-0 min-w-0 flex-1 rounded-site-cont
 
 const LABEL: Record<FieldSize, string> = {
   md: "mb-1.5 block text-sm font-medium text-ink",
-  site: "mb-1.5 block text-site-small leading-snug font-semibold text-ink",
+  site: "mb-1.5 block text-site-small leading-snug font-medium text-ink",
 };
 const HINT: Record<FieldSize, string> = {
   md: "mt-1.5 text-sm text-ink-muted",
@@ -29,7 +29,7 @@ const HINT: Record<FieldSize, string> = {
 };
 const ERROR: Record<FieldSize, string> = {
   md: "mt-1.5 text-sm text-danger",
-  site: "mt-1.5 text-site-small leading-snug font-semibold text-danger",
+  site: "mt-1.5 text-site-small leading-snug font-medium text-danger",
 };
 
 type FieldText = {
@@ -130,7 +130,7 @@ export function TextArea({ label, note, error, hint, size = "md", ...props }: Te
     <FieldShell id={id} label={label} note={note} hint={hint} error={error} size={size}>
       <textarea
         id={id}
-        className={size === "site" ? cx(SITE_CONTROL, "block min-h-37 py-3.5") : cx(CONTROL_BASE, "min-h-24 py-2")}
+        className={size === "site" ? cx(SITE_CONTROL, "block min-h-32 py-3") : cx(CONTROL_BASE, "min-h-24 py-2")}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
         {...props}

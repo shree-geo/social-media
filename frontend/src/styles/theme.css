@@ -211,29 +211,31 @@
   --sc-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Website sizes: bigger than the app's, so they have their own names. Phone first; desktop below. */
-  --sc-site-text-logo: clamp(1rem, 5.4vw, 1.4rem); /* 16 to 22px  product name beside the logo */
-  --sc-site-text-title: 2.375rem; /* 38px  page titles */
-  --sc-site-text-title-legal: 2.125rem; /* 34px */
-  --sc-site-text-title-auth: 1.875rem; /* 30px */
-  --sc-site-text-section: 1.875rem; /* 30px */
-  --sc-site-text-part: 1.375rem; /* 22px */
-  --sc-site-text-intro: 1.125rem; /* 18px  intro, names, box titles */
-  --sc-site-text-body: 1.125rem; /* 18px  text and buttons */
-  --sc-site-text-small: 1rem; /* 16px  labels; nothing on the website is smaller */
+  --sc-site-text-logo: clamp(1rem, 5.4vw, 1.25rem); /* 16 to 20px  product name beside the logo */
+  --sc-site-text-title: 2.125rem; /* 34px  page titles */
+  --sc-site-text-title-legal: 1.75rem; /* 28px */
+  --sc-site-text-title-auth: 1.625rem; /* 26px */
+  --sc-site-text-section: 1.625rem; /* 26px */
+  --sc-site-text-part: 1.25rem; /* 20px */
+  --sc-site-text-name: 1.0625rem; /* 17px  box titles, questions, row names */
+  --sc-site-text-intro: 1.0625rem; /* 17px  the line under a title */
+  --sc-site-text-body: 1rem; /* 16px  text, buttons and inputs (smaller inputs make iPhones zoom in) */
+  --sc-site-text-small: 0.875rem; /* 14px  labels and notes; nothing on the website is smaller */
   --sc-site-leading-title: 1.1; /* page titles */
   --sc-site-leading-section: 1.14; /* section titles */
   --sc-site-radius-control: 12px; /* buttons, inputs, chips */
   --sc-site-radius-box: 16px;
-  --sc-site-control: 3.5rem; /* 56px  height of buttons and inputs */
-  --sc-site-button: 13.125rem; /* 210px  least button width on desktop */
+  --sc-site-control: 3rem; /* 48px  height of buttons and inputs */
+  --sc-site-button: 10rem; /* 160px  least button width on desktop */
   --sc-site-page: 75rem; /* 1200px  widest content */
   --sc-site-legal: 45rem; /* 720px  widest legal text */
   --sc-site-gutter: 1.25rem; /* 20px  page padding, left and right */
-  --sc-site-section: 3.5rem; /* 56px  space above and below a section */
+  --sc-site-section: 3rem; /* 48px  space above and below a section */
 }
 
-/* Nepali letters are taller, so titles need more room. */
+/* Nepali letters are taller, so titles need more room, and finer, so small text is a little bigger. */
 :root:lang(ne) {
+  --sc-site-text-small: 0.9375rem; /* 15px */
   --sc-site-leading-title: 1.28;
   --sc-site-leading-section: 1.32;
 }
@@ -241,15 +243,16 @@
 /* Same width as --breakpoint-site-menu in section 4 (a media query cannot read a variable). */
 @media (min-width: 47.5rem) {
   :root {
-    --sc-site-text-logo: 1.6rem; /* 26px */
-    --sc-site-text-title: 3.875rem; /* 62px */
-    --sc-site-text-title-legal: 2.75rem; /* 44px */
-    --sc-site-text-title-auth: 2.375rem; /* 38px */
-    --sc-site-text-section: 2.75rem; /* 44px */
-    --sc-site-text-part: 1.75rem; /* 28px */
-    --sc-site-text-intro: 1.25rem; /* 20px */
+    --sc-site-text-logo: 1.375rem; /* 22px */
+    --sc-site-text-title: 3rem; /* 48px */
+    --sc-site-text-title-legal: 2.25rem; /* 36px */
+    --sc-site-text-title-auth: 1.875rem; /* 30px */
+    --sc-site-text-section: 2rem; /* 32px */
+    --sc-site-text-part: 1.375rem; /* 22px */
+    --sc-site-text-name: 1.125rem; /* 18px */
+    --sc-site-text-intro: 1.125rem; /* 18px */
     --sc-site-gutter: 2rem; /* 32px */
-    --sc-site-section: 5.5rem; /* 88px */
+    --sc-site-section: 4rem; /* 64px */
   }
 }
 
@@ -335,6 +338,7 @@
   --text-site-section: var(--sc-site-text-section);
   --text-site-section--line-height: var(--sc-site-leading-section);
   --text-site-part: var(--sc-site-text-part);
+  --text-site-name: var(--sc-site-text-name);
   --text-site-intro: var(--sc-site-text-intro);
   --text-site-body: var(--sc-site-text-body);
   --text-site-small: var(--sc-site-text-small);

@@ -40,7 +40,7 @@ export const PasswordInput = forwardRef<
           onClick={() => setVisible((v) => !v)}
           className={
             site
-              ? "mr-1 min-h-11 shrink-0 rounded-site-control px-3 text-site-small font-semibold text-focus"
+              ? "mr-0.5 min-h-11 shrink-0 rounded-site-control px-3 text-site-small font-medium text-focus"
               : "absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-control text-ink-subtle hover:text-ink"
           }
           aria-label={visible ? t("hidePassword") : t("showPassword")}
