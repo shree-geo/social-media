@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { routes } from "@/config/routes";
-import { authErrorText } from "@/lib/auth-errors";
+import { authErrorText, forgotErrorText } from "@/lib/auth-errors";
 import { ApiError, api, type LinkInfo, type Realm, type SessionResponse } from "@/lib/api";
 
 /**
@@ -137,26 +137,42 @@ export function useLogin(realm: Realm) {
 /** Always answers the same, so it can't be used to find out who has an account. */
 export function useForgotPassword(realm: Realm) {
   const t = useTranslations("Auth");
+  const text = useTranslations();
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<"no" | "yes" | "again">("no");
+  /** `field`: something is wrong with the email itself. */
+  const [error, setError] = useState<{ field?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setError(null);
+    if (!email.trim()) {
+      setError({ field: t("errEmailMissing") });
+      return;
+    }
+    setError({});
     setBusy(true);
     try {
       await api(realm, "POST", `${AUTH_PATHS[realm].api}/forgot-password`, { email: email.trim() });
-      setSent(true);
+      setSent("yes");
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 422 ? t("errEmailDot") : err instanceof ApiError ? err.message : t("offline"));
+      setError(err instanceof ApiError && err.status === 422 ? { field: t("errEmail") } : { form: text(forgotErrorText(err)) });
     } finally {
       setBusy(false);
     }
   }
 
-  return { email, setEmail, sent, error, busy, submit };
+  return {
+    email,
+    setEmail,
+    sent: sent === "yes",
+    /** Back from the "sent" message, to change the email. */
+    again: sent === "again",
+    tryAgain: () => setSent("again"),
+    error,
+    busy,
+    submit,
+  };
 }
 
 const NO_LINK: LinkInfo = { valid: false, purpose: null, email: null, full_name: null };

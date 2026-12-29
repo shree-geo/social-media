@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/api";
-import { authErrorText } from "@/lib/auth-errors";
+import { authErrorText, forgotErrorText } from "@/lib/auth-errors";
 
 import en from "../../locales/en/auth.json";
 import ne from "../../locales/ne/auth.json";
@@ -29,4 +29,12 @@ describe("authErrorText", () => {
     expect(en.Auth.errWrongLogin).toMatch(/email or password/i);
     expect(ne.Auth.errWrongLogin).toMatch(/इमेल वा पासवर्ड/);
   });
+});
+
+describe("forgotErrorText", () => {
+  it.each([
+    [new ApiError(429, "error", ""), "Common.sendTooMany"],
+    [new ApiError(500, "error", ""), "Common.sendServer"],
+    [new TypeError("Failed to fetch"), "Auth.offline"],
+  ])("%s gives %s", (error, text) => expect(forgotErrorText(error)).toBe(text));
 });

@@ -12,11 +12,15 @@ import { brand } from "@/config/brand";
 import { routes } from "@/config/routes";
 import type { Realm } from "@/lib/api";
 import { cx } from "@/lib/cx";
+import { focusOnShow } from "@/lib/focus";
 import { AUTH_PATHS as PATHS, useChangePassword, useFirstLogin, useForgotPassword, useLinkPassword, useLogin, useVerifyEmail } from "@/lib/use-auth-forms";
 
 /** The log in pages as they look. What they do is in `lib/use-auth-forms.ts`. */
 
 const TEXT_LINK = "font-semibold text-focus underline underline-offset-3";
+/** The main button, and the quieter way out beside it. */
+const ACTIONS = "flex flex-wrap items-center gap-x-6 gap-y-2";
+const ACTION_LINK = cx("inline-flex min-h-11 cursor-pointer items-center text-site-body", TEXT_LINK);
 
 function AuthTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -68,11 +72,11 @@ export function LoginForm({ realm }: { realm: Realm }) {
           error={errors.password?.message}
           {...form.register("password")}
         />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className={ACTIONS}>
           <Button type="submit" size="site" loading={isSubmitting}>
             {t("logIn")}
           </Button>
-          <Link href={PATHS[realm].forgotPage} className={cx("inline-flex min-h-11 items-center text-site-body", TEXT_LINK)}>
+          <Link href={PATHS[realm].forgotPage} className={ACTION_LINK}>
             {t("forgotLink")}
           </Link>
         </div>
@@ -115,11 +119,11 @@ function CodeForm({ code, error, shop }: { code: ReturnType<typeof useLogin>["co
           maxLength={recovery ? 20 : 7}
           style={recovery ? undefined : { letterSpacing: "0.4em" }}
         />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className={ACTIONS}>
           <Button type="submit" size="site" loading={code.busy}>
             {t("continue")}
           </Button>
-          <button type="button" onClick={code.cancel} className={cx("inline-flex min-h-11 cursor-pointer items-center text-site-body", TEXT_LINK)}>
+          <button type="button" onClick={code.cancel} className={ACTION_LINK}>
             {t("backToLogin")}
           </button>
         </div>
@@ -135,37 +139,57 @@ function CodeForm({ code, error, shop }: { code: ReturnType<typeof useLogin>["co
 /** "Forgot password": always says the same thing, so it can't be used to find out who has an account. */
 export function ForgotPasswordForm({ realm }: { realm: Realm }) {
   const t = useTranslations("Auth");
-  const { email, setEmail, sent, error, busy, submit } = useForgotPassword(realm);
-
-  if (sent) {
-    return (
-      <>
-        <h1 className="font-display text-2xl font-semibold text-ink">{t("checkEmailTitle")}</h1>
-        <p className="mt-1 mb-6 text-ink-muted">
-          {t("checkEmailText", { email: email.trim() })}
-        </p>
-        <Link href={PATHS[realm].loginPage} className="text-sm text-primary hover:underline">
-          {t("backToLogin")}
-        </Link>
-      </>
-    );
-  }
+  const { email, setEmail, sent, again, tryAgain, error, busy, submit } = useForgotPassword(realm);
+  const back = (
+    <Link href={PATHS[realm].loginPage} className={ACTION_LINK}>
+      {t("backToLogin")}
+    </Link>
+  );
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{t("forgotTitle")}</h1>
-      <p className="mt-1 mb-8 text-ink-muted">{t("forgotIntro")}</p>
-      <form onSubmit={submit} noValidate>
-        {error && <Alert tone="error">{error}</Alert>}
-        <Field label={t("email")} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Button type="submit" loading={busy} className="mt-2 w-full">
-          {t("sendLink")}
-        </Button>
-      </form>
-      <p className="mt-5 text-sm">
-        <Link href={PATHS[realm].loginPage} className="text-ink-muted hover:underline">
-          {t("backToLogin")}
-        </Link>
-      </p>
+      <AuthTitle title={t("forgotTitle")}>{!sent && t("forgotIntro")}</AuthTitle>
+      {sent ? (
+        <div ref={focusOnShow} tabIndex={-1} className="mt-2.5 outline-none">
+          <p role="status" className="mb-8 text-site-body">
+            {t("forgotSent")}
+          </p>
+          <div className={ACTIONS}>
+            <Button size="site" onClick={tryAgain}>
+              {t("tryAnotherEmail")}
+            </Button>
+            {back}
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+          {error.form && <Alert size="site">{error.form}</Alert>}
+          <Field
+            size="site"
+            id="email"
+            label={t("email")}
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            placeholder={realm === "tenant" ? t("emailExample") : undefined}
+            autoFocus={again}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={error.field}
+          />
+          <div className={ACTIONS}>
+            <Button type="submit" size="site" loading={busy}>
+              {t("sendLink")}
+            </Button>
+            {back}
+          </div>
+        </form>
+      )}
+      {realm === "tenant" && (
+        <AuthHelpText>
+          <p>{t("forgotStaff")}</p>
+          <p>{t.rich("forgotOldEmail", { link: contactLink })}</p>
+        </AuthHelpText>
+      )}
     </>
   );
 }

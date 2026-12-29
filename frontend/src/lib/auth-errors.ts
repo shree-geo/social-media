@@ -19,3 +19,8 @@ export function authErrorText(error: unknown): AuthErrorText {
   if (error.status === 429) return "Auth.errLocked";
   return Object.hasOwn(TEXT, error.code) ? TEXT[error.code as keyof typeof TEXT] : "Common.sendServer";
 }
+
+/** The same for "Forgot password", where too many tries is about sending, not about the password. */
+export function forgotErrorText(error: unknown): AuthErrorText | "Common.sendTooMany" {
+  return error instanceof ApiError && error.status === 429 ? "Common.sendTooMany" : authErrorText(error);
+}
