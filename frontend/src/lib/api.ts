@@ -1,7 +1,7 @@
 /**
  * Browser API client. Same-origin requests with HttpOnly session cookies; the
  * double-submit CSRF token is read from the `sc_csrf` cookie and sent as a header.
- * On 401 it tries one refresh, then reports the session as expired.
+ * On 401 it renews the login once, for all requests and tabs together, then reports the session as expired.
  */
 
 export type Realm = "tenant" | "platform";
@@ -55,6 +55,68 @@ async function send(
   });
 }
 
+/** Small notes that all tabs of this browser share. Without storage each tab only knows its own. */
+const ownNotes = new Map<string, string>();
+const notes = {
+  read(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return ownNotes.get(key) ?? null;
+    }
+  },
+  write(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      ownNotes.set(key, value);
+    }
+  },
+};
+
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+/** Long enough for two tabs that write at the same moment to see each other's note. */
+const SETTLE = 50;
+/** A tab that was closed halfway gives up its turn after this. */
+const TURN = 20_000;
+
+/**
+ * Renew the login for a request sent at `sentAt`. The server takes each renewal token once and ends the
+ * whole login if it sees one twice, so tabs take turns, and whoever comes later uses the new login.
+ * Not `navigator.locks`: some browsers refuse it when site data is limited.
+ */
+async function renewInTurn(realm: Realm, sentAt: number): Promise<boolean> {
+  const renewed = `sc-login-renewed-${realm}`;
+  const turn = `sc-login-turn-${realm}`;
+  const mine = Math.random().toString(36).slice(2);
+  for (;;) {
+    const now = Date.now(); // a note from the future means the clock was set back: it does not count
+    const at = Number(notes.read(renewed));
+    if (at >= sentAt && at <= now) return true;
+    const until = Number(notes.read(turn)?.split(" ")[1] ?? 0);
+    if (until < now || until > now + TURN) {
+      notes.write(turn, `${mine} ${Date.now() + TURN}`);
+      await pause(SETTLE);
+      if (notes.read(turn)?.startsWith(`${mine} `)) break;
+    }
+    await pause(SETTLE);
+  }
+  try {
+    const { ok } = await send("POST", REFRESH_PATH[realm], undefined);
+    if (ok) notes.write(renewed, String(Date.now()));
+    return ok;
+  } finally {
+    notes.write(turn, "");
+  }
+}
+
+const renewing: Partial<Record<Realm, Promise<boolean>>> = {};
+
+/** Requests of this tab that expire together share one renewal. */
+function renewLogin(realm: Realm, sentAt: number): Promise<boolean> {
+  return (renewing[realm] ??= renewInTurn(realm, sentAt).finally(() => delete renewing[realm]));
+}
+
 async function parse<T>(response: Response): Promise<T> {
   if (response.status === 204) return undefined as T;
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
@@ -76,12 +138,12 @@ export async function api<T>(
   body?: unknown,
   headers: Record<string, string> = {},
 ): Promise<T> {
+  const sentAt = Date.now();
   let response = await send(method, path, body, headers);
   // Wrong codes and passwords on these come back as 401; retrying them after a refresh would count twice.
   const isAuthCall = ["/auth/login", "/auth/refresh", "/mfa/", "-password", "/verify-email"].some((part) => path.includes(part));
   if (response.status === 401 && !isAuthCall) {
-    const refreshed = await send("POST", REFRESH_PATH[realm], undefined);
-    if (refreshed.ok) response = await send(method, path, body, headers);
+    if (await renewLogin(realm, sentAt)) response = await send(method, path, body, headers);
   }
   return parse<T>(response);
 }
