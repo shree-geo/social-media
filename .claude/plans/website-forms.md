@@ -1,6 +1,6 @@
 # Part B: website forms that really send
 
-**Status, 29 December 2026:** B1 to B4 are committed on branch `feature/website-forms`, and the migration is applied to the development database. B5 is built, waiting for review.
+**Status, 29 December 2026:** B1 to B5 are committed on branch `feature/website-forms`, and the migration is applied to the development database. B6 is built and the forms are switched on, waiting for review.
 
 **Goal:** the contact form, the "Delete your data" form and "Check your request" work, and our team handles the requests in the admin console.
 
@@ -11,6 +11,7 @@
 - A contact request is New or Handled, with a private staff note.
 - All platform staff, Support too, handle both kinds of request.
 - The alert email goes to the support email in admin Settings.
+- The contact and data deletion pages may use 255.5 KB of JavaScript, as the log in pages do. The other public pages keep 207.5 KB.
 
 ## Database model
 
@@ -82,9 +83,6 @@ One migration, `0017`, and one new file, `backend/app/models/requests.py`. Both 
 5. **B5. Admin page "Requests":** Contact and Deletion tabs, in English and Nepali.
 6. **B6. Website:** the new contact field, connect the forms, test at `localhost:8095`, then switch them on.
 7. **B7. Papers:** how to delete a person's data by hand, the privacy text (what we keep and how long), and `PUBLIC_PAGES.md`.
-
-## I will ask when we reach them
-- Before B6: a form adds about 43 KB, so these two pages pass their 207.5 KB limit. Is 255.5 KB, as for the log in pages, fine?
 
 ## Before we start
 - New branch `feature/website-forms`, best made after pull request 7 is merged.

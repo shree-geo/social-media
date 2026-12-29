@@ -1,13 +1,37 @@
+import { api } from "@/lib/api";
+import type { Locale } from "@/lib/locale";
 import type { ContactRequest, DeletionRequest, DeletionStatus } from "@/lib/site-forms";
 
-/**
- * Where the website's forms send what a person wrote. The backend cannot receive it yet: that is Part B of the
- * website plan. Until then each one fails, so a form that is switched on too early says "something went wrong"
- * and never looks sent.
- */
-const notYet = () => Promise.reject(new Error("The backend cannot receive this form yet."));
+/** Sends the website's forms to our server (backend/app/api/v1/public.py). */
+const PATH = "/api/v1/public";
 
-export const sendContactRequest: (request: ContactRequest) => Promise<void> = notYet;
+/**
+ * One key for one text. When the answer gets lost on a bad connection and the person presses again, the server
+ * sees the same key: it saves once and gives the same code. Another text, or the next one after success, gets a new key.
+ */
+function sender<Answer>(path: string) {
+  let last: { text: string; key: string } | null = null;
+  return async (body: Record<string, unknown>) => {
+    const text = JSON.stringify(body);
+    if (last?.text !== text) last = { text, key: crypto.randomUUID() };
+    const answer = await api<Answer>("tenant", "POST", `${PATH}/${path}`, body, { "Idempotency-Key": last.key });
+    last = null;
+    return answer;
+  };
+}
+
+const postContact = sender<void>("contact-requests");
+const postDeletion = sender<{ code: string }>("deletion-requests");
+
+export function sendContactRequest({ shop, ...rest }: ContactRequest, locale: Locale): Promise<void> {
+  return postContact({ ...rest, shop_name: shop, locale });
+}
+
 /** Gives the code to keep. */
-export const sendDeletionRequest: (request: DeletionRequest) => Promise<string> = notYet;
-export const checkDeletionRequest: (code: string) => Promise<DeletionStatus> = notYet;
+export async function sendDeletionRequest({ which, shop, ...rest }: DeletionRequest, locale: Locale): Promise<string> {
+  return (await postDeletion({ ...rest, identifier: which, shop_name: shop, locale })).code;
+}
+
+export async function checkDeletionRequest(code: string): Promise<DeletionStatus> {
+  return (await api<{ status: DeletionStatus }>("tenant", "POST", `${PATH}/deletion-requests/status`, { code })).status;
+}

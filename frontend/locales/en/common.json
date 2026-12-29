@@ -17,7 +17,8 @@
     "sending": "Sending…",
     "sendOffline": "No internet right now. What you wrote is still here.",
     "sendTooMany": "You have sent this a few times. Wait a little, or call us.",
-    "sendServer": "Something went wrong on our side. Try again in a minute."
+    "sendServer": "Something went wrong on our side. Try again in a minute.",
+    "sendCheck": "Something here is not accepted. Check the phone and email."
   },
   "States": {
     "loading": "Loading",

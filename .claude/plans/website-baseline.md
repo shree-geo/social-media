@@ -26,6 +26,8 @@ JavaScript is every script in the page's HTML, gzip, without the old-browser fil
 
 **After Step 11** (new script, reads about 6 KB higher than the Step 9 one): `/` 208.5 KB, `/about` 204.9 KB, `/contact` 207.1 KB, `/privacy` and `/terms` 204.5 KB, `/data-deletion` 206.2 KB, shop log in pages 251.6 KB, `/admin/login` 256.5 KB.
 
+**Part B, step B6** (forms on; new limit for these two pages 255.5 KB, measured as in Step 9): `/contact` 248.7 KB, `/data-deletion` 252.1 KB. The Step 11 script does not count the form files, because they load separately; add them by hand.
+
 ## Lighthouse 13.9.1, phone setting, on the laptop (middle of 3 runs)
 
 | Page | Performance | Accessibility | Largest content | Layout shift | Blocking time |

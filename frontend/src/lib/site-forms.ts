@@ -9,7 +9,7 @@ import { ApiError } from "@/lib/api";
  */
 
 /** Longest text we take. The fields stop there too, so nobody meets this as an error. */
-export const MAX = { short: 120, message: 2000 } as const;
+export const MAX = { short: 120, email: 254, message: 2000 } as const;
 
 export const CHANNELS = ["WhatsApp", "Messenger", "Instagram"] as const;
 export const ASKERS = ["customer", "owner", "staff"] as const;
@@ -27,6 +27,16 @@ function plainNumber(typed: string): string {
 }
 
 const optionalText = z.string().trim().max(MAX.short);
+/** Stays empty: only a program fills it (`TrapField`). The server decides, so it is sent as it is. */
+const trap = z.string();
+
+/** Where we can answer: an email, a Nepali number, or a number from another country with its "+". `null`: none of these. */
+function reachable(typed: string): string | null {
+  if (typed.includes("@")) return z.email().safeParse(typed).success ? typed : null;
+  const number = plainNumber(typed);
+  if (NEPALI_NUMBER.test(number)) return phonePrefix + number.replace(/^0/, "");
+  return /^\+[1-9]\d{7,14}$/.test(number) ? number : null;
+}
 
 export const contactSchema = z.object({
   name: z.string().trim().min(1, "contact_nameError").max(MAX.short),
@@ -39,6 +49,7 @@ export const contactSchema = z.object({
   email: z.string().trim().pipe(z.union([z.literal(""), z.email("contact_emailError")])),
   channels: z.array(z.enum(CHANNELS)),
   message: z.string().trim().min(1, "contact_messageError").max(MAX.message),
+  website: trap,
 });
 export type ContactInput = z.input<typeof contactSchema>;
 export type ContactRequest = z.output<typeof contactSchema>;
@@ -46,8 +57,19 @@ export type ContactRequest = z.output<typeof contactSchema>;
 export const deletionSchema = z.object({
   who: z.enum(ASKERS).nullable(),
   which: z.string().trim().min(1, "del_whichError").max(MAX.short),
+  contact: z
+    .string()
+    .trim()
+    .max(MAX.email)
+    .transform((typed, ctx) => {
+      const found = reachable(typed);
+      if (found === null) ctx.addIssue({ code: "custom", message: "del_contactError" });
+      return found ?? z.NEVER;
+    }),
   shop: optionalText,
+  website: trap,
 });
+export type DeletionInput = z.input<typeof deletionSchema>;
 export type DeletionRequest = z.output<typeof deletionSchema>;
 
 export const codeSchema = z.object({ code: z.string().trim().toUpperCase().min(1, "check_codeError").max(MAX.short) });
@@ -67,8 +89,8 @@ export function codeFromMeta(code: unknown): string | null {
 export type DeletionStatus = "received" | "working" | "done" | "refused" | "unknown";
 
 /** The text in `Common` that says why sending failed. What the person wrote stays in the form. */
-export function sendErrorText(error: unknown): "sendOffline" | "sendTooMany" | "sendServer" {
-  if (error instanceof ApiError) return error.status === 429 ? "sendTooMany" : "sendServer";
+export function sendErrorText(error: unknown): "sendOffline" | "sendTooMany" | "sendCheck" | "sendServer" {
+  if (error instanceof ApiError) return error.status === 429 ? "sendTooMany" : error.status === 422 ? "sendCheck" : "sendServer";
   // The browser's own error when a request cannot leave the phone.
   return error instanceof TypeError ? "sendOffline" : "sendServer";
 }
