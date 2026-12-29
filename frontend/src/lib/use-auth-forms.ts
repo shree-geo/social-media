@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { routes } from "@/config/routes";
+import { authErrorText } from "@/lib/auth-errors";
 import { ApiError, api, type LinkInfo, type Realm, type SessionResponse } from "@/lib/api";
 
 /**
@@ -36,7 +37,7 @@ type T = ReturnType<typeof useTranslations<"Auth">>;
 
 const loginSchema = (t: T) =>
   z.object({
-    email: z.email(t("errEmail")),
+    email: z.string().min(1, t("errEmailMissing")).pipe(z.email(t("errEmail"))),
     password: z.string().min(1, t("errPassword")),
   });
 
@@ -57,6 +58,7 @@ const changeSchema = (t: T) =>
 /** Email and password, then the two-step code when the account has it. */
 export function useLogin(realm: Realm) {
   const t = useTranslations("Auth");
+  const text = useTranslations();
   const router = useRouter();
   const paths = AUTH_PATHS[realm];
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +80,7 @@ export function useLogin(realm: Realm) {
       if (session.mfa_required && session.mfa_challenge) setChallenge(session.mfa_challenge);
       else arrive(session);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("offline"));
+      setError(text(authErrorText(err)));
     }
   });
 
@@ -98,7 +100,7 @@ export function useLogin(realm: Realm) {
         setChallenge(null);
         setCode("");
       }
-      setError(err instanceof ApiError ? err.message : t("offline"));
+      setError(text(authErrorText(err)));
     } finally {
       setBusy(false);
     }

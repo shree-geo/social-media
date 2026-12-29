@@ -2,85 +2,133 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { Field } from "@/components/molecules/form-fields";
 import { PasswordInput } from "@/components/password-input";
+import { brand } from "@/config/brand";
 import { routes } from "@/config/routes";
 import type { Realm } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { AUTH_PATHS as PATHS, useChangePassword, useFirstLogin, useForgotPassword, useLinkPassword, useLogin, useVerifyEmail } from "@/lib/use-auth-forms";
 
 /** The log in pages as they look. What they do is in `lib/use-auth-forms.ts`. */
 
-export function LoginForm({ realm, title, intro }: { realm: Realm; title: string; intro: string }) {
-  const t = useTranslations("Auth");
-  const { error, form, submitPassword, needsCode, code } = useLogin(realm);
+const TEXT_LINK = "font-semibold text-focus underline underline-offset-3";
 
-  if (needsCode) {
-    return (
-      <>
-        <h1 className="font-display text-2xl font-semibold text-ink">{t("twoStepTitle")}</h1>
-        <p className="mt-1 mb-8 text-ink-muted">
-          {code.isRecovery ? t("recoveryIntro") : t("codeIntro")}
-        </p>
-        <form onSubmit={code.submit} noValidate>
-          {error && <Alert tone="error">{error}</Alert>}
-          <Field
-            label={code.isRecovery ? t("recoveryCode") : t("sixDigit")}
-            value={code.value}
-            onChange={(e) => code.set(e.target.value)}
-            inputMode={code.isRecovery ? "text" : "numeric"}
-            autoComplete="one-time-code"
-            autoFocus
-            maxLength={code.isRecovery ? 20 : 7}
-          />
-          <Button type="submit" loading={code.busy} className="mt-2 w-full">
-            {t("continue")}
-          </Button>
-        </form>
-        <div className="mt-5 flex justify-between text-sm">
-          <button type="button" className="text-primary hover:underline" onClick={code.switchKind}>
-            {code.isRecovery ? t("useAuthenticator") : t("lostPhone")}
-          </button>
-          <button type="button" className="text-ink-muted hover:underline" onClick={code.cancel}>
-            {t("back")}
-          </button>
-        </div>
-      </>
-    );
-  }
-
+function AuthTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{title}</h1>
-      <p className="mt-1 mb-8 text-ink-muted">{intro}</p>
-      <form onSubmit={submitPassword} noValidate>
-        {error && <Alert tone="error">{error}</Alert>}
+      <h1 className="text-site-title-auth leading-(--sc-site-leading-section) font-bold tracking-tight text-balance">{title}</h1>
+      {children && <p className="mt-2.5 text-site-body text-ink-muted">{children}</p>}
+    </>
+  );
+}
+
+/** Small text under a line, below the form: what to do when you cannot go on. */
+function AuthHelpText({ children }: { children: ReactNode }) {
+  return <div className="mt-9 space-y-2.5 border-t border-line pt-5.5 text-site-small text-ink-muted">{children}</div>;
+}
+
+const contactLink = (words: ReactNode) => (
+  <Link href={routes.contact} className={TEXT_LINK}>
+    {words}
+  </Link>
+);
+
+/** Email and password. Accounts with two-step then see the code form in the same place. */
+export function LoginForm({ realm }: { realm: Realm }) {
+  const t = useTranslations("Auth");
+  const { error, form, submitPassword, needsCode, code } = useLogin(realm);
+  const { errors, isSubmitting } = form.formState;
+  const shop = realm === "tenant";
+
+  if (needsCode) return <CodeForm code={code} error={error} shop={shop} />;
+  return (
+    <>
+      <AuthTitle title={shop ? t("loginTitle") : t("adminLoginTitle")}>{!shop && t("adminLoginIntro")}</AuthTitle>
+      <form onSubmit={submitPassword} noValidate className="mt-8 space-y-5">
+        {error && <Alert size="site">{error}</Alert>}
         <Field
+          size="site"
           label={t("email")}
           type="email"
           autoComplete="username"
           inputMode="email"
-          error={form.formState.errors.email?.message}
+          placeholder={shop ? t("emailExample") : undefined}
+          error={errors.email?.message}
           {...form.register("email")}
         />
         <PasswordInput
+          size="site"
           label={t("password")}
           autoComplete="current-password"
-          error={form.formState.errors.password?.message}
+          error={errors.password?.message}
           {...form.register("password")}
         />
-        <Button type="submit" loading={form.formState.isSubmitting} className="mt-2 w-full">
-          {t("logIn")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Button type="submit" size="site" loading={isSubmitting}>
+            {t("logIn")}
+          </Button>
+          <Link href={PATHS[realm].forgotPage} className={cx("inline-flex min-h-11 items-center text-site-body", TEXT_LINK)}>
+            {t("forgotLink")}
+          </Link>
+        </div>
       </form>
-      <p className="mt-5 text-sm">
-        <Link href={PATHS[realm].forgotPage} className="text-primary hover:underline">
-          {t("forgotLink")}
-        </Link>
-      </p>
+      {shop && (
+        <AuthHelpText>
+          <p>{t("firstTime")}</p>
+          <p>{t.rich("noAccount", { link: contactLink })}</p>
+        </AuthHelpText>
+      )}
     </>
+  );
+}
+
+/** Second step: the code from the phone, or a saved recovery code. `data-step` changes the sentence beside it, see `AuthPage`. */
+function CodeForm({ code, error, shop }: { code: ReturnType<typeof useLogin>["code"]; error: string | null; shop: boolean }) {
+  const t = useTranslations("Auth");
+  const recovery = code.isRecovery;
+  const switchKind = (words: ReactNode) => (
+    <button type="button" onClick={code.switchKind} className={cx("cursor-pointer text-left", TEXT_LINK)}>
+      {words}
+    </button>
+  );
+  return (
+    <div data-step="code">
+      <AuthTitle title={recovery ? t("twoStepTitle") : t("codeTitle")}>{recovery ? t("recoveryIntro") : t("codeIntro", { brand: brand.name })}</AuthTitle>
+      <form onSubmit={code.submit} noValidate className="mt-8 space-y-5">
+        {error && <Alert size="site">{error}</Alert>}
+        <Field
+          key={recovery ? "recovery" : "app"}
+          size="site"
+          id="code"
+          label={recovery ? t("recoveryCode") : t("code")}
+          value={code.value}
+          onChange={(e) => code.set(e.target.value)}
+          inputMode={recovery ? "text" : "numeric"}
+          autoComplete="one-time-code"
+          autoFocus
+          placeholder={recovery ? undefined : "000000"}
+          maxLength={recovery ? 20 : 7}
+          style={recovery ? undefined : { letterSpacing: "0.4em" }}
+        />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Button type="submit" size="site" loading={code.busy}>
+            {t("continue")}
+          </Button>
+          <button type="button" onClick={code.cancel} className={cx("inline-flex min-h-11 cursor-pointer items-center text-site-body", TEXT_LINK)}>
+            {t("backToLogin")}
+          </button>
+        </div>
+      </form>
+      <AuthHelpText>
+        <p>{recovery ? switchKind(t("useAuthenticator")) : t.rich("lostPhone", { link: switchKind })}</p>
+        {shop && <p>{t.rich("noCodes", { link: contactLink })}</p>}
+      </AuthHelpText>
+    </div>
   );
 }
 
