@@ -5,8 +5,6 @@
 Both are signed with the app secret (``signed_request``); no CSRF (Meta has no cookies).
 """
 
-import secrets
-
 from fastapi import APIRouter, Form
 from pydantic import BaseModel
 from sqlalchemy import update
@@ -17,7 +15,7 @@ from app.core.exceptions import AppError
 from app.core.logging import get_logger
 from app.integrations.meta import signed_request
 from app.models import ChannelConnection
-from app.services import audit, channels
+from app.services import audit, channels, website_requests
 
 router = APIRouter(prefix="/webhooks/meta", tags=["webhooks"])
 log = get_logger(__name__)
@@ -52,20 +50,27 @@ async def deauthorize(signed_request_value: str = Form(alias="signed_request")) 
 
 @router.post("/data-deletion")
 async def data_deletion(signed_request_value: str = Form(alias="signed_request")) -> DeletionReceipt:
-    """We store only the Facebook user id on the connections they made; Pages stop working and are flagged."""
+    """We store only the Facebook user id on the connections they made; Pages stop working and are flagged.
+
+    The person can check the code on our "Delete your data" page. Meta asks for letters and digits only, so
+    it gets the code without dashes; the page takes both.
+    """
     user_id = _user_id(signed_request_value)
     affected = await channels.mark_deauthorized(user_id)
-    code = secrets.token_hex(8)
     async with platform_sessionmaker()() as session, session.begin():
         await session.execute(
             update(ChannelConnection).where(ChannelConnection.external_user_id == user_id).values(external_user_id=None)
         )
+        saved = await website_requests.add_meta_deletion(session)
         await audit.record(
             session,
             action="META_DATA_DELETION",
             actor_type="system",
             actor_id=None,
             tenant_id=None,
-            after={"confirmation_code": code, "connections_affected": affected},
+            resource_type="deletion_request",
+            resource_id=saved.id,
+            after={"connections_affected": affected},
         )
+    code = saved.code.replace("-", "")
     return DeletionReceipt(url=f"{get_settings().app_base_url}/data-deletion?code={code}", confirmation_code=code)

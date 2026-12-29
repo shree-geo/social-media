@@ -44,6 +44,7 @@
     "confirm_your_email": "Confirm your email",
     "reset_your_password": "Reset your password",
     "log_in": "Log in",
-    "page_not_found": "Page not found"
+    "page_not_found": "Page not found",
+    "requests_admin": "Requests · Admin"
   }
 }

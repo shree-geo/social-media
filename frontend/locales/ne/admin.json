@@ -87,6 +87,7 @@
     "login": "लगइन",
     "name": "नाम",
     "email": "इमेल",
-    "changePassword": "मेरो पासवर्ड बदल्नुहोस्"
+    "changePassword": "मेरो पासवर्ड बदल्नुहोस्",
+    "requests": "अनुरोध"
   }
 }

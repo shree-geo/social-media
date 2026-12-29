@@ -7,6 +7,7 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Modal } from "@/components/modal";
 import { Alert } from "@/components/molecules/alert";
+import { DialogActions } from "@/components/molecules/dialog-actions";
 import { Field, SelectField, TextArea } from "@/components/molecules/form-fields";
 import { useAdminText } from "@/hooks/use-admin-text";
 import { useLabels } from "@/hooks/use-labels";
@@ -15,20 +16,6 @@ import { api } from "@/lib/api";
 import { SUBSCRIPTION_PAYMENT_METHODS, type SubscriptionDetail } from "@/lib/platform";
 
 export type DialogProps = { sub: SubscriptionDetail; onClose: () => void; onDone: (message: string) => void };
-
-export function DialogActions({ onClose, loading, label, variant = "primary" }: { onClose: () => void; loading: boolean; label: string; variant?: "primary" | "danger" }) {
-  const t = useTranslations("AdminBusiness");
-  return (
-    <div className="mt-2 flex justify-end gap-3">
-      <Button type="button" variant="ghost" onClick={onClose}>
-        {t("close")}
-      </Button>
-      <Button type="submit" variant={variant} loading={loading}>
-        {label}
-      </Button>
-    </div>
-  );
-}
 
 export function RenewDialog({ sub, onClose, onDone }: DialogProps) {
   const t = useTranslations("AdminBusiness");

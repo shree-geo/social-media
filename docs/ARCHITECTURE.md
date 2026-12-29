@@ -305,7 +305,7 @@ No public registration endpoint in the MVP.
 
 - Passwords: **Argon2id** (`argon2-cffi`), parameters in config.
 - **Access token:** JWT, 15 minutes, `HttpOnly; Secure; SameSite=Lax` cookie. Claims: `sub`, `tid`, `typ` (`user`/`platform`), `sid`, `exp`, `jti`. Signed with a key from config (key id in header for rotation).
-- **Refresh token:** opaque random 256-bit value, cookie scoped to `/api/v1/auth/refresh`, stored **hashed** in `refresh_tokens`. Rotated on every use. Reuse of an already-rotated token revokes the whole token family (stolen-token detection).
+- **Refresh token:** opaque random 256-bit value, cookie scoped to `/api/v1/auth/refresh`, stored **hashed** in `refresh_tokens`. Rotated on every use. Reuse of an already-rotated token revokes the whole token family (stolen-token detection). The browser therefore renews once for all its requests and tabs together (`frontend/src/lib/api.ts`).
 - **CSRF:** double-submit token (`csrf_token` cookie readable by JS + `X-CSRF-Token` header) required on all state-changing requests that use cookie auth.
 - Login lockout and rate limiting per account and per IP; failed logins are audit-logged.
 - MFA (TOTP) is **required for platform users** (`PLATFORM_MFA_REQUIRED`, cannot be turned off in production) and optional for tenant users. Built: QR enrolment, 10 one-time recovery codes, replay protection, lockout on wrong codes, Owner/Admin reset for staff, `python -m app.cli reset-platform-mfa <email>` for our team.
@@ -526,7 +526,7 @@ Design rules:
 - **Concurrency.** Two events for the same new customer can be processed in parallel; identity creation uses `INSERT … ON CONFLICT DO NOTHING` + re-select inside the transaction.
 - **Failures.** Transient errors retry with exponential backoff + jitter (max 8 attempts). After that the event becomes `dead` (dead-letter) and appears in the platform admin "failed events" view with a replay button. Each attempt is recorded in `webhook_event_attempts`.
 - **Unknown accounts.** Events for an unconnected/disconnected account are marked `ignored` and kept for the retention period.
-- Raw payloads are retained 30 days, then the payload is purged (row kept).
+- Raw payloads: purging them after 30 days is planned, not built (DATABASE.md §16).
 
 ### Media
 
@@ -743,7 +743,7 @@ Beat schedule (Asia/Kathmandu):
 | Expiry reminders | daily 09:00 |
 | Re-enqueue stuck webhook events / queued messages | every minute |
 | Channel token health check | daily 03:00 |
-| Purge raw webhook payloads > 30 days, expired idempotency keys, expired tokens | daily 02:00 |
+| Purge raw webhook payloads > 30 days, expired idempotency keys, expired tokens | planned, not built |
 | Usage counters rollover | monthly |
 
 Implementation notes:
@@ -809,7 +809,7 @@ Detailed in `SECURITY.md` (to be written). Architectural controls:
 | AuthZ | backend permission dependencies, 404 on foreign ids |
 | CSRF | SameSite cookies + double-submit token |
 | CORS | allowlist; app runs same-origin so CORS is closed by default |
-| Rate limiting | Nginx per IP + Redis per user/tenant/endpoint; strict on auth and webhooks |
+| Rate limiting | Nginx per IP + Redis per user/tenant/endpoint; strict on auth and webhooks. Public website forms (`services/rate_limit.py`): 5 sends an hour per address, 3 per phone or email, 20 code checks an hour per address. The address, here and in the activity log, is `X-Real-IP` from our Nginx (`core/client_ip.py`); `X-Forwarded-For` can be invented |
 | Input | Pydantic strict models, max sizes, allowlisted filters, ORM parameterized queries |
 | Webhooks | HMAC-SHA256 signature, raw-body verification, idempotency, size limits |
 | SSRF | only allowlisted Meta hosts for outbound calls; user-supplied URLs are never fetched in MVP |

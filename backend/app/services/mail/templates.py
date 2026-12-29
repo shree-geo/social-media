@@ -214,6 +214,28 @@ def renewal_reminder(p: dict[str, Any], ctx: Context) -> Rendered:
     return _layout(ctx, title=title, body=body)
 
 
+_WEBSITE_REQUEST = {
+    "contact": _Text("New message from the website", "वेबसाइटबाट नयाँ सन्देश"),
+    "deletion": _Text("New request to delete data", "डाटा मेटाउने नयाँ अनुरोध"),
+}
+
+
+def website_request(p: dict[str, Any], ctx: Context) -> Rendered:
+    """To our own team. No name, phone or message: those stay in the admin console."""
+    return _layout(
+        ctx,
+        title=_WEBSITE_REQUEST[str(p["request"])],
+        body=[
+            _Text(
+                "Someone sent it from the public website. Open the admin console to read it and answer.",
+                "कसैले वेबसाइटबाट पठाउनुभएको हो। पढ्न र जवाफ दिन एडमिन कन्सोल खोल्नुहोस्।",
+            ),
+        ],
+        button=(_Text("Open the request", "अनुरोध खोल्नुहोस्"), str(p["link"])),
+        warning=False,
+    )
+
+
 REGISTRY: dict[str, Callable[[dict[str, Any], Context], Rendered]] = {
     "setup_invite": setup_invite,
     "password_reset": password_reset,
@@ -224,6 +246,7 @@ REGISTRY: dict[str, Callable[[dict[str, Any], Context], Rendered]] = {
     "mfa_recovery_used": mfa_recovery_used,
     "mfa_reset": mfa_reset,
     "renewal_reminder": renewal_reminder,
+    "website_request": website_request,
 }
 
 

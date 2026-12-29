@@ -8,12 +8,14 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/atoms/button";
 import { Alert } from "@/components/molecules/alert";
 import { describedBy, Field } from "@/components/molecules/form-fields";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { CODE_EXAMPLE, codeSchema, type DeletionStatus, MAX, sendErrorText } from "@/lib/site-forms";
 
 /** "Check your request": the code we gave, and how far we are. `onCheck` looks it up. */
 export function DeletionStatusForm({ onCheck }: { onCheck: (code: string) => Promise<DeletionStatus> }) {
   const t = useTranslations("Site");
   const common = useTranslations("Common");
+  const ready = useHydrated(); // pressed earlier, the browser itself would send the form, not our code
   const [status, setStatus] = useState<DeletionStatus | null>(null);
   const [failed, setFailed] = useState<ReturnType<typeof sendErrorText> | null>(null);
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(codeSchema), defaultValues: { code: "" } });
@@ -36,7 +38,7 @@ export function DeletionStatusForm({ onCheck }: { onCheck: (code: string) => Pro
 
   return (
     <>
-      <form onSubmit={check} noValidate className="flex flex-wrap items-end gap-3">
+      <form method="post" onSubmit={check} noValidate className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-[1_1_220px]">
           <Field
             size="site"
@@ -53,7 +55,7 @@ export function DeletionStatusForm({ onCheck }: { onCheck: (code: string) => Pro
             {...register("code")}
           />
         </div>
-        <Button type="submit" size="site" variant="outline" loading={isSubmitting}>
+        <Button type="submit" size="site" variant="outline" disabled={!ready} loading={isSubmitting}>
           {t("check_button")}
         </Button>
       </form>

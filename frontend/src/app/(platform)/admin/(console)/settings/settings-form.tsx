@@ -68,7 +68,7 @@ export function SettingsForm() {
       <PageHeader title={t("stTitle")} description={t("stDesc")} />
       {error && <Alert>{error}</Alert>}
       {me.data && !canEdit && <Alert tone="warning">{t("stOnlySuper")}</Alert>}
-      <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
+      <form method="post" onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
         <h2 className="text-lg font-semibold text-ink">{t("support")}</h2>
         <p className="mt-1 mb-6 text-sm text-ink-muted">
           {t("supportBody")}

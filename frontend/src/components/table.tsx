@@ -27,7 +27,8 @@ function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
 }
 
-/** The rounded frame around a list table. The scroll area can be reached with the keyboard. */
+/** The rounded frame around a list table. The scroll area can be reached with the keyboard. `relative` keeps
+ * screen-reader-only text inside it; without it that text makes the whole page scroll sideways on a phone. */
 export function TableCard({
   label,
   footer,
@@ -48,7 +49,7 @@ export function TableCard({
         aria-label={label}
         tabIndex={0}
         className={cx(
-          "overflow-x-auto transition-opacity focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
+          "relative overflow-x-auto transition-opacity focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
           dimmed && "opacity-60",
         )}
       >

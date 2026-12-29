@@ -15,6 +15,7 @@ import { Checkbox, Field, SelectField } from "@/components/molecules/form-fields
 import { PageFrame } from "@/components/molecules/page-frame";
 import { PageHeader } from "@/components/molecules/panel";
 import { useDates } from "@/hooks/use-dates";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useLabels } from "@/hooks/use-labels";
 import { ApiError, api } from "@/lib/api";
 import { CYCLES, SUBSCRIPTION_PAYMENT_METHODS, type Plan, type TenantCreated } from "@/lib/platform";
@@ -115,6 +116,7 @@ export function NewTenantForm() {
     queryKey: ["platform-plans"],
     queryFn: () => api<Plan[]>("platform", "GET", "/api/v1/platform/plans"),
   });
+  const ready = useHydrated(); // pressed earlier, the browser itself would send the form, not our code
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -179,7 +181,7 @@ export function NewTenantForm() {
     <PageFrame as="div" width="full">
       <PageHeader breadcrumbs={[{ label: tAdmin("businesses"), href: "/admin/tenants" }, { label: t("nt_title") }]} title={t("nt_title")} description={t("nt_desc")} />
       {error && <Alert tone="error">{error}</Alert>}
-      <form onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
+      <form method="post" onSubmit={onSubmit} noValidate className="rounded-panel border border-line bg-surface px-5 py-8 sm:px-8">
         <Step number={1} title={t("nt_s1")} description={t("nt_s1d")}>
           <Field label={t("nt_businessName")} error={errors.business_name?.message} {...form.register("business_name")} />
           <Field label={t("nt_registered")} {...form.register("legal_name")} />
@@ -267,7 +269,7 @@ export function NewTenantForm() {
           <Link href="/admin/tenants" className="px-3 py-2 text-ink-muted hover:text-ink">
             {t("cancel")}
           </Link>
-          <Button type="submit" loading={isSubmitting}>
+          <Button type="submit" disabled={!ready} loading={isSubmitting}>
             {t("nt_create")}
           </Button>
         </div>

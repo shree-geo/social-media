@@ -129,6 +129,7 @@ Alembic downgrades on live data.
 | Health | `curl -s https://<domain>/health/ready` |
 | Database shell | `docker compose $F exec postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'` |
 | Migration version | `docker compose $F exec -T backend alembic current` |
+| Delete a person's data | [`DELETE_PERSONAL_DATA.md`](DELETE_PERSONAL_DATA.md) |
 | Restart one service | `docker compose $F restart worker` |
 
 Logs are JSON, rotated at 20 MB × 5 files per container (`docker-compose.prod.yml`). Access tokens and

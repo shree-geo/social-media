@@ -243,7 +243,7 @@ function OrderFormBody({ lead }: { lead: Lead | null }) {
         </Alert>
       )}
       {error && <Alert tone="error">{error}</Alert>}
-      <form onSubmit={submit} noValidate className="grid gap-6">
+      <form method="post" onSubmit={submit} noValidate className="grid gap-6">
         <section className="rounded-panel border border-line bg-surface p-5">
           <h2 className="mb-3 text-lg font-semibold text-ink">{t("customerHeading")}</h2>
           {customer ? (

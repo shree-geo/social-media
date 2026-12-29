@@ -2,7 +2,18 @@ import uuid
 
 from app.core.database import platform_sessionmaker
 from app.core.logging import get_logger
-from app.services import channels, followups, ingestion, invoices, leads, messaging, onboarding, realtime, reminders
+from app.services import (
+    channels,
+    followups,
+    ingestion,
+    invoices,
+    leads,
+    messaging,
+    onboarding,
+    realtime,
+    reminders,
+    website_requests,
+)
 from app.services.mail import outbox
 from app.workers.celery_app import celery_app, run_async
 from app.workers.queue import enqueue
@@ -154,3 +165,16 @@ def followup_suggestions() -> int:
     if created or expired:
         log.info("followup_suggestions", created=created, expired=expired)
     return created
+
+
+async def _website_clean_up() -> tuple[int, int]:
+    async with platform_sessionmaker()() as session, session.begin():
+        return await website_requests.clean_up(session)
+
+
+@celery_app.task(name="website.clean_up")
+def website_clean_up() -> int:
+    """Daily (beat): delete old contact messages and empty closed deletion requests (DATABASE.md §16)."""
+    deleted, emptied = run_async(_website_clean_up())
+    log.info("website_requests_cleaned", contact_deleted=deleted, deletion_emptied=emptied)
+    return deleted + emptied

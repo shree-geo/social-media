@@ -17,6 +17,7 @@ SAMPLES: dict[str, dict[str, object]] = {
     "mfa_disabled": {"name": "Asha"},
     "mfa_recovery_used": {"name": "Asha", "left": 4},
     "mfa_reset": {"name": "Asha", "by": "Ram"},
+    "website_request": {"request": "contact", "link": "https://app.test/admin/requests?tab=contact"},
     "renewal_reminder": {"name": "Asha", "business": "Shop", "date": "30 Dec 2026", "reminder": "d7"},
 }
 

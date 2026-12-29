@@ -1,21 +1,23 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building2, LayoutDashboard, LogOut, Mail, MailWarning, Package, Settings, UserRound, type LucideIcon } from "lucide-react";
+import { Building2, Inbox, LayoutDashboard, LogOut, Mail, MailWarning, Package, Settings, UserRound, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/atoms/brand-mark";
+import { CountBadge } from "@/components/atoms/count-badge";
 import { SidebarFooter } from "@/components/molecules/sidebar-footer";
 import { SidebarGroup } from "@/components/molecules/sidebar-group";
 import { SidebarLink } from "@/components/molecules/sidebar-link";
 import { ThemeSwitch } from "@/components/molecules/theme-switch";
 import { brand } from "@/config/brand";
 import { useLabels } from "@/hooks/use-labels";
+import { useWaitingRequests } from "@/hooks/use-waiting-requests";
 import { ApiError, api, type PlatformMe } from "@/lib/api";
 
-type AdminNavItem = { href: string; label: "overview" | "businesses" | "packages" | "failedIncoming" | "emails" | "settings" | "myAccount"; icon: LucideIcon; exact: boolean; hideFor?: string };
+type AdminNavItem = { href: string; label: "overview" | "businesses" | "packages" | "requests" | "failedIncoming" | "emails" | "settings" | "myAccount"; icon: LucideIcon; exact: boolean; hideFor?: string };
 
 /** Grouped like the business app's sidebar. Headings show from `lg` up; on a phone the items scroll as one row. */
 const NAV_GROUPS: { label: "navPlatform" | "navMonitoring" | "navAccount"; items: AdminNavItem[] }[] = [
@@ -25,6 +27,7 @@ const NAV_GROUPS: { label: "navPlatform" | "navMonitoring" | "navAccount"; items
       { href: "/admin/overview", label: "overview", icon: LayoutDashboard, exact: true, hideFor: "PLATFORM_SUPPORT" },
       { href: "/admin/tenants", label: "businesses", icon: Building2, exact: false },
       { href: "/admin/plans", label: "packages", icon: Package, exact: false },
+      { href: "/admin/requests", label: "requests", icon: Inbox, exact: true },
     ],
   },
   {
@@ -46,6 +49,7 @@ const NAV_GROUPS: { label: "navPlatform" | "navMonitoring" | "navAccount"; items
 function AdminNav({ role }: { role?: string }) {
   const t = useTranslations("Admin");
   const pathname = usePathname();
+  const waiting = useWaitingRequests(role !== undefined);
   const isActive = (item: AdminNavItem) => (item.exact ? pathname === item.href : pathname.startsWith(item.href));
   return NAV_GROUPS.map((group) => {
     const items = group.items.filter((item) => item.hideFor !== role);
@@ -53,17 +57,17 @@ function AdminNav({ role }: { role?: string }) {
     return (
       <SidebarGroup key={group.label} label={t(group.label)} className="contents lg:flex" labelClassName="hidden lg:block">
         {items.map((item) => (
-          <AdminNavLink key={item.href} item={item} active={isActive(item)} />
+          <AdminNavLink key={item.href} item={item} active={isActive(item)} count={item.label === "requests" && waiting ? waiting.contact + waiting.deletion : 0} />
         ))}
       </SidebarGroup>
     );
   });
 }
 
-function AdminNavLink({ item, active }: { item: AdminNavItem; active: boolean }) {
+function AdminNavLink({ item, active, count = 0 }: { item: AdminNavItem; active: boolean; count?: number }) {
   const t = useTranslations("Admin");
   return (
-    <SidebarLink href={item.href} icon={item.icon} active={active} markerClass="hidden lg:block">
+    <SidebarLink href={item.href} icon={item.icon} active={active} badge={<CountBadge count={count} />} markerClass="hidden lg:block">
       {t(item.label)}
     </SidebarLink>
   );
