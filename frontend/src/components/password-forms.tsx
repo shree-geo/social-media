@@ -204,23 +204,27 @@ function AuthMessage({ title, text, children }: { title: string; text: string; c
   );
 }
 
+/** We could not check a link, such as with no internet. The link may still be good. */
+function CheckFailed({ text, onAgain }: { text: string; onAgain: () => void }) {
+  const t = useTranslations("Auth");
+  const states = useTranslations("States");
+  return (
+    <AuthMessage title={t("checkFailedTitle")} text={text}>
+      <Button size="site" onClick={onAgain}>
+        {states("tryAgain")}
+      </Button>
+    </AuthMessage>
+  );
+}
+
 /** The page behind an emailed link: "set your password" (new account) or "reset your password". */
 export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "set" | "reset"; token: string }) {
   const t = useTranslations("Auth");
-  const states = useTranslations("States");
   const { info, checkFailed, checkAgain, error, done, form, submit } = useLinkPassword(realm, mode, token);
   const { errors, isSubmitting } = form.formState;
   const { loginPage, forgotPage } = PATHS[realm];
 
-  if (checkFailed) {
-    return (
-      <AuthMessage title={t("checkFailedTitle")} text={checkFailed}>
-        <Button size="site" onClick={checkAgain}>
-          {states("tryAgain")}
-        </Button>
-      </AuthMessage>
-    );
-  }
+  if (checkFailed) return <CheckFailed text={checkFailed} onAgain={checkAgain} />;
   if (info === null) return <AuthTitle title={t("checking")} />;
   if (!info.valid) {
     return mode === "reset" ? (
@@ -285,21 +289,15 @@ export function LinkPasswordForm({ realm, mode, token }: { realm: Realm; mode: "
 /** The page behind the "confirm your email" link. */
 export function VerifyEmailCard({ token }: { token: string }) {
   const t = useTranslations("Auth");
-  const state = useVerifyEmail(token);
+  const { state, checkFailed, checkAgain } = useVerifyEmail(token);
+  if (checkFailed) return <CheckFailed text={checkFailed} onAgain={checkAgain} />;
+  if (state === "working") return <AuthTitle title={t("confirming")}>{t("oneMoment")}</AuthTitle>;
   return (
-    <>
-      <h1 className="font-display text-2xl font-semibold text-ink">
-        {state === "working" ? t("confirming") : state === "ok" ? t("emailConfirmed") : t("badLinkTitle")}
-      </h1>
-      <p className="mt-1 mb-6 text-ink-muted">
-        {state === "ok" ? t("thankYou") : state === "bad" ? t("verifyBad") : t("oneMoment")}
-      </p>
-      {state !== "working" && (
-        <Link href={routes.login} className="text-sm font-medium text-primary hover:underline">
-          {t("goToLogin")}
-        </Link>
-      )}
-    </>
+    <AuthMessage title={state === "ok" ? t("emailConfirmed") : t("badLinkTitle")} text={state === "ok" ? t("thankYou") : t("verifyBad")}>
+      <Link href={routes.login} className={buttonClass("primary", "site")}>
+        {t("goToLogin")}
+      </Link>
+    </AuthMessage>
   );
 }
 
@@ -307,30 +305,28 @@ export function VerifyEmailCard({ token }: { token: string }) {
 export function ChangePasswordScreen({ realm }: { realm: Realm }) {
   const t = useTranslations("Auth");
   const first = useFirstLogin(realm);
-  if (first === null) return <p className="text-ink-muted">{t("oneMoment")}</p>;
+  if (first === null) return <AuthTitle title={t("oneMoment")} />;
   return <ChangePasswordForm realm={realm} firstLogin={first} />;
 }
 
-export function ChangePasswordForm({ realm, firstLogin }: { realm: Realm; firstLogin: boolean }) {
+function ChangePasswordForm({ realm, firstLogin }: { realm: Realm; firstLogin: boolean }) {
   const t = useTranslations("Auth");
   const { error, form, submit } = useChangePassword(realm);
-  const { errors } = form.formState;
-
+  const { errors, isSubmitting } = form.formState;
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{firstLogin ? t("setOwnTitle") : t("changeTitle")}</h1>
-      <p className="mt-1 mb-8 text-ink-muted">
-        {firstLogin ? t("tempIntro") : t("changeIntro")}
-      </p>
-      <form onSubmit={submit} noValidate>
-        {error && <Alert tone="error">{error}</Alert>}
+      <AuthTitle title={firstLogin ? t("setOwnTitle") : t("changeTitle")}>{firstLogin ? t("tempIntro") : t("changeIntro")}</AuthTitle>
+      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+        {error && <Alert size="site">{error}</Alert>}
         <PasswordInput
+          size="site"
           label={firstLogin ? t("tempPassword") : t("currentPassword")}
           autoComplete="current-password"
           error={errors.current_password?.message}
           {...form.register("current_password")}
         />
         <PasswordInput
+          size="site"
           label={t("newPassword")}
           autoComplete="new-password"
           hint={t("passwordHint")}
@@ -338,15 +334,21 @@ export function ChangePasswordForm({ realm, firstLogin }: { realm: Realm; firstL
           {...form.register("new_password")}
         />
         <PasswordInput
+          size="site"
           label={t("typeNewAgain")}
           autoComplete="new-password"
           error={errors.confirm?.message}
           {...form.register("confirm")}
         />
-        <Button type="submit" loading={form.formState.isSubmitting} className="mt-2 w-full">
+        <Button type="submit" size="site" loading={isSubmitting}>
           {t("savePassword")}
         </Button>
       </form>
+      {realm === "tenant" && (
+        <AuthHelpText>
+          <p>{t("neverAsk")}</p>
+        </AuthHelpText>
+      )}
     </>
   );
 }

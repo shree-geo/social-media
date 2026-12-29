@@ -175,6 +175,9 @@ export function useForgotPassword(realm: Realm) {
   };
 }
 
+/** The server looked at the link and said no. Anything else, such as no internet, says nothing about the link. */
+const isRefused = (err: unknown) => err instanceof ApiError && err.status < 500 && err.status !== 429;
+
 const NO_LINK: LinkInfo = { valid: false, purpose: null, email: null, full_name: null };
 
 /**
@@ -197,8 +200,7 @@ export function useLinkPassword(realm: Realm, mode: "set" | "reset", token: stri
       api<LinkInfo>(realm, "POST", `${AUTH_PATHS[realm].api}/link-info`, { token })
         .then(setInfo)
         .catch((err: unknown) => {
-          const refused = err instanceof ApiError && err.status < 500 && err.status !== 429;
-          if (refused) setInfo(NO_LINK);
+          if (isRefused(err)) setInfo(NO_LINK);
           else setCheckError(err);
         }),
     [realm, token],
@@ -235,16 +237,32 @@ export function useLinkPassword(realm: Realm, mode: "set" | "reset", token: stri
   };
 }
 
-/** The "confirm your email" link. */
+/** The "confirm your email" link. `checkFailed` is as in `useLinkPassword`. */
 export function useVerifyEmail(token: string) {
+  const text = useTranslations();
   const [state, setState] = useState<"working" | "ok" | "bad">(token ? "working" : "bad");
+  const [checkError, setCheckError] = useState<unknown>(null);
+  const check = useCallback(
+    () =>
+      api("tenant", "POST", "/api/v1/auth/verify-email", { token })
+        .then(() => setState("ok"))
+        .catch((err: unknown) => {
+          if (isRefused(err)) setState("bad");
+          else setCheckError(err);
+        }),
+    [token],
+  );
   useEffect(() => {
-    if (!token) return;
-    api("tenant", "POST", "/api/v1/auth/verify-email", { token })
-      .then(() => setState("ok"))
-      .catch(() => setState("bad"));
-  }, [token]);
-  return state;
+    if (token) void check();
+  }, [token, check]);
+  return {
+    state,
+    checkFailed: checkError ? text(passwordErrorText(checkError)) : null,
+    checkAgain() {
+      setCheckError(null);
+      void check();
+    },
+  };
 }
 
 /** Is this the forced first change, for older accounts with a temporary password? Null while we ask. */
@@ -260,6 +278,7 @@ export function useFirstLogin(realm: Realm) {
 
 export function useChangePassword(realm: Realm) {
   const t = useTranslations("Auth");
+  const text = useTranslations();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const schema = useMemo(() => changeSchema(t), [t]);
@@ -275,7 +294,12 @@ export function useChangePassword(realm: Realm) {
         router.replace(AUTH_PATHS[realm].loginPage);
         return;
       }
-      setError(err instanceof ApiError ? err.message : t("offline"));
+      const code = err instanceof ApiError ? err.code : null;
+      if (code === "invalid_credentials") form.setError("current_password", { message: t("errCurrentWrong") }, { shouldFocus: true });
+      else if (code === "password_rejected") {
+        const message = new_password === current_password ? t("errSame") : text(passwordErrorText(err));
+        form.setError("new_password", { message }, { shouldFocus: true });
+      } else setError(text(passwordErrorText(err)));
     }
   });
 

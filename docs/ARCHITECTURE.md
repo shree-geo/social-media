@@ -190,7 +190,7 @@ Domains are configuration, not code.
 │   │   │   ├── atoms/         # button, pill, avatar, spinner, logo
 │   │   │   ├── molecules/     # fields, menu, tabs, panel, alert, language and theme switch
 │   │   │   ├── organisms/     # website header, footer, page top, talk-to-us band, contact rows
-│   │   │   ├── templates/     # whole-page layouts: message page (not found, error, paused), legal page
+│   │   │   ├── templates/     # whole-page layouts: message page (not found, error, paused), legal page, log in page
 │   │   │   └── *.tsx          # older larger parts: shells, dialogs, password forms, website parts
 │   │   ├── config/            # one source for facts: brand, logo, routes, site (address, hours), features (switches)
 │   │   ├── hooks/             # shared behaviour and labels
