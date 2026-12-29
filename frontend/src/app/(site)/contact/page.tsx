@@ -25,9 +25,9 @@ export default async function ContactPage() {
       <section className={SECTION}>
         <ContactDetails />
         {features.contactForm ? (
-          <div className="mt-8 border-t border-line pt-8 site-wide:mt-11 site-wide:pt-11">
-            <h2 className="text-site-part leading-tight font-bold">{t("contact_write")}</h2>
-            <p className="mt-1.5 mb-7 max-w-150 text-site-intro leading-normal text-balance text-ink-muted">{t("contact_writeIntro")}</p>
+          <div className="mt-8 border-t border-line pt-8 site-wide:mt-10 site-wide:pt-10">
+            <h2 className="text-site-section font-semibold">{t("contact_write")}</h2>
+            <p className="mt-2 mb-6 max-w-150 text-site-intro leading-normal text-balance text-ink-muted">{t("contact_writeIntro")}</p>
             <ContactFormLive />
           </div>
         ) : (
@@ -40,7 +40,7 @@ export default async function ContactPage() {
       </section>
       <section className="border-t border-line">
         <div className={SECTION}>
-          <h2 className="text-site-section font-bold">{t("next_title")}</h2>
+          <h2 className="text-site-section font-semibold">{t("next_title")}</h2>
           <NextSteps />
         </div>
       </section>
