@@ -2,7 +2,7 @@
 
 29 December 2026. Branch `feature/website-content-review`. Every sentence on Home, About, Contact, Privacy, Terms and Delete your data was compared with the code, `docs/PRODUCT_OVERVIEW_AND_MARKET.md` (our objective) and the rule "every claim is true in the app today" (`website-ui.md`, launch list). "Checked" means read in the code, not tested by hand.
 
-**Status:** the example note under the home page footer is removed. Nothing in sections 1 to 3 is changed yet; each needs a yes.
+**Status:** the example note under the home page footer is removed. Nothing in sections 1 to 3 is changed yet; the owner reviews all proposed sentences at once, later (30 December 2026).
 
 ## 1. Sentences the app does not back up
 
@@ -15,7 +15,7 @@
 | 5 | Home `staff_rider`, About `about_ex_riderSees` | Own parcels | The list opens on the rider's own parcels, but a rider can open and change every parcel. Cash is limited to own parcels | Parcels, cash at the door / Parcels | पार्सल, ढोकामा नगद / पार्सल |
 | 6 | Home `ask_a2`, Terms `plan-and-price` | Price depends on staff and pages | A package can also limit products and orders per month | It depends on your package: staff, pages, products and orders each month. | प्याकेजमा भर पर्छ: कर्मचारी, पेज, सामान र महिनाको अर्डर। |
 
-For 5 there is another way: keep the words and make the app limit riders to their own parcels. That is a backend change.
+For 5 there is another way: keep the words and make the app limit riders to their own parcels. That is a backend change. **30 December 2026:** left open. Courier services such as Nepal Can Move are planned for later, so riders are looked at then. Until that, the sentence is still not exact.
 
 ## 2. Privacy and deletion: missing or not exact
 
@@ -41,7 +41,7 @@ Proposed: two boxes on About ("Do not forget a buyer", "See what brings money") 
 
 ## 4. Owner's decisions
 
-1. **Tax bill.** For a shop marked as VAT registered, the PDF is titled "Tax Invoice / कर बीजक". Home and Terms say our bills are not IRD-approved tax bills. Ask an accountant; until then a plain "Invoice" title is safer.
+1. **Tax bill.** For a shop marked as VAT registered, the PDF is titled "Tax Invoice / कर बीजक". Home and Terms say our bills are not IRD-approved tax bills. Ask an accountant; until then a plain "Invoice" title is safer. **Decided 30 December 2026:** keep "Tax Invoice"; the owner asks an accountant before launch.
 2. **Meta approval.** The site offers WhatsApp, Messenger and Instagram as working today. Until Meta approves our app, only our own testers can connect. Do not open the site to shops before that.
 3. **Price.** The site promises the price on the first call. Packages and prices are not written down.
 4. **"You can ask for a copy"** (Terms, Privacy). There is no export tool; a person must do it by hand.
