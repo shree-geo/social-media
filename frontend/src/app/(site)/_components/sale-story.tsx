@@ -21,7 +21,7 @@ const REACH = [36.75, 40.95, 45.68, 50.93];
  * --o: extra turn, so that the current part points right to the panel, or down to it on small screens.
  */
 const SIZES =
-  "[--o:90deg] [--r:122px] [--u:1.7px] min-[351px]:[--r:132px] min-[351px]:[--u:1.9px] min-[376px]:[--r:140px] min-[376px]:[--u:2.05px] site-wide:[--o:0deg] site-wide:[--r:232px] site-wide:[--u:3.8px]";
+  "[--o:90deg] [--r:117px] [--u:1.6px] min-[351px]:[--r:132px] min-[351px]:[--u:1.9px] min-[376px]:[--r:143px] min-[376px]:[--u:2.05px] site-wide:[--o:0deg] site-wide:[--r:196px] site-wide:[--u:3.1px]";
 
 function StepButton(props: ComponentProps<"button">) {
   return <button type="button" className="grid size-11 cursor-pointer place-items-center rounded-site-control text-ink hover:bg-site-quiet" {...props} />;
@@ -43,11 +43,11 @@ export function SaleStory({ id, title, intro, parts }: { id: string; title: stri
 
   return (
     <section id={id} ref={section} aria-label={title} className={cx("border-t border-line py-site-section", SIZES)}>
-      <h2 className="text-site-section font-bold">{title}</h2>
+      <h2 className="text-site-section font-semibold">{title}</h2>
       <p className="mt-2 max-w-150 text-site-intro leading-normal text-balance text-ink-muted site-wide:mt-3">{intro}</p>
 
-      <div className="mt-3.5 grid items-center site-wide:mt-8 site-wide:grid-cols-[35rem_minmax(0,1fr)]">
-        <div className="relative -mx-site-gutter h-80.5 overflow-x-clip site-wide:mx-0 site-wide:h-130">
+      <div className="mt-3.5 grid items-center site-wide:mt-6 site-wide:grid-cols-[30rem_minmax(0,1fr)]">
+        <div className="relative -mx-site-gutter h-80.5 overflow-x-clip site-wide:mx-0 site-wide:h-108">
           <svg
             viewBox="-50 -50 100 100"
             aria-hidden="true"
@@ -66,10 +66,10 @@ export function SaleStory({ id, title, intro, parts }: { id: string; title: stri
             ))}
           </svg>
 
-          <div className="absolute top-1/2 left-1/2 grid w-23 -translate-x-1/2 -translate-y-1/2 items-center text-center site-wide:w-47.5">
+          <div className="absolute top-1/2 left-1/2 grid w-23 -translate-x-1/2 -translate-y-1/2 items-center text-center site-wide:w-38.5">
             {RING_PARTS.map((part, i) => (
               <p key={part} className={cx("[grid-area:1/1] transition-[opacity,visibility] duration-400 motion-reduce:transition-none", i !== now && "invisible opacity-0")}>
-                <span className="block text-site-body leading-tight font-bold tracking-tight site-wide:text-site-part">{parts[part].big}</span>
+                <span className="block text-site-small leading-tight font-semibold tracking-tight min-[351px]:text-site-body site-wide:text-site-part">{parts[part].big}</span>
                 <span className="mt-1 block text-site-small leading-snug text-ink-muted">{parts[part].small}</span>
               </p>
             ))}
@@ -84,7 +84,7 @@ export function SaleStory({ id, title, intro, parts }: { id: string; title: stri
                 type="button"
                 onClick={() => pick(ahead === 3 ? -1 : ahead)}
                 className={cx(
-                  "absolute top-1/2 left-1/2 min-h-11 cursor-pointer rounded-site-control px-2 text-site-intro font-semibold whitespace-nowrap transition-[transform,opacity,visibility] hover:bg-site-quiet site-wide:px-3",
+                  "absolute top-1/2 left-1/2 min-h-11 cursor-pointer rounded-site-control px-2 text-site-name font-medium whitespace-nowrap transition-[transform,opacity,visibility] hover:bg-site-quiet",
                   EASE,
                   i === now && "invisible opacity-0",
                   i > now ? "text-ink-muted" : "text-ink",
@@ -122,18 +122,18 @@ export function SaleStory({ id, title, intro, parts }: { id: string; title: stri
         </div>
       </div>
 
-      <div className="mt-4 -mr-2.5 flex items-center gap-1.5 site-wide:mt-6 site-wide:pl-151.5">
+      <div className="mt-4 -mr-2.5 flex items-center gap-1.5 site-wide:mt-5 site-wide:pl-131.5">
         <div className="mr-3.5 h-0.5 flex-1 overflow-hidden bg-line" aria-hidden>
           {playing && seen && <div key={turn} className="h-full origin-left animate-fill-line bg-accent-ink motion-reduce:hidden" style={{ animationDuration: `${STEP_MS}ms` }} />}
         </div>
         <StepButton aria-label={t("sale_back")} onClick={() => move(-1)}>
-          <ChevronLeft className="size-5.5" aria-hidden />
+          <ChevronLeft className="size-5" aria-hidden />
         </StepButton>
         <StepButton aria-label={playing ? t("sale_pause") : t("sale_play")} onClick={toggle}>
-          {playing ? <Pause className="size-5.5" aria-hidden /> : <Play className="size-5.5 fill-current" aria-hidden />}
+          {playing ? <Pause className="size-5" aria-hidden /> : <Play className="size-5 fill-current" aria-hidden />}
         </StepButton>
         <StepButton aria-label={t("sale_next")} onClick={() => move(1)}>
-          <ChevronRight className="size-5.5" aria-hidden />
+          <ChevronRight className="size-5" aria-hidden />
         </StepButton>
       </div>
     </section>

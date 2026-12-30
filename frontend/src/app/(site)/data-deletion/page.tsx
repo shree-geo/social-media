@@ -25,7 +25,7 @@ async function FromMeta({ searchParams }: Pick<PageProps<"/data-deletion">, "sea
   const t = await getTranslations("Site");
   return (
     <p role="status" className="mb-6.5 rounded-site-box bg-site-quiet px-5 py-4 wrap-anywhere">
-      {t.rich("askFromMeta", { code: () => <strong className="tabular">{code}</strong> })}
+      {t.rich("askFromMeta", { code: () => <strong className="tabular font-semibold">{code}</strong> })}
     </p>
   );
 }

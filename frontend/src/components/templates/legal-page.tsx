@@ -9,7 +9,7 @@ import { routes } from "@/config/routes";
 import { fillBlanks, type LegalBlock, legalDate, type LegalSection, type LegalText } from "@/lib/legal";
 import type { Locale } from "@/lib/locale";
 
-const HEADING = "text-site-part leading-tight font-bold tracking-tight text-balance text-ink";
+const HEADING = "text-site-part leading-tight font-semibold tracking-tight text-balance text-ink";
 
 /** A list with short lines in front, as in the design. */
 function Dashes({ items, className, dash }: { items: string[]; className: string; dash: string }) {
@@ -30,7 +30,7 @@ function Block({ block, locale }: { block: LegalBlock; locale: Locale }) {
   if (block.rows) return <FactRows rows={block.rows.map(([name, value]) => ({ name, value }))} />;
   if (block.link)
     return (
-      <Link href={routes[block.to as keyof typeof routes]} className="inline-flex min-h-11 items-center font-semibold text-focus underline underline-offset-4">
+      <Link href={routes[block.to as keyof typeof routes]} className="inline-flex min-h-11 items-center font-medium text-focus underline underline-offset-4">
         {block.link}
       </Link>
     );
@@ -50,9 +50,9 @@ export async function LegalPage({ text, parts, children }: { text: LegalText; pa
   const t = await getTranslations("Site");
   const locale = (await getLocale()) as Locale;
   return (
-    <article className="mx-auto grid max-w-site-page items-start px-site-gutter pt-7 pb-14 text-site-body leading-normal text-ink site-wide:grid-cols-[17.5rem_minmax(0,var(--sc-site-legal))] site-wide:gap-x-22 site-wide:pt-14 site-wide:pb-24">
-      <header className="mb-6.5 site-wide:col-span-full site-wide:mb-11">
-        <h1 className="text-site-title-legal font-bold tracking-tight text-balance">{text.title}</h1>
+    <article className="mx-auto grid max-w-site-page items-start px-site-gutter pt-7 pb-14 text-site-body leading-normal text-ink site-wide:grid-cols-[17.5rem_minmax(0,var(--sc-site-legal))] site-wide:gap-x-22 site-wide:pt-11 site-wide:pb-20">
+      <header className="mb-6.5 site-wide:col-span-full site-wide:mb-9">
+        <h1 className="text-site-title-legal font-semibold tracking-tight text-balance">{text.title}</h1>
         <p className="mt-3 max-w-170 text-site-intro leading-normal text-balance text-ink-muted">{text.intro}</p>
         <p className="mt-3 text-site-small text-ink-muted">
           {t("lastUpdated")} {legalDate(locale)}
@@ -60,7 +60,7 @@ export async function LegalPage({ text, parts, children }: { text: LegalText; pa
       </header>
 
       <nav aria-label={t("onThisPage")} className="sticky top-6 hidden site-wide:block">
-        <p className="mb-1.5 text-site-small font-semibold">{t("onThisPage")}</p>
+        <p className="mb-1.5 text-site-small font-medium">{t("onThisPage")}</p>
         <Contents sections={text.sections} className="min-h-10" />
       </nav>
 
@@ -71,14 +71,14 @@ export async function LegalPage({ text, parts, children }: { text: LegalText; pa
           </Disclosure>
         </nav>
         {text.short && (
-          <section className="mb-8.5 rounded-site-box bg-site-quiet px-5 pt-5 pb-5.5 site-wide:mb-11 site-wide:px-7.5 site-wide:pt-6.5 site-wide:pb-7">
-            <h2 className="text-site-part leading-tight font-bold tracking-tight site-menu:text-[1.375rem]">{t("inShort")}</h2>
+          <section className="mb-7.5 rounded-site-box bg-site-quiet px-5 pt-5 pb-5.5 site-wide:mb-9 site-wide:px-7.5 site-wide:pt-6 site-wide:pb-6.5">
+            <h2 className="text-site-part leading-tight font-semibold tracking-tight">{t("inShort")}</h2>
             <Dashes items={text.short} className="mt-2.5 grid gap-2.5" dash="before:bg-accent-ink" />
           </section>
         )}
         {children}
         {text.sections.map((s) => (
-          <section key={s.id} id={s.id} className="mb-8.5 scroll-mt-6 site-wide:mb-11">
+          <section key={s.id} id={s.id} className="mb-7.5 scroll-mt-6 site-wide:mb-9">
             <h2 className={`mb-2.5 ${HEADING}`}>{s.title}</h2>
             {s.blocks.map((block, i) => (
               <Block key={i} block={block} locale={locale} />
@@ -94,7 +94,7 @@ export async function LegalPage({ text, parts, children }: { text: LegalText; pa
 /** A box with a line around it, above the sections: where a person asks for something. */
 export function LegalBox({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-8.5 rounded-site-box border border-line px-4.5 pt-5.5 pb-6 site-wide:mb-11 site-wide:px-8 site-wide:pt-7.5 site-wide:pb-8">
+    <section className="mb-7.5 rounded-site-box border border-line px-4.5 pt-5.5 pb-6 site-wide:mb-9 site-wide:px-8 site-wide:pt-7 site-wide:pb-7.5">
       <h2 className={`mb-4 ${HEADING}`}>{title}</h2>
       {children}
     </section>

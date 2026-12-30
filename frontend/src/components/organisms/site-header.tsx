@@ -9,7 +9,7 @@ import { homeSections, routes } from "@/config/routes";
 export async function SiteHeader() {
   const t = await getTranslations("Site");
   return (
-    <header className="mx-auto flex w-full max-w-site-page items-center justify-between gap-1 px-site-gutter py-3.5 text-site-small font-semibold text-ink site-wide:gap-7 site-wide:py-5">
+    <header className="mx-auto flex w-full max-w-site-page items-center justify-between gap-1 px-site-gutter py-3 text-site-small font-medium text-ink site-wide:gap-7 site-wide:py-4">
       <HomeLink />
       <div className="flex items-center gap-1 min-[24rem]:gap-2 site-wide:gap-6">
         <nav aria-label={t("siteNav")} className="hidden items-center gap-4 site-split:flex site-wide:gap-6">
@@ -20,7 +20,7 @@ export async function SiteHeader() {
         <LanguageMenu />
         <Link
           href={routes.login}
-          className="inline-flex min-h-11 items-center rounded-site-control border border-line-strong px-3 whitespace-nowrap transition-colors hover:bg-site-quiet min-[24rem]:px-3.5 site-menu:px-4.5"
+          className="inline-flex min-h-11 items-center rounded-site-control border border-line-strong px-3 whitespace-nowrap transition-colors hover:bg-site-quiet min-[24rem]:px-3.5 site-menu:px-4"
         >
           {t("login")}
         </Link>

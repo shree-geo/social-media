@@ -13,7 +13,7 @@ export async function generateMetadata() {
 }
 
 const SECTION = "mx-auto max-w-site-page px-site-gutter py-site-section";
-const HEADING = "text-site-section font-bold text-balance";
+const HEADING = "text-site-section font-semibold text-balance";
 
 export default async function AboutPage() {
   const t = await getTranslations("Site");

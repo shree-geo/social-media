@@ -25,7 +25,7 @@ export function FormsPreview() {
     <main className="min-h-dvh bg-site text-site-body leading-normal text-ink">
       <div className="mx-auto grid max-w-site-page gap-14 px-site-gutter py-10">
         <header className="flex items-center gap-4">
-          <h1 className="mr-auto text-site-part font-bold">Forms</h1>
+          <h1 className="mr-auto text-site-part font-semibold">Forms</h1>
           <LanguageMenu />
           <DarkSwitch />
         </header>

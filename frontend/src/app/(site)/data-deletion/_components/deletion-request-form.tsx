@@ -44,7 +44,7 @@ export function DeletionRequestForm({ onSubmit }: { onSubmit: (request: Deletion
     return (
       <div ref={focusOnShow} tabIndex={-1} className="outline-none">
         <p>{t("del_sent")}</p>
-        <p className="tabular mt-1 mb-3 text-site-part font-bold tracking-wider wrap-anywhere">{code}</p>
+        <p className="tabular mt-1 mb-3 text-site-part font-semibold tracking-wider wrap-anywhere">{code}</p>
         <p className={`mb-5 ${SMALL}`}>{t("del_sentText")}</p>
         <Button
           size="site"

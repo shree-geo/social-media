@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "Preview", robots: { index: false } }
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-line py-10">
-      <h2 className="mb-6 text-site-part font-bold">{title}</h2>
+      <h2 className="mb-6 text-site-part font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -46,7 +46,7 @@ async function Parts() {
           <DarkSwitch />
         </header>
         <main id="main">
-          <h1 className="py-6 text-site-title font-bold">Atoms and molecules</h1>
+          <h1 className="py-6 text-site-title font-semibold">Atoms and molecules</h1>
 
           <Part title="Button">
             <div className="flex flex-wrap gap-3">
@@ -56,7 +56,7 @@ async function Parts() {
               <Button size="site" disabled>{s.send}</Button>
             </div>
             <div className="mt-6 rounded-site-box bg-band p-6 text-on-band">
-              <p className="text-site-part font-bold">{s.tell}</p>
+              <p className="text-site-part font-semibold">{s.tell}</p>
               <p className="mt-2 mb-6 text-on-band-soft">{s.tellBody}</p>
               <div className="flex flex-wrap gap-3">
                 <Button size="site" variant="onBand">{s.talk}</Button>

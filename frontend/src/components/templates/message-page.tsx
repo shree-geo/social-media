@@ -12,14 +12,14 @@ import { DarkSwitch } from "@/components/molecules/theme-switch";
 export function MessagePage({ look, title, children, actions }: { look: ComponentProps<typeof Ring>["look"]; title: string; children: ReactNode; actions: ReactNode }) {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-site text-ink">
-      <header className="mx-auto grid w-full max-w-site-page grid-cols-[1fr_auto_1fr] items-center gap-2 px-site-gutter py-3.5 site-wide:py-5">
+      <header className="mx-auto grid w-full max-w-site-page grid-cols-[1fr_auto_1fr] items-center gap-2 px-site-gutter py-3 site-wide:py-4">
         <span aria-hidden />
         <HomeLink />
         <LanguageMenu className="col-start-3 justify-self-end" />
       </header>
       <main id="main" className="flex flex-1 flex-col items-center justify-center px-site-gutter pt-6 pb-12 text-center">
-        <Ring look={look} className="size-50 site-menu:size-60" />
-        <h1 className="mt-7 text-site-title-legal font-bold site-menu:mt-9">{title}</h1>
+        <Ring look={look} className="size-40 site-menu:size-48" />
+        <h1 className="mt-7 text-site-title-legal font-semibold site-menu:mt-8">{title}</h1>
         <p className="mt-3 max-w-115 text-site-intro leading-snug text-balance text-ink-muted">{children}</p>
         <div className="mt-8 flex w-full flex-col items-center gap-3">{actions}</div>
       </main>

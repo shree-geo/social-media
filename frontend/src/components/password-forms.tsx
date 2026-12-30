@@ -18,7 +18,7 @@ import { AUTH_PATHS as PATHS, useChangePassword, useFirstLogin, useForgotPasswor
 
 /** The log in pages as they look. What they do is in `lib/use-auth-forms.ts`. */
 
-const TEXT_LINK = "font-semibold text-focus underline underline-offset-3";
+const TEXT_LINK = "font-medium text-focus underline underline-offset-3";
 /** The main button, and the quieter way out beside it. */
 const ACTIONS = "flex flex-wrap items-center gap-x-6 gap-y-2";
 const ACTION_LINK = cx("inline-flex min-h-11 cursor-pointer items-center text-site-body", TEXT_LINK);
@@ -26,7 +26,7 @@ const ACTION_LINK = cx("inline-flex min-h-11 cursor-pointer items-center text-si
 function AuthTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <>
-      <h1 className="text-site-title-auth leading-(--sc-site-leading-section) font-bold tracking-tight text-balance">{title}</h1>
+      <h1 className="text-site-title-auth leading-(--sc-site-leading-section) font-semibold tracking-tight text-balance">{title}</h1>
       {children && <p className="mt-2.5 text-site-body text-ink-muted">{children}</p>}
     </>
   );

@@ -25,12 +25,12 @@ export default async function HomePage() {
   const t = await getTranslations("Site");
   return (
     <div className="text-site-body leading-normal text-ink">
-      <section className={`${WIDTH} grid items-center gap-x-10 gap-y-7.5 pt-5 pb-10 site-wide:grid-cols-[33.75rem_minmax(0,1fr)] site-wide:pb-16`}>
+      <section className={`${WIDTH} grid items-center gap-x-10 gap-y-7.5 pt-5 pb-10 site-wide:grid-cols-[33.75rem_minmax(0,1fr)] site-wide:pb-14`}>
         <div>
-          <h1 className="text-site-title font-bold">
+          <h1 className="text-site-title font-semibold">
             <span className="block">{t("home_title1")}</span> <span className="block">{t("home_title2")}</span> <span className="block">{t("home_title3")}</span>
           </h1>
-          <p className="mt-4 mb-6 max-w-130 text-site-intro leading-normal site-wide:mt-5 site-wide:mb-8">{t("home_lead", { brand: brand.name })}</p>
+          <p className="mt-4 mb-6 max-w-130 text-site-intro leading-normal site-wide:mt-4.5 site-wide:mb-7">{t("home_lead", { brand: brand.name })}</p>
           <div className="flex flex-wrap gap-3">
             <Link href={routes.contact} className={buttonClass("primary", "site")}>
               {t("talkToUs")}
@@ -47,7 +47,7 @@ export default async function HomePage() {
       </div>
       <section id={idOf(homeSections.staff)} className="bg-site-quiet">
         <div className={`${WIDTH} py-site-section`}>
-          <h2 className="text-site-section font-bold">{t("staff_title")}</h2>
+          <h2 className="text-site-section font-semibold">{t("staff_title")}</h2>
           <p className="mt-2 max-w-150 text-site-intro leading-normal text-balance text-ink-muted site-wide:mt-3">{t("staff_intro")}</p>
           <StaffAccess />
         </div>

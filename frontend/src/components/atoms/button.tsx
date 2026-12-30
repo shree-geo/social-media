@@ -9,7 +9,7 @@ import { cx } from "@/lib/cx";
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "ghost" | "danger" | "outline" | "onBand" | "onBandOutline";
 
 /** `md` is the default (40px), `sm` for dense rows (32px). `touch` (44px) is for the
- *  main action on a phone, such as a bottom bar or the chat composer. `site` (56px) is for the
+ *  main action on a phone, such as a bottom bar or the chat composer. `site` (48px) is for the
  *  website and log in pages: full width on a phone. */
 export type ButtonSize = "sm" | "md" | "touch" | "site";
 
@@ -28,7 +28,7 @@ const SIZE: Record<ButtonSize, string> = {
   sm: "min-h-8 rounded-control px-2.5 text-sm font-medium whitespace-nowrap",
   md: "min-h-10 rounded-control px-3.5 text-sm font-medium whitespace-nowrap",
   touch: "min-h-11 rounded-control px-4 text-base font-medium whitespace-nowrap",
-  site: "min-h-site-control w-full rounded-site-control px-6 text-center text-site-body leading-tight font-semibold site-phone:w-auto site-phone:min-w-site-button",
+  site: "min-h-site-control w-full rounded-site-control px-5 text-center text-site-body leading-tight font-medium site-phone:w-auto site-phone:min-w-site-button",
 };
 
 /** Button look for anything that has to be a link (`<Link className={buttonClass()}>`). */
@@ -119,8 +119,8 @@ export function Chip({
 /** The website's form choice: a real checkbox or radio button in a box. Put several in a `ChoiceGroup`. */
 export function ChoiceChip({ type, children, ...props }: Omit<ComponentProps<"input">, "type" | "className"> & { type: "checkbox" | "radio" }) {
   return (
-    <label className="inline-flex min-h-11.5 cursor-pointer items-center gap-2.5 rounded-site-control border border-line-strong bg-site px-3.5 text-site-small text-ink transition-colors hover:bg-site-quiet has-checked:border-accent-ink has-checked:bg-site-quiet has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
-      <input type={type} className="size-5 shrink-0 accent-(--sc-accent-ink) outline-none" {...props} />
+    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-site-control border border-line-strong bg-site px-3.5 text-site-small text-ink transition-colors hover:bg-site-quiet has-checked:border-accent-ink has-checked:bg-site-quiet has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+      <input type={type} className="size-4.5 shrink-0 accent-(--sc-accent-ink) outline-none" {...props} />
       {children}
     </label>
   );

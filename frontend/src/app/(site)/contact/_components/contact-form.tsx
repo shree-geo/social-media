@@ -44,7 +44,7 @@ export function ContactForm({ onSubmit }: { onSubmit: (request: ContactRequest) 
   if (sent === "yes") {
     return (
       <div ref={focusOnShow} tabIndex={-1} className="py-6 text-center outline-none">
-        <h3 className="text-site-part leading-tight font-bold">{t("contact_thanks")}</h3>
+        <h3 className="text-site-part leading-tight font-semibold">{t("contact_thanks")}</h3>
         <p className="mt-2 mb-5.5 text-ink-muted">{t("contact_thanksText")}</p>
         <Button size="site" variant="outline" onClick={() => setSent("again")}>
           {t("contact_again")}
@@ -79,7 +79,7 @@ export function ContactForm({ onSubmit }: { onSubmit: (request: ContactRequest) 
         </Button>
         <p className="text-site-small text-ink-muted">
           {t("contact_use")}{" "}
-          <Link href={routes.privacy} className="font-semibold whitespace-nowrap text-focus underline underline-offset-3">
+          <Link href={routes.privacy} className="font-medium whitespace-nowrap text-focus underline underline-offset-3">
             {t("privacyPolicy")}
           </Link>
         </p>

@@ -31,6 +31,27 @@ The admin console uses the same menu colours as the business app and shows an "a
 
 Layers, the same order in both themes: page behind, then the sidebar and cards in front. In light mode the sidebar is white with a soft side shadow (`--sc-nav-shadow`). In dark mode it is one step darker than the cards (`--sc-sunken`) so it does not blend with them. The first-time theme is light; "Same as device" is a choice the user can make (`lib/theme.ts`).
 
+## Website text sizes and weights
+
+For the public, log in and message pages. The app after log in has its own, smaller sizes. Change a size only in `theme.css` (`--sc-site-*`); components use the class, never a size of their own.
+
+| Class | Desktop / phone | Weight | Use |
+|---|---|---|---|
+| `text-site-title` | 48 / 34 px | 600 | page title |
+| `text-site-title-legal` | 36 / 28 px | 600 | legal and message page title |
+| `text-site-title-auth` | 30 / 26 px | 600 | log in and password page title |
+| `text-site-section` | 32 / 26 px | 600 | section title |
+| `text-site-part` | 22 / 20 px | 600 | title inside a section or legal text |
+| `text-site-name` | 18 / 17 px | 600 for titles, 500 for names | box titles, questions, row names |
+| `text-site-intro` | 18 / 17 px | 400 | the line under a title |
+| `text-site-body` | 16 px | 400, buttons 500 | text, buttons, inputs |
+| `text-site-small` | 14 px, 15 in Nepali | 400, labels 500 | labels and notes |
+
+- Do not use 700 (`font-bold`) on the website. If something must stand out, use its own level, not more weight.
+- In a row, only the one value that matters (total, status) is 500.
+- Buttons and inputs are 48 px high, buttons at least 160 px wide (full width on a phone). Every touch target is at least 44 px.
+- See all of it at `/preview`.
+
 ## Change the brand colours
 
 1. In `theme.css`, edit the four seeds. Then set the tokens that are not a plain copy of a seed (hover, soft and ink shades, stage colours, dark theme values) in section 1 (light) and section 2 (dark).

@@ -60,7 +60,7 @@ export function DeletionStatusForm({ onCheck }: { onCheck: (code: string) => Pro
         </Button>
       </form>
       {error && (
-        <p id="code-error" role="alert" className="mt-1.5 text-site-small leading-snug font-semibold text-danger">
+        <p id="code-error" role="alert" className="mt-1.5 text-site-small leading-snug font-medium text-danger">
           {t(error)}
         </p>
       )}
@@ -72,7 +72,7 @@ export function DeletionStatusForm({ onCheck }: { onCheck: (code: string) => Pro
       <div role="status">
         {status && (
           <div className="mt-4.5 rounded-site-control bg-site-quiet px-4.5 py-4">
-            <p className="font-semibold">{t(`check_${status}`)}</p>
+            <p className="font-medium">{t(`check_${status}`)}</p>
             {status === "working" && <p>{t("check_workingText")}</p>}
           </div>
         )}

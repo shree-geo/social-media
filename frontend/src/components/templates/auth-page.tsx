@@ -21,7 +21,7 @@ async function StillRing() {
   const t = await getTranslations("Site");
   const names = { chat: t("partChat"), order: t("partOrder"), delivery: t("partDelivery"), payment: t("partPayment") };
   return (
-    <div className="relative h-[clamp(17rem,100dvh-22rem,23.75rem)] site-wide:h-[clamp(17rem,100dvh-22rem,28.25rem)]">
+    <div className="relative h-[clamp(17rem,100dvh-22rem,23.75rem)] site-wide:h-[clamp(17rem,100dvh-22rem,25rem)]">
       <svg viewBox="-50 -50 100 100" className="absolute inset-0 m-auto h-[84%]" aria-hidden="true" focusable="false">
         {RING_PARTS.map((part) => (
           <RingShape key={part} part={part} />
@@ -31,9 +31,9 @@ async function StillRing() {
           <RingShape part="body" />
         </g>
       </svg>
-      <span className="absolute inset-x-0 top-[59%] text-center text-site-part leading-snug font-bold">{t("home_you")}</span>
+      <span className="absolute inset-x-0 top-[59%] text-center text-site-part leading-snug font-semibold">{t("home_you")}</span>
       {RING_PARTS.map((part) => (
-        <span key={part} className={cx("absolute text-site-intro font-semibold", PLACE[part])}>
+        <span key={part} className={cx("absolute text-site-name font-medium", PLACE[part])}>
           {names[part]}
         </span>
       ))}
@@ -44,7 +44,7 @@ async function StillRing() {
 function SideWords({ title, text, className }: { title: string; text: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-site-title-auth leading-(--sc-site-leading-section) font-bold tracking-tight text-balance site-wide:text-site-section">{title}</p>
+      <p className="text-site-part leading-(--sc-site-leading-section) font-semibold tracking-tight text-balance">{title}</p>
       <p className="mt-2 text-site-intro leading-snug text-balance text-ink-muted">{text}</p>
     </div>
   );
@@ -74,12 +74,12 @@ export async function AuthPage({
         <div className="flex flex-col px-5 py-3.5 site-split:sticky site-split:top-0 site-split:min-h-dvh site-split:px-10 site-split:pt-8 site-split:pb-12 site-wide:px-16">
           <div className="flex items-center gap-3">
             <HomeLink />
-            {audience === "admin" && <span className="rounded-site-control border border-line-strong px-2.5 py-0.5 text-site-small font-semibold">{t("admin")}</span>}
+            {audience === "admin" && <span className="rounded-site-control border border-line-strong px-2.5 py-0.5 text-site-small font-medium">{t("admin")}</span>}
           </div>
           <div className="my-auto hidden w-full max-w-130 pt-4 site-split:block">
             <StillRing />
             {side && (
-              <div className="mt-7 min-h-43">
+              <div className="mt-7 min-h-28">
                 <SideWords {...side} className={sideCode && "group-has-data-[step=code]/auth:hidden"} />
                 {sideCode && <SideWords {...sideCode} className="hidden group-has-data-[step=code]/auth:block" />}
               </div>
