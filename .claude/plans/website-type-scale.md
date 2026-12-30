@@ -1,6 +1,6 @@
 # Website text sizes, weights and buttons
 
-**Status, 29 December 2026:** approved. All four steps are done. Two screens after log in are still to be looked at.
+**Status, 29 December 2026:** approved. All four steps are done, and the app screens after log in were checked: they did not change.
 
 **Goal:** calmer pages where the eye goes title, then text, then button. Public, log in and message pages only. The app after log in, page texts and colours stay as they are.
 
