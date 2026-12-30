@@ -13,6 +13,13 @@ from tests.integration.test_staff_management import PASSPHRASE, _add_staff, _own
 pytestmark = pytest.mark.integration
 
 
+@pytest.fixture(autouse=True)
+def _clock_stands_still(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A test must not cross into the next 30 seconds: "the same code" would then be another one."""
+    real, step = mfa.current_step, mfa.current_step()
+    monkeypatch.setattr(mfa, "current_step", lambda now=None: real(now) if now else step)
+
+
 def _code(secret: str, ahead: int = 0) -> str:
     return mfa.code_for(secret, mfa.current_step() + ahead)
 
