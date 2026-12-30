@@ -164,6 +164,7 @@ async def cancel(
         raise Conflict("This invoice has payments. Refund or void them first.", code="invoice_has_payments")
     invoice.status = "CANCELLED"
     invoice.cancelled_by, invoice.cancelled_at, invoice.cancel_reason = user_id, datetime.now(UTC), reason
+    invoice.pdf_object_id = None  # the next PDF says "Cancelled"; the original file stays in storage
     await audit.record(
         session,
         action="INVOICE_CANCELLED",
@@ -279,6 +280,9 @@ def _render_pdf(html_text: str) -> bytes:
 
 async def pdf_bytes(session: AsyncSession, invoice: Invoice) -> bytes:
     """The stored PDF, rendering and storing it first if it doesn't exist yet."""
+    if not invoice.pdf_object_id:
+        # One at a time: whoever waited here finds the PDF the other one just stored.
+        await session.refresh(invoice, with_for_update=True)
     if invoice.pdf_object_id:
         stored = await session.get(StoredObject, invoice.pdf_object_id)
         if stored is not None:
