@@ -140,7 +140,7 @@ class MfaRecoveryCode(UUIDPrimaryKey, CreatedAt, Base):
 
 
 class RefreshToken(UUIDPrimaryKey, CreatedAt, Base):
-    """Rotating refresh tokens. Reuse of a rotated token revokes the whole family."""
+    """Rotating refresh tokens. Reuse of a rotated token revokes the whole family (see ``auth.refresh``)."""
 
     __tablename__ = "refresh_tokens"
     __table_args__ = (

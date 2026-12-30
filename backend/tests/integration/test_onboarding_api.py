@@ -6,6 +6,7 @@ password → must change it → can then use the app and add staff.
 
 from datetime import UTC, date, datetime, timedelta
 
+import httpx
 import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -174,12 +175,73 @@ async def test_reset_login_invalidates_old_password_and_sessions(
     assert new.json()["must_change_password"] is False
 
 
+async def _a_minute_passes(platform_db: AsyncEngine) -> None:
+    async with platform_db.begin() as conn:
+        await conn.execute(text("UPDATE refresh_tokens SET revoked_at = revoked_at - interval '61 seconds'"))
+
+
+def _use_token(client: httpx.AsyncClient, token: str | None) -> None:
+    client.cookies.delete("sc_rt", path="/api/v1/auth")
+    client.cookies.set("sc_rt", token or "", domain="testserver.local", path="/api/v1/auth")
+
+
+async def test_a_lost_renewal_answer_does_not_end_the_login(
+    make_client: ClientFactory, platform_db: AsyncEngine
+) -> None:
+    admin = await _admin_client(make_client, platform_db)
+    owner = await _owner_session(make_client, await _create_tenant(admin, await _super_admin_plan(platform_db)))
+    before = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+    lost = owner.cookies.get("sc_rt", path="/api/v1/auth")
+
+    # The answer never reached the browser, so it sends the old token again. That may happen more than once.
+    for _ in range(2):
+        _use_token(owner, before)
+        assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+        assert (await owner.get("/api/v1/auth/me")).status_code == 200
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 200  # and the new login goes on as usual
+
+    # The token nobody received stopped working: whoever uses it now ends the login.
+    other = await make_client()
+    _use_token(other, lost)
+    assert (await other.post("/api/v1/auth/refresh")).status_code == 401
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 401
+
+
+async def test_an_old_token_is_refused_at_once_when_its_replacement_was_used(
+    make_client: ClientFactory, platform_db: AsyncEngine
+) -> None:
+    admin = await _admin_client(make_client, platform_db)
+    owner = await _owner_session(make_client, await _create_tenant(admin, await _super_admin_plan(platform_db)))
+    stolen = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    for _ in range(2):
+        assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+
+    attacker = await make_client()
+    _use_token(attacker, stolen)
+    assert (await attacker.post("/api/v1/auth/refresh")).status_code == 401
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 401
+
+
+async def test_a_logged_out_session_cannot_be_renewed(make_client: ClientFactory, platform_db: AsyncEngine) -> None:
+    admin = await _admin_client(make_client, platform_db)
+    owner = await _owner_session(make_client, await _create_tenant(admin, await _super_admin_plan(platform_db)))
+    before = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+    last = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    assert (await owner.post("/api/v1/auth/logout")).status_code == 204
+    for token in (before, last):
+        _use_token(owner, token)
+        assert (await owner.post("/api/v1/auth/refresh")).status_code == 401
+
+
 async def test_refresh_rotation_and_reuse_detection(make_client: ClientFactory, platform_db: AsyncEngine) -> None:
     admin = await _admin_client(make_client, platform_db)
     owner = await _owner_session(make_client, await _create_tenant(admin, await _super_admin_plan(platform_db)))
 
     stolen = owner.cookies.get("sc_rt", path="/api/v1/auth")
     assert (await owner.post("/api/v1/auth/refresh")).status_code == 200  # rotates
+    await _a_minute_passes(platform_db)
 
     attacker = await make_client()
     attacker.cookies.set("sc_rt", stolen, domain="testserver.local", path="/api/v1/auth")
