@@ -3,7 +3,8 @@
 * Login: email + password, lockout after repeated failures, expired temporary
   passwords rejected (admin must reset), tenant chosen from active memberships.
 * Sessions: short-lived access JWT + opaque refresh token rotated on every use.
-  Presenting an already-rotated refresh token revokes the whole session family.
+  Presenting an already-rotated refresh token revokes the whole session family, except for a
+  minute after the rotation while the new token is unused: its answer may have been lost on the way.
 * Password change: required while ``must_change_password`` is set; revokes every
   session and starts a new one.
 
@@ -39,6 +40,8 @@ from app.services.audit import RequestInfo
 
 MAX_FAILED_LOGINS = 5
 LOCKOUT_DURATION = timedelta(minutes=15)
+# How long a rotated refresh token still works when nobody has used the token that replaced it.
+LOST_ANSWER_GRACE = timedelta(seconds=60)
 
 # Verified against when the email is unknown, so response time doesn't reveal which emails exist.
 _DUMMY_HASH = hash_password("dummy-password-for-timing")
@@ -316,6 +319,19 @@ async def _load_account(session: AsyncSession, subject_type: str, subject_id: uu
     return account
 
 
+async def _unreceived_replacement(session: AsyncSession, row: RefreshToken) -> RefreshToken | None:
+    """The unused token that replaced ``row`` a moment ago: the browser probably never got it."""
+    if row.revoked_at is None or row.replaced_by_id is None or row.revoked_at + LOST_ANSWER_GRACE < _now():
+        return None
+    return (
+        await session.execute(
+            select(RefreshToken)
+            .where(RefreshToken.id == row.replaced_by_id, RefreshToken.revoked_at.is_(None))
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+
+
 async def refresh(
     session: AsyncSession, *, refresh_token: str, expected_subject: SubjectType, request: RequestInfo
 ) -> IssuedSession | LoginFailure:
@@ -329,7 +345,8 @@ async def refresh(
     if row is None or row.subject_type != expected_subject:
         return expired
 
-    if row.revoked_at is not None:
+    unreceived = await _unreceived_replacement(session, row)
+    if row.revoked_at is not None and unreceived is None:
         # A rotated token was replayed: assume theft and end the whole session.
         await _revoke_family(session, row.family_id)
         account = await _load_account(session, row.subject_type, row.subject_id)
@@ -352,7 +369,10 @@ async def refresh(
             return LoginFailure(Unauthorized("Your access to this business has ended."))
 
     issued, new_row = await _issue(session, account, tenant_id=tenant_id, family_id=row.family_id, request=request)
-    row.revoked_at = _now()
+    if unreceived is None:
+        row.revoked_at = _now()  # kept on a repeat, so the minute does not start again
+    else:
+        unreceived.revoked_at = _now()  # has no replacement of its own: using it later counts as theft
     row.replaced_by_id = new_row.id
     return issued
 
