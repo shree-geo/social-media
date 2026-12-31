@@ -415,6 +415,11 @@ async def test_deauthorize_flags_pages_and_disconnect_stops_messages(
         "/api/v1/webhooks/meta/data-deletion", data={"signed_request": _signed_request("someone")}
     )
     assert deletion.status_code == 200 and "/data-deletion?code=" in deletion.json()["url"]
+    # Meta wants letters and digits only; the person can check that code on our page.
+    code = deletion.json()["confirmation_code"]
+    assert code.isalnum() and deletion.json()["url"].endswith(f"?code={code}")
+    found = await owner.post("/api/v1/public/deletion-requests/status", json={"code": code})
+    assert found.json() == {"status": "done"}
 
     disconnected = await owner.post(f"/api/v1/channels/{card['id']}/disconnect")
     assert disconnected.json()["status"] == "disconnected"

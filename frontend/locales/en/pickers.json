@@ -1,0 +1,18 @@
+{
+  "Pickers": {
+    "findCustomer": "Find customer",
+    "searchCustomerPlaceholder": "Search by name or phone",
+    "noOneFound": "No one found.",
+    "newCustomer": "New customer (phone or walk-in)",
+    "customerName": "Customer name",
+    "phoneOptional": "Phone (optional)",
+    "phone": "Phone",
+    "addCustomer": "Add customer",
+    "backToSearch": "Back to search",
+    "couldntAddCustomer": "Couldn't add the customer.",
+    "findProduct": "Find product",
+    "searchProducts": "Search products",
+    "inStock": "{count} in stock",
+    "noProducts": "No products found. <link>Add products</link> first."
+  }
+}

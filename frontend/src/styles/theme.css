@@ -1,61 +1,74 @@
 /*
- * Theme configuration — the ONE place to change colors, typography and shape.
+ * Theme configuration: the ONE place to change colors, typography and shape.
  *
- * Edit the values in section 1 (light) and section 2 (dark). Components never use
- * raw hex values or Tailwind's default palette; they use the semantic utilities
- * generated in section 4 (bg-surface, text-ink-muted, bg-primary, border-line …).
+ * Components never use raw hex values or Tailwind's default palette; they use the semantic
+ * utilities generated in section 4 (bg-surface, text-ink-muted, bg-primary, border-line ...).
  *
- * Palette story: Dhaka indigo for the brand and primary actions, marigold
- * (sayapatri) for "a customer is waiting for you", cool paper for the canvas.
- * Channel colors are functional: they only ever mean "WhatsApp" / "Messenger".
+ * Palette: "Brick, Sky, Marigold and Cream". Brick for the brand and primary actions (sky in dark
+ * mode), marigold for "a customer is waiting for you", cream for the sidebar and canvas.
+ * Channel colors are functional: they only ever mean "WhatsApp" / "Messenger" / "Instagram".
+ *
+ * To change the brand colors: edit the four seeds below, update the matching tokens in
+ * section 1 and section 2, then run `npm run check:contrast` (it fails if any text or
+ * control pair falls below WCAG 2.2 AA, or if a seed and its token drift apart) and
+ * `npm run brand:backend` (regenerates the email and invoice colours). To change the logo, see
+ * src/config/logo.json. Full steps: docs/BRANDING.md.
  */
 
 /* 1. Light theme ------------------------------------------------------------------ */
 :root {
+  /* Brand seeds: the three brand colors. The tokens below are set from them by hand
+     (so every pair can be checked); check:contrast enforces that they stay in step. */
+  --sc-brand-primary: #8f3418; /* brick -> --sc-primary */
+  --sc-brand-accent: #f5b02e; /* marigold -> --sc-attention */
+  --sc-brand-base: #fbf1e6; /* cream -> --sc-paper */
+  --sc-brand-sky: #5bb4e5; /* sky -> dark --sc-primary, logo accent part */
+
   /* Canvas and surfaces */
-  --sc-paper: #f5f6fa; /* app background */
+  --sc-paper: #fbf1e6; /* app background */
   --sc-surface: #ffffff; /* panels, list rows, inputs */
-  --sc-sunken: #eceef5; /* wells: inbound chat bubbles, table headers, skeletons */
+  --sc-sunken: #f3e6d8; /* wells: inbound chat bubbles, table headers, skeletons */
 
   /* Text */
-  --sc-ink: #1a2142;
-  --sc-ink-muted: #545d80;
-  --sc-ink-subtle: #8a91ac;
-  --sc-line: #dde1ec;
-  --sc-line-strong: #c4cadb;
+  --sc-ink: #3a150a;
+  --sc-ink-muted: #75503f;
+  --sc-ink-subtle: #7a5644; /* placeholders and timestamps: still 4.5:1 or better */
+  --sc-line: #e6d5c4;
+  --sc-line-strong: #9a7461; /* input and control borders: 3:1 or better on surface */
 
-  /* Brand: Dhaka indigo */
-  --sc-primary: #24306e;
-  --sc-primary-hover: #1a2459;
-  --sc-primary-soft: #e7eaf7;
+  /* Brand: brick */
+  --sc-primary: var(--sc-brand-primary);
+  --sc-primary-hover: #732812;
+  --sc-primary-soft: #f6ddd1;
   --sc-on-primary: #ffffff;
 
-  /* Attention: marigold (unread, waiting for reply, renewals due) */
-  --sc-attention: #e9a23b;
-  --sc-attention-soft: #fdf1dc;
-  --sc-attention-ink: #7a4a00;
-  --sc-on-attention: #2b1a00; /* text on a marigold badge */
+  /* Attention: marigold (unread, waiting for reply, renewals due). Dark text on the fill. */
+  --sc-attention: var(--sc-brand-accent);
+  --sc-attention-soft: #fdebc8;
+  --sc-attention-ink: #7a4b00;
+  --sc-on-attention: #3a150a;
 
   /* Status */
-  --sc-success: #1d7f52;
-  --sc-success-soft: #e2f4ea;
-  --sc-danger: #b93434;
-  --sc-danger-soft: #fbe7e7;
+  --sc-success: #2c6e3f;
+  --sc-success-soft: #e3f1e5;
+  --sc-danger: #a8123e;
+  --sc-danger-soft: #fbe3e8;
+  --sc-on-danger: #ffffff;
 
   /* Order stages: one color per step, used by chips, the pipeline and the progress line.
-     Payments reuse them: paid = done, part paid = out (marigold), unpaid = new, overdue = bad. */
-  --sc-stage-new: #5b6483;
-  --sc-stage-new-soft: #eceef4;
-  --sc-stage-confirmed: #3a4aa8;
-  --sc-stage-confirmed-soft: #e7eaf7;
-  --sc-stage-ready: #0f6f78;
-  --sc-stage-ready-soft: #dcf1f2;
-  --sc-stage-out: #8a5300;
-  --sc-stage-out-soft: #fdf1dc;
-  --sc-stage-done: #1d7f52;
-  --sc-stage-done-soft: #e2f4ea;
-  --sc-stage-bad: #b93434;
-  --sc-stage-bad-soft: #fbe7e7;
+     Payments reuse them: paid = done, part paid = out (amber), unpaid = new, overdue = bad. */
+  --sc-stage-new: #6b5a50;
+  --sc-stage-new-soft: #efe6dc;
+  --sc-stage-confirmed: #1a6393;
+  --sc-stage-confirmed-soft: #dceef8;
+  --sc-stage-ready: #6a4c93;
+  --sc-stage-ready-soft: #ece5f5;
+  --sc-stage-out: #8a5200;
+  --sc-stage-out-soft: #fdebc8;
+  --sc-stage-done: #2c6e3f;
+  --sc-stage-done-soft: #e3f1e5;
+  --sc-stage-bad: #a8123e;
+  --sc-stage-bad-soft: #fbe3e8;
 
   /* Channels */
   --sc-whatsapp: #1a9e55;
@@ -63,69 +76,96 @@
   --sc-instagram: #c13584;
 
   /* Focus ring */
-  --sc-focus: #4f63d8;
+  --sc-focus: #1a6393;
 
-  /* Sidebar (business app): brand indigo with light text */
-  --sc-nav-bg: #24306e;
-  --sc-nav-ink: #ffffff;
-  --sc-nav-ink-muted: #c3c9ea;
-  --sc-nav-hover: rgb(255 255 255 / 0.08);
-  --sc-nav-active: rgb(255 255 255 / 0.14);
-  --sc-nav-line: rgb(255 255 255 / 0.14);
-  --sc-nav-marker: #e9a23b; /* marigold bar on the current page */
+  /* Backdrop behind dialogs (the same in light and dark) */
+  --sc-scrim: rgb(0 0 0 / 0.5);
 
-  /* Sidebar (platform admin): darker ink-navy so it is never mistaken for a business's app */
-  --sc-admin-nav-bg: #141936;
+  /* Logo mark (see src/components/brand-mark.tsx): brick shapes, a sky part and a marigold part */
+  --sc-logo-glyph: var(--sc-brand-primary);
+  --sc-logo-accent: var(--sc-brand-sky);
+  --sc-logo-highlight: var(--sc-brand-accent);
+
+  /* Sidebar (business app): cream with dark text */
+  --sc-nav-bg: var(--sc-surface); /* white panel, raised like the cards */
+  --sc-nav-ink: #3a150a;
+  --sc-nav-ink-muted: #75503f;
+  --sc-nav-hover: rgb(58 21 10 / 0.05);
+  --sc-nav-active: rgb(58 21 10 / 0.09);
+  --sc-nav-line: rgb(58 21 10 / 0.12);
+  --sc-nav-shadow: 4px 0 16px rgb(58 21 10 / 0.08);
+  --sc-nav-marker: var(--sc-brand-primary); /* brick bar on the current page (marigold is only 1.7:1 on cream) */
+
+  /* Website, log in and message pages only. The app does not use these. */
+  --sc-site-bg: var(--sc-surface); /* page background: white, where the app is cream */
+  --sc-site-quiet: var(--sc-paper); /* quiet bands and boxes on it */
+  --sc-accent-ink: var(--sc-brand-primary); /* links in text, icons, outline button */
+  --sc-ring-main: var(--sc-brand-primary); /* big ring parts, person, owner bar */
+  --sc-on-ring-main: #ffffff;
+  --sc-ring-idle: #e9e2dc; /* ring parts not reached yet */
+
+  /* "Tell us" band: brick in both themes */
+  --sc-band: var(--sc-brand-primary);
+  --sc-band-hover: #732812;
+  --sc-on-band: #ffffff;
+  --sc-on-band-soft: #f9e3d8; /* second line of text */
+  --sc-band-line: #e3b7a5; /* border of the outline button */
 }
 
-/* 2. Dark theme (follows the device setting) ------------------------------------- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sc-paper: #10142a;
-    --sc-surface: #171c37;
-    --sc-sunken: #212748;
-    --sc-ink: #e9ebf6;
-    --sc-ink-muted: #a7adc9;
-    --sc-ink-subtle: #737a9a;
-    --sc-line: #2a3058;
-    --sc-line-strong: #3b4373;
-    --sc-primary: #8d9cf0;
-    --sc-primary-hover: #a7b3f5;
-    --sc-primary-soft: #232b55;
-    --sc-on-primary: #0f1533;
-    --sc-attention: #f2b457;
-    --sc-attention-soft: #3a2c12;
-    --sc-attention-ink: #f6c97f;
-    --sc-on-attention: #2b1a00;
-    --sc-success: #4cc48a;
-    --sc-success-soft: #14321f;
-    --sc-danger: #f07878;
-    --sc-danger-soft: #3a1717;
-    --sc-stage-new: #a7adc9;
-    --sc-stage-new-soft: #262b4c;
-    --sc-stage-confirmed: #a7b3f5;
-    --sc-stage-confirmed-soft: #232b55;
-    --sc-stage-ready: #5fd0d8;
-    --sc-stage-ready-soft: #10353a;
-    --sc-stage-out: #f6c97f;
-    --sc-stage-out-soft: #3a2c12;
-    --sc-stage-done: #4cc48a;
-    --sc-stage-done-soft: #14321f;
-    --sc-stage-bad: #f07878;
-    --sc-stage-bad-soft: #3a1717;
-    --sc-whatsapp: #3ccf7a;
-    --sc-messenger: #5b9bff;
-    --sc-instagram: #e568b0;
-    --sc-focus: #a7b3f5;
-    --sc-nav-bg: #1c2454;
-    --sc-nav-ink: #f2f4ff;
-    --sc-nav-ink-muted: #a9b0d6;
-    --sc-nav-hover: rgb(255 255 255 / 0.06);
-    --sc-nav-active: rgb(255 255 255 / 0.12);
-    --sc-nav-line: rgb(255 255 255 / 0.1);
-    --sc-nav-marker: #f2b457;
-    --sc-admin-nav-bg: #0b0e22;
-  }
+/* 2. Dark theme (data-theme is set before first paint from the saved choice or the device) */
+:root[data-theme="dark"] {
+  --sc-paper: #1d0c06;
+  --sc-surface: #321a10;
+  --sc-sunken: #28140b;
+  --sc-ink: #fbf1e6;
+  --sc-ink-muted: #d3b5a3;
+  --sc-ink-subtle: #bc9e8d;
+  --sc-line: #55362a;
+  --sc-line-strong: #9c7867;
+  --sc-primary: var(--sc-brand-sky);
+  --sc-primary-hover: #86c8ee;
+  --sc-primary-soft: #16384a;
+  --sc-on-primary: #1d0c06;
+  --sc-attention: var(--sc-brand-accent);
+  --sc-attention-soft: #4a3208;
+  --sc-attention-ink: #ffd68a;
+  --sc-on-attention: #1d0c06;
+  --sc-success: #86d19a;
+  --sc-success-soft: #1b3a25;
+  --sc-danger: #ff9db0;
+  --sc-danger-soft: #4a1a26;
+  --sc-on-danger: #1d0c06;
+  --sc-stage-new: #d3b5a3;
+  --sc-stage-new-soft: #3f2a20;
+  --sc-stage-confirmed: #8ccbf0;
+  --sc-stage-confirmed-soft: #16384a;
+  --sc-stage-ready: #c9b0ec;
+  --sc-stage-ready-soft: #35264f;
+  --sc-stage-out: #ffc658;
+  --sc-stage-out-soft: #4a3208;
+  --sc-stage-done: #86d19a;
+  --sc-stage-done-soft: #1b3a25;
+  --sc-stage-bad: #ff9db0;
+  --sc-stage-bad-soft: #4a1a26;
+  --sc-whatsapp: #3ccf7a;
+  --sc-messenger: #5b9bff;
+  --sc-instagram: #e568b0;
+  --sc-focus: #8ccbf0;
+  --sc-logo-glyph: #ffffff;
+  --sc-nav-bg: var(--sc-sunken); /* one step below the cards, one above the page */
+  --sc-nav-ink: #fbf1e6;
+  --sc-nav-ink-muted: #d3b5a3;
+  --sc-nav-hover: rgb(255 255 255 / 0.06);
+  --sc-nav-active: rgb(255 255 255 / 0.12);
+  --sc-nav-line: rgb(255 255 255 / 0.1);
+  --sc-nav-shadow: none;
+  --sc-nav-marker: var(--sc-brand-accent);
+  --sc-site-bg: var(--sc-paper);
+  --sc-site-quiet: var(--sc-surface);
+  --sc-accent-ink: #8ccbf0;
+  --sc-ring-main: var(--sc-brand-base);
+  --sc-on-ring-main: #1d0c06;
+  --sc-ring-idle: #4a2a1c;
 }
 
 /* 3. Typography and shape -------------------------------------------------------- */
@@ -139,13 +179,15 @@
   --sc-display-stretch: 88%;
 
   /* Type scale: minor third (1.2) from a 16px base. */
+  --sc-text-2xs: 0.6875rem; /* 11px  chart labels, tiny captions */
   --sc-text-xs: 0.8125rem; /* 13px  timestamps, helper text */
   --sc-text-sm: 0.875rem; /* 14px  secondary text, table cells */
   --sc-text-base: 1rem; /* 16px  body, inputs (16px avoids iOS zoom) */
   --sc-text-lg: 1.2rem; /* 19px  section titles */
   --sc-text-xl: 1.44rem; /* 23px  page titles on phones */
   --sc-text-2xl: 1.728rem; /* 28px  page titles */
-  --sc-text-3xl: 2.488rem; /* 40px  brand panel statement */
+  --sc-text-title: 2rem; /* 32px  page titles on desktop */
+  --sc-text-3xl: 2.488rem; /* 40px  large figures, brand panel statement */
 
   /* Devanagari needs more vertical room than Latin. */
   --sc-leading-body: 1.6;
@@ -155,6 +197,63 @@
   --sc-radius-control: 8px;
   --sc-radius-panel: 12px;
   --sc-radius-bubble: 18px;
+
+  /* Elevation, stacking and motion: one place, so every popup behaves the same. */
+  --sc-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --sc-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --sc-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --sc-z-sticky: 20; /* sticky headers, mobile bottom bar */
+  --sc-z-menu: 30; /* dropdowns and popovers */
+  --sc-z-notice: 40; /* live notices (new message) */
+  --sc-z-modal: 50; /* dialogs and their overlay */
+  --sc-z-toast: 60; /* toasts sit above dialogs */
+  --sc-duration: 150ms;
+  --sc-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Website sizes: bigger than the app's, so they have their own names. Phone first; desktop below. */
+  --sc-site-text-logo: clamp(1rem, 5.4vw, 1.25rem); /* 16 to 20px  product name beside the logo */
+  --sc-site-text-title: 2.125rem; /* 34px  page titles */
+  --sc-site-text-title-legal: 1.75rem; /* 28px */
+  --sc-site-text-title-auth: 1.625rem; /* 26px */
+  --sc-site-text-section: 1.625rem; /* 26px */
+  --sc-site-text-part: 1.25rem; /* 20px */
+  --sc-site-text-name: 1.0625rem; /* 17px  box titles, questions, row names */
+  --sc-site-text-intro: 1.0625rem; /* 17px  the line under a title */
+  --sc-site-text-body: 1rem; /* 16px  text, buttons and inputs (smaller inputs make iPhones zoom in) */
+  --sc-site-text-small: 0.875rem; /* 14px  labels and notes; nothing on the website is smaller */
+  --sc-site-leading-title: 1.1; /* page titles */
+  --sc-site-leading-section: 1.14; /* section titles */
+  --sc-site-radius-control: 12px; /* buttons, inputs, chips */
+  --sc-site-radius-box: 16px;
+  --sc-site-control: 3rem; /* 48px  height of buttons and inputs */
+  --sc-site-button: 10rem; /* 160px  least button width on desktop */
+  --sc-site-page: 75rem; /* 1200px  widest content */
+  --sc-site-legal: 45rem; /* 720px  widest legal text */
+  --sc-site-gutter: 1.25rem; /* 20px  page padding, left and right */
+  --sc-site-section: 3rem; /* 48px  space above and below a section */
+}
+
+/* Nepali letters are taller, so titles need more room, and finer, so small text is a little bigger. */
+:root:lang(ne) {
+  --sc-site-text-small: 0.9375rem; /* 15px */
+  --sc-site-leading-title: 1.28;
+  --sc-site-leading-section: 1.32;
+}
+
+/* Same width as --breakpoint-site-menu in section 4 (a media query cannot read a variable). */
+@media (min-width: 47.5rem) {
+  :root {
+    --sc-site-text-logo: 1.375rem; /* 22px */
+    --sc-site-text-title: 3rem; /* 48px */
+    --sc-site-text-title-legal: 2.25rem; /* 36px */
+    --sc-site-text-title-auth: 1.875rem; /* 30px */
+    --sc-site-text-section: 2rem; /* 32px */
+    --sc-site-text-part: 1.375rem; /* 22px */
+    --sc-site-text-name: 1.125rem; /* 18px */
+    --sc-site-text-intro: 1.125rem; /* 18px */
+    --sc-site-gutter: 2rem; /* 32px */
+    --sc-site-section: 4rem; /* 64px */
+  }
 }
 
 /* 4. Tailwind mapping — generates bg-*, text-*, border-*, font-*, rounded-* utilities. */
@@ -179,6 +278,7 @@
   --color-success-soft: var(--sc-success-soft);
   --color-danger: var(--sc-danger);
   --color-danger-soft: var(--sc-danger-soft);
+  --color-on-danger: var(--sc-on-danger);
   --color-stage-new: var(--sc-stage-new);
   --color-stage-new-soft: var(--sc-stage-new-soft);
   --color-stage-confirmed: var(--sc-stage-confirmed);
@@ -195,6 +295,7 @@
   --color-messenger: var(--sc-messenger);
   --color-instagram: var(--sc-instagram);
   --color-focus: var(--sc-focus);
+  --color-scrim: var(--sc-scrim);
   --color-nav: var(--sc-nav-bg);
   --color-nav-ink: var(--sc-nav-ink);
   --color-nav-ink-muted: var(--sc-nav-ink-muted);
@@ -202,19 +303,69 @@
   --color-nav-active: var(--sc-nav-active);
   --color-nav-line: var(--sc-nav-line);
   --color-nav-marker: var(--sc-nav-marker);
-  --color-admin-nav: var(--sc-admin-nav-bg);
+  --shadow-nav: var(--sc-nav-shadow);
+
+  --color-site: var(--sc-site-bg);
+  --color-site-quiet: var(--sc-site-quiet);
+  --color-accent-ink: var(--sc-accent-ink);
+  --color-ring-main: var(--sc-ring-main);
+  --color-on-ring-main: var(--sc-on-ring-main);
+  --color-ring-idle: var(--sc-ring-idle);
+  --color-band: var(--sc-band);
+  --color-band-hover: var(--sc-band-hover);
+  --color-on-band: var(--sc-on-band);
+  --color-on-band-soft: var(--sc-on-band-soft);
+  --color-band-line: var(--sc-band-line);
 
   --font-sans: var(--sc-font-sans);
 
+  --text-2xs: var(--sc-text-2xs);
   --text-xs: var(--sc-text-xs);
   --text-sm: var(--sc-text-sm);
   --text-base: var(--sc-text-base);
   --text-lg: var(--sc-text-lg);
   --text-xl: var(--sc-text-xl);
   --text-2xl: var(--sc-text-2xl);
+  --text-title: var(--sc-text-title);
   --text-3xl: var(--sc-text-3xl);
+
+  --text-site-logo: var(--sc-site-text-logo);
+  --text-site-title: var(--sc-site-text-title);
+  --text-site-title--line-height: var(--sc-site-leading-title);
+  --text-site-title-legal: var(--sc-site-text-title-legal);
+  --text-site-title-legal--line-height: var(--sc-site-leading-title);
+  --text-site-title-auth: var(--sc-site-text-title-auth);
+  --text-site-section: var(--sc-site-text-section);
+  --text-site-section--line-height: var(--sc-site-leading-section);
+  --text-site-part: var(--sc-site-text-part);
+  --text-site-name: var(--sc-site-text-name);
+  --text-site-intro: var(--sc-site-text-intro);
+  --text-site-body: var(--sc-site-text-body);
+  --text-site-small: var(--sc-site-text-small);
+  --radius-site-control: var(--sc-site-radius-control);
+  --radius-site-box: var(--sc-site-radius-box);
+  --spacing-site-control: var(--sc-site-control);
+  --spacing-site-button: var(--sc-site-button);
+  --spacing-site-page: var(--sc-site-page);
+  --spacing-site-legal: var(--sc-site-legal);
+  --spacing-site-gutter: var(--sc-site-gutter);
+  --spacing-site-section: var(--sc-site-section);
+
+  /* Where the website layout changes: `site-wide:grid-cols-2`. */
+  --breakpoint-site-phone: 37.5rem; /* 600px  buttons stop being full width */
+  --breakpoint-site-menu: 47.5rem; /* 760px  bigger text, columns */
+  --breakpoint-site-split: 60rem; /* 960px  header links and log in left side show */
+  --breakpoint-site-wide: 68.75rem; /* 1100px  landing sections in columns */
+
+  --animate-fill-line: fill-line linear both; /* the time line under "One sale"; the part sets how long */
 
   --radius-control: var(--sc-radius-control);
   --radius-panel: var(--sc-radius-panel);
   --radius-bubble: var(--sc-radius-bubble);
+
+  --shadow-sm: var(--sc-shadow-sm);
+  --shadow-lg: var(--sc-shadow-lg);
+  --shadow-xl: var(--sc-shadow-xl);
+  --default-transition-duration: var(--sc-duration);
+  --default-transition-timing-function: var(--sc-ease);
 }

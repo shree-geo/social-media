@@ -3,7 +3,8 @@
 * Login: email + password, lockout after repeated failures, expired temporary
   passwords rejected (admin must reset), tenant chosen from active memberships.
 * Sessions: short-lived access JWT + opaque refresh token rotated on every use.
-  Presenting an already-rotated refresh token revokes the whole session family.
+  Presenting an already-rotated refresh token revokes the whole session family, except for a
+  minute after the rotation while the new token is unused: its answer may have been lost on the way.
 * Password change: required while ``must_change_password`` is set; revokes every
   session and starts a new one.
 
@@ -34,11 +35,13 @@ from app.core.security import (
     verify_password,
 )
 from app.models import PlatformUser, RefreshToken, User
-from app.services import audit
+from app.services import audit, mfa
 from app.services.audit import RequestInfo
 
 MAX_FAILED_LOGINS = 5
 LOCKOUT_DURATION = timedelta(minutes=15)
+# How long a rotated refresh token still works when nobody has used the token that replaced it.
+LOST_ANSWER_GRACE = timedelta(seconds=60)
 
 # Verified against when the email is unknown, so response time doesn't reveal which emails exist.
 _DUMMY_HASH = hash_password("dummy-password-for-timing")
@@ -59,7 +62,11 @@ class TemporaryPasswordExpired(AppError):
 
 
 class NoActiveMembership(AppError):
-    status, code, title = 403, "no_active_membership", "Your account is not linked to an active business."
+    status, code, title = (
+        403,
+        "no_active_membership",
+        "Your access has been turned off, or your account isn't set up for a business yet. Please ask your business owner.",
+    )
 
 
 class PasswordRejected(AppError):
@@ -82,6 +89,13 @@ class IssuedSession:
     subject_id: uuid.UUID
     tenant_id: uuid.UUID | None
     must_change_password: bool
+
+
+@dataclass(frozen=True)
+class MfaPending:
+    """Password was right and two-step login is on: nothing is issued until the code is checked."""
+
+    challenge: str
 
 
 @dataclass(frozen=True)
@@ -175,7 +189,7 @@ async def login(
     password: str,
     tenant_id: uuid.UUID | None,
     request: RequestInfo,
-) -> IssuedSession | LoginFailure:
+) -> IssuedSession | LoginFailure | MfaPending:
     account = await _find_account(session, model, email)
     now = _now()
 
@@ -212,15 +226,50 @@ async def login(
         by_tenant = {m.tenant_id: m for m in memberships}
         chosen_tenant = tenant_id if tenant_id in by_tenant else memberships[0].tenant_id
 
+    if needs_rehash(account.password_hash):
+        account.password_hash = hash_password(password)
+    if mfa.is_enabled(account):
+        return MfaPending(mfa.make_challenge(account, chosen_tenant))
+
     account.failed_login_count = 0
     account.locked_until = None
     account.last_login_at = now
-    if needs_rehash(account.password_hash):
-        account.password_hash = hash_password(password)
 
     issued, _ = await _issue(session, account, tenant_id=chosen_tenant, request=request)
     await _audit(session, "LOGIN", account, chosen_tenant, request, session_id=str(issued.session_id))
     return issued
+
+
+async def complete_mfa_login(
+    session: AsyncSession,
+    *,
+    model: type[Account],
+    challenge: str,
+    code: str | None,
+    recovery_code: str | None,
+    request: RequestInfo,
+) -> tuple[IssuedSession | LoginFailure, uuid.UUID | None]:
+    """Second step of sign-in. Returns the session (or why not) and the id of any security email queued."""
+    kind = "user" if model is User else "platform_user"
+    subject_id, tenant_id = mfa.read_challenge(challenge, kind)
+    account: Account | None = await session.get(model, subject_id, with_for_update=True)
+    if account is None or not account.is_active or not mfa.is_enabled(account):
+        return LoginFailure(mfa.MfaChallengeInvalid()), None
+    try:
+        how = await mfa.check_code(session, account, code=code, recovery_code=recovery_code)
+    except AppError as error:
+        await _audit(session, "LOGIN_FAILED", account, None, request, reason="bad_mfa_code")
+        return LoginFailure(error), None
+    if isinstance(account, User):
+        active = {m.tenant_id for m in await memberships_for(session, account.id)}
+        if tenant_id not in active:
+            return LoginFailure(NoActiveMembership()), None
+    account.locked_until = None
+    account.last_login_at = _now()
+    issued, _ = await _issue(session, account, tenant_id=tenant_id, request=request)
+    await _audit(session, "LOGIN", account, tenant_id, request, session_id=str(issued.session_id), mfa=how)
+    email_id = await mfa.note_recovery_used(session, account, request) if how == "recovery" else None
+    return issued, email_id
 
 
 async def _revoke_family(session: AsyncSession, family_id: uuid.UUID) -> None:
@@ -229,6 +278,22 @@ async def _revoke_family(session: AsyncSession, family_id: uuid.UUID) -> None:
         .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
         .values(revoked_at=_now())
     )
+
+
+async def session_is_live(session: AsyncSession, session_id: uuid.UUID) -> bool:
+    """True while the login session (a refresh-token family) has an unrevoked, unexpired token.
+
+    Access tokens are short-lived but self-contained, so without this check a session that was ended
+    (logout, password reset, a password change elsewhere, token reuse) would still work until expiry.
+    """
+    found = await session.execute(
+        select(RefreshToken.id)
+        .where(
+            RefreshToken.family_id == session_id, RefreshToken.revoked_at.is_(None), RefreshToken.expires_at > _now()
+        )
+        .limit(1)
+    )
+    return found.first() is not None
 
 
 async def _revoke_all(session: AsyncSession, subject_type: SubjectType, subject_id: uuid.UUID) -> None:
@@ -254,6 +319,19 @@ async def _load_account(session: AsyncSession, subject_type: str, subject_id: uu
     return account
 
 
+async def _unreceived_replacement(session: AsyncSession, row: RefreshToken) -> RefreshToken | None:
+    """The unused token that replaced ``row`` a moment ago: the browser probably never got it."""
+    if row.revoked_at is None or row.replaced_by_id is None or row.revoked_at + LOST_ANSWER_GRACE < _now():
+        return None
+    return (
+        await session.execute(
+            select(RefreshToken)
+            .where(RefreshToken.id == row.replaced_by_id, RefreshToken.revoked_at.is_(None))
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+
+
 async def refresh(
     session: AsyncSession, *, refresh_token: str, expected_subject: SubjectType, request: RequestInfo
 ) -> IssuedSession | LoginFailure:
@@ -267,7 +345,8 @@ async def refresh(
     if row is None or row.subject_type != expected_subject:
         return expired
 
-    if row.revoked_at is not None:
+    unreceived = await _unreceived_replacement(session, row)
+    if row.revoked_at is not None and unreceived is None:
         # A rotated token was replayed: assume theft and end the whole session.
         await _revoke_family(session, row.family_id)
         account = await _load_account(session, row.subject_type, row.subject_id)
@@ -290,7 +369,10 @@ async def refresh(
             return LoginFailure(Unauthorized("Your access to this business has ended."))
 
     issued, new_row = await _issue(session, account, tenant_id=tenant_id, family_id=row.family_id, request=request)
-    row.revoked_at = _now()
+    if unreceived is None:
+        row.revoked_at = _now()  # kept on a repeat, so the minute does not start again
+    else:
+        unreceived.revoked_at = _now()  # has no replacement of its own: using it later counts as theft
     row.replaced_by_id = new_row.id
     return issued
 

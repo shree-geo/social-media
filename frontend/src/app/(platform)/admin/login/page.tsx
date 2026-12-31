@@ -1,12 +1,13 @@
-import { AuthScreen } from "@/components/auth-screen";
 import { LoginForm } from "@/components/password-forms";
+import { AuthPage } from "@/components/templates/auth-page";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Admin login" };
+export const generateMetadata = () => pageTitle("admin_login");
 
 export default function AdminLoginPage() {
   return (
-    <AuthScreen audience="admin">
-      <LoginForm realm="platform" title="Admin login" intro="Set up businesses, packages and subscriptions." />
-    </AuthScreen>
+    <AuthPage audience="admin">
+      <LoginForm realm="platform" />
+    </AuthPage>
   );
 }

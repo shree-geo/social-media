@@ -31,10 +31,12 @@ from app.models.customers import (
     CustomerTag,
     CustomerTagLink,
 )
+from app.models.followups import FollowupSuggestion
 from app.models.fulfilment import Delivery, DeliveryStatusHistory, Payment
 from app.models.identity import (
     AuthToken,
     MembershipRole,
+    MfaRecoveryCode,
     Permission,
     RefreshToken,
     Role,
@@ -53,12 +55,14 @@ from app.models.platform import (
     Subscription,
     SubscriptionHistory,
     SubscriptionPayment,
+    SubscriptionReminder,
     Tenant,
     TenantSettings,
     UsageRecord,
 )
+from app.models.requests import ContactRequest, DeletionRequest
 from app.models.sales import Invoice, InvoiceItem, Order, OrderItem, OrderStatusHistory
-from app.models.system import AuditLog, DocumentSequence, IdempotencyKey, Notification, StoredObject
+from app.models.system import AuditLog, DocumentSequence, EmailOutbox, IdempotencyKey, Notification, StoredObject
 
 __all__ = [
     "AuditLog",
@@ -68,6 +72,7 @@ __all__ = [
     "ChannelConnection",
     "ChannelCredential",
     "ChannelSetupSession",
+    "ContactRequest",
     "Conversation",
     "Customer",
     "CustomerAddress",
@@ -77,9 +82,12 @@ __all__ = [
     "CustomerNote",
     "CustomerTag",
     "CustomerTagLink",
+    "DeletionRequest",
     "Delivery",
     "DeliveryStatusHistory",
     "DocumentSequence",
+    "EmailOutbox",
+    "FollowupSuggestion",
     "IdempotencyKey",
     "Inventory",
     "InventoryTransaction",
@@ -93,6 +101,7 @@ __all__ = [
     "MessageAttachment",
     "MessageEvent",
     "MessageTemplate",
+    "MfaRecoveryCode",
     "Notification",
     "Order",
     "OrderItem",
@@ -116,6 +125,7 @@ __all__ = [
     "Subscription",
     "SubscriptionHistory",
     "SubscriptionPayment",
+    "SubscriptionReminder",
     "TaxRate",
     "Tenant",
     "TenantMembership",

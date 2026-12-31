@@ -6,17 +6,21 @@ password → must change it → can then use the app and add staff.
 
 from datetime import UTC, date, datetime, timedelta
 
+import httpx
 import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core.ids import new_id
+from app.core.security import hash_token
 from tests.integration.helpers import (
     ClientFactory,
+    _accept_invite,
     _admin_client,
     _create_tenant,
     _owner_session,
     _super_admin_plan,
+    _token_of,
 )
 
 pytestmark = pytest.mark.integration
@@ -37,67 +41,79 @@ async def test_admin_creates_tenant_with_subscription_and_owner_login(
 
     login = created["owner_login"]
     assert isinstance(login, dict)
-    assert len(login["temporary_password"]) == 14
-    assert login["temporary_password"] in login["share_message"]
-    assert "अस्थायी पासवर्ड" in login["share_message"]
+    assert login["setup_link"].startswith("http") and "token=" in login["setup_link"]
+    assert login["setup_link"] in login["share_message"]
+    assert "पासवर्ड यहाँ राख्नुहोस्" in login["share_message"]
+    assert login["email_sent"] is True
+    assert "temporary_password" not in login
 
-    # The temporary password is stored only as a hash.
+    # Only the link's hash is stored, and nobody knows the account's placeholder password.
+    token = _token_of(login["setup_link"])
     async with platform_db.connect() as conn:
         stored = (
-            await conn.execute(text("SELECT password_hash FROM users WHERE email = :e"), {"e": created["owner_email"]})
+            await conn.execute(
+                text("SELECT token_hash FROM auth_tokens WHERE token_hash = :h"), {"h": hash_token(token)}
+            )
         ).scalar_one()
-    assert stored.startswith("$argon2id$") and login["temporary_password"] not in stored
+    assert stored != token and len(stored) == 64
 
 
-async def test_owner_must_change_temporary_password_before_anything_else(
+async def test_new_owner_sets_their_own_password_through_the_link_and_it_works_once(
     make_client: ClientFactory, platform_db: AsyncEngine
 ) -> None:
     admin = await _admin_client(make_client, platform_db)
     created = await _create_tenant(admin, await _super_admin_plan(platform_db))
     login = created["owner_login"]
     assert isinstance(login, dict)
+    token = _token_of(login["setup_link"])
+
+    anon = await make_client()
+    info = (await anon.post("/api/v1/auth/link-info", json={"token": token})).json()
+    assert info["valid"] is True and info["email"] == created["owner_email"]
+
+    weak = await anon.post("/api/v1/auth/set-password", json={"token": token, "new_password": "short"})
+    assert weak.status_code == 422 and weak.json()["code"] == "password_rejected"  # a weak try doesn't burn the link
 
     owner = await make_client()
-    response = await owner.post(
-        "/api/v1/auth/login", json={"email": created["owner_email"], "password": login["temporary_password"]}
-    )
-    assert response.json()["must_change_password"] is True
-
-    # Allowed: me. Blocked: everything else.
-    assert (await owner.get("/api/v1/auth/me")).status_code == 200
-    blocked = await owner.get("/api/v1/users")
-    assert blocked.status_code == 403
-    assert blocked.json()["code"] == "password_change_required"
-
-    weak = await owner.post(
-        "/api/v1/auth/change-password",
-        json={"current_password": login["temporary_password"], "new_password": "short"},
-    )
-    assert weak.status_code == 422
-    assert weak.json()["code"] == "password_rejected"
-
-    changed = await owner.post(
-        "/api/v1/auth/change-password",
-        json={"current_password": login["temporary_password"], "new_password": "my own strong passphrase"},
-    )
-    assert changed.status_code == 200
+    response = await _accept_invite(owner, login, str(created["owner_email"]), "my own strong passphrase")
+    assert response.json()["must_change_password"] is False
 
     me = (await owner.get("/api/v1/auth/me")).json()
-    assert me["must_change_password"] is False
     assert me["roles"] == ["OWNER"]
     assert "user.manage" in me["permissions"]
     assert me["subscription"]["status"] == "ACTIVE"
     assert (await owner.get("/api/v1/users")).status_code == 200
 
-    # The temporary password no longer works.
-    other = await make_client()
-    old = await other.post(
-        "/api/v1/auth/login", json={"email": created["owner_email"], "password": login["temporary_password"]}
+    again = await anon.post(
+        "/api/v1/auth/set-password", json={"token": token, "new_password": "another good passphrase"}
     )
-    assert old.status_code == 401
+    assert again.status_code == 400 and again.json()["code"] == "link_invalid"
+    assert (await anon.post("/api/v1/auth/link-info", json={"token": token})).json() == {
+        "valid": False,
+        "purpose": None,
+        "email": None,
+        "full_name": None,
+    }
 
 
-async def test_owner_adds_staff_with_temporary_password_and_plan_limit(
+async def test_an_expired_or_made_up_link_is_refused(make_client: ClientFactory, platform_db: AsyncEngine) -> None:
+    admin = await _admin_client(make_client, platform_db)
+    created = await _create_tenant(admin, await _super_admin_plan(platform_db))
+    token = _token_of(created["owner_login"]["setup_link"])  # type: ignore[index]
+    async with platform_db.begin() as conn:
+        await conn.execute(
+            text("UPDATE auth_tokens SET expires_at = now() - interval '1 minute' WHERE token_hash = :h"),
+            {"h": hash_token(token)},
+        )
+    anon = await make_client()
+    for bad in (token, "x" * 43):
+        refused = await anon.post(
+            "/api/v1/auth/set-password", json={"token": bad, "new_password": "my own strong passphrase"}
+        )
+        assert refused.status_code == 400 and refused.json()["code"] == "link_invalid"
+
+
+async def test_owner_adds_staff_with_a_setup_link_and_plan_limit(
     make_client: ClientFactory, platform_db: AsyncEngine
 ) -> None:
     admin = await _admin_client(make_client, platform_db)
@@ -109,7 +125,7 @@ async def test_owner_adds_staff_with_temporary_password_and_plan_limit(
         json={"full_name": "Sita", "email": f"sita-{new_id().hex[-12:]}@example.com", "role": "SALES"},
     )
     assert staff.status_code == 201, staff.text
-    assert staff.json()["temporary_password"]
+    assert staff.json()["setup_link"]
 
     over_limit = await owner.post(
         "/api/v1/users",
@@ -120,14 +136,7 @@ async def test_owner_adds_staff_with_temporary_password_and_plan_limit(
 
     # SALES staff cannot manage users.
     sales = await make_client()
-    await sales.post(
-        "/api/v1/auth/login",
-        json={"email": staff.json()["email"], "password": staff.json()["temporary_password"]},
-    )
-    await sales.post(
-        "/api/v1/auth/change-password",
-        json={"current_password": staff.json()["temporary_password"], "new_password": "sales person passphrase"},
-    )
+    await _accept_invite(sales, staff.json(), staff.json()["email"], "sales person passphrase")
     me = (await sales.get("/api/v1/auth/me")).json()
     assert me["roles"] == ["SALES"]
     assert (await sales.get("/api/v1/users")).status_code == 403
@@ -154,17 +163,76 @@ async def test_reset_login_invalidates_old_password_and_sessions(
 
     reset = await admin.post(f"/api/v1/platform/tenants/{created['tenant_id']}/owner/reset-login")
     assert reset.status_code == 200
-    new_temp = reset.json()["temporary_password"]
 
-    # Refresh of the old session fails; the old password fails; the new temp password works.
+    # Refresh of the old session fails; the old password fails; the new link lets them choose a new one.
     assert (await owner.post("/api/v1/auth/refresh")).status_code == 401
     fresh = await make_client()
     old = await fresh.post(
         "/api/v1/auth/login", json={"email": created["owner_email"], "password": "my own strong passphrase"}
     )
     assert old.status_code == 401
-    new = await fresh.post("/api/v1/auth/login", json={"email": created["owner_email"], "password": new_temp})
-    assert new.status_code == 200 and new.json()["must_change_password"] is True
+    new = await _accept_invite(fresh, reset.json(), str(created["owner_email"]), "a second strong passphrase")
+    assert new.json()["must_change_password"] is False
+
+
+async def _a_minute_passes(platform_db: AsyncEngine) -> None:
+    async with platform_db.begin() as conn:
+        await conn.execute(text("UPDATE refresh_tokens SET revoked_at = revoked_at - interval '61 seconds'"))
+
+
+def _use_token(client: httpx.AsyncClient, token: str | None) -> None:
+    client.cookies.delete("sc_rt", path="/api/v1/auth")
+    client.cookies.set("sc_rt", token or "", domain="testserver.local", path="/api/v1/auth")
+
+
+async def test_a_lost_renewal_answer_does_not_end_the_login(
+    make_client: ClientFactory, platform_db: AsyncEngine
+) -> None:
+    admin = await _admin_client(make_client, platform_db)
+    owner = await _owner_session(make_client, await _create_tenant(admin, await _super_admin_plan(platform_db)))
+    before = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+    lost = owner.cookies.get("sc_rt", path="/api/v1/auth")
+
+    # The answer never reached the browser, so it sends the old token again. That may happen more than once.
+    for _ in range(2):
+        _use_token(owner, before)
+        assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+        assert (await owner.get("/api/v1/auth/me")).status_code == 200
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 200  # and the new login goes on as usual
+
+    # The token nobody received stopped working: whoever uses it now ends the login.
+    other = await make_client()
+    _use_token(other, lost)
+    assert (await other.post("/api/v1/auth/refresh")).status_code == 401
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 401
+
+
+async def test_an_old_token_is_refused_at_once_when_its_replacement_was_used(
+    make_client: ClientFactory, platform_db: AsyncEngine
+) -> None:
+    admin = await _admin_client(make_client, platform_db)
+    owner = await _owner_session(make_client, await _create_tenant(admin, await _super_admin_plan(platform_db)))
+    stolen = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    for _ in range(2):
+        assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+
+    attacker = await make_client()
+    _use_token(attacker, stolen)
+    assert (await attacker.post("/api/v1/auth/refresh")).status_code == 401
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 401
+
+
+async def test_a_logged_out_session_cannot_be_renewed(make_client: ClientFactory, platform_db: AsyncEngine) -> None:
+    admin = await _admin_client(make_client, platform_db)
+    owner = await _owner_session(make_client, await _create_tenant(admin, await _super_admin_plan(platform_db)))
+    before = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    assert (await owner.post("/api/v1/auth/refresh")).status_code == 200
+    last = owner.cookies.get("sc_rt", path="/api/v1/auth")
+    assert (await owner.post("/api/v1/auth/logout")).status_code == 204
+    for token in (before, last):
+        _use_token(owner, token)
+        assert (await owner.post("/api/v1/auth/refresh")).status_code == 401
 
 
 async def test_refresh_rotation_and_reuse_detection(make_client: ClientFactory, platform_db: AsyncEngine) -> None:
@@ -173,6 +241,7 @@ async def test_refresh_rotation_and_reuse_detection(make_client: ClientFactory, 
 
     stolen = owner.cookies.get("sc_rt", path="/api/v1/auth")
     assert (await owner.post("/api/v1/auth/refresh")).status_code == 200  # rotates
+    await _a_minute_passes(platform_db)
 
     attacker = await make_client()
     attacker.cookies.set("sc_rt", stolen, domain="testserver.local", path="/api/v1/auth")
@@ -195,10 +264,8 @@ async def test_lockout_after_repeated_failures(make_client: ClientFactory, platf
     ]
     assert codes[:4] == ["invalid_credentials"] * 4
     assert codes[4] == "account_locked"
-    login = created["owner_login"]
-    assert isinstance(login, dict)
     still_locked = await client.post(
-        "/api/v1/auth/login", json={"email": created["owner_email"], "password": login["temporary_password"]}
+        "/api/v1/auth/login", json={"email": created["owner_email"], "password": "my own strong passphrase"}
     )
     assert still_locked.json()["code"] == "account_locked"
 

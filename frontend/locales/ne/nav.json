@@ -1,0 +1,27 @@
+{
+  "Nav": {
+    "main": "मुख्य",
+    "group_messages": "सन्देश",
+    "group_sell": "बिक्री",
+    "group_deliver": "डेलिभरी र रकम संकलन",
+    "group_setup": "सेटअप",
+    "dashboard": "गृहपृष्ठ",
+    "inbox": "इनबक्स",
+    "not-sent": "नपठाइएको",
+    "followups": "फलोअप",
+    "leads": "सम्भावित ग्राहक",
+    "orders": "अर्डर",
+    "customers": "ग्राहक",
+    "deliveries": "डेलिभरी",
+    "payments": "भुक्तानी",
+    "products": "सामान",
+    "channels": "च्यानल",
+    "staff": "कर्मचारी",
+    "activity": "गतिविधि",
+    "settings": "सेटिङ",
+    "more": "थप"
+  },
+  "Shell": {
+    "loadFailed": "तपाईंको खाता लोड गर्न सकिएन। पेज रिफ्रेस गरेर फेरि प्रयास गर्नुहोस्।"
+  }
+}

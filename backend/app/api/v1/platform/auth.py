@@ -6,18 +6,22 @@ from app.api.deps import (
     PLATFORM_COOKIES,
     PlatformCtxAllowPending,
     clear_session_cookies,
+    platform_context_allow_pending,
     request_info,
     set_session_cookies,
 )
+from app.api.v1 import mfa_routes, password_links
+from app.core.config import get_settings
 from app.core.database import platform_sessionmaker
 from app.core.exceptions import Unauthorized
 from app.core.security import InvalidAccessToken, decode_access_token
 from app.models import PlatformUser
 from app.schemas.auth import ChangePasswordRequest, LoginRequest, PlatformMeResponse, SessionResponse
 from app.services import auth
-from app.services.auth import LoginFailure
+from app.services.auth import LoginFailure, MfaPending
 
 router = APIRouter(prefix="/auth", tags=["platform-auth"])
+password_links.add_routes(router, realm="platform_user", session_scope=platform_sessionmaker)
 
 
 @router.post("/login")
@@ -33,6 +37,8 @@ async def login(body: LoginRequest, request: Request, response: Response) -> Ses
         )
     if isinstance(result, LoginFailure):
         raise result.error
+    if isinstance(result, MfaPending):
+        return SessionResponse(must_change_password=False, mfa_required=True, mfa_challenge=result.challenge)
     set_session_cookies(response, PLATFORM_COOKIES, result)
     return SessionResponse(must_change_password=result.must_change_password)
 
@@ -94,4 +100,16 @@ async def me(ctx: PlatformCtxAllowPending) -> PlatformMeResponse:
         full_name=ctx.user.full_name,
         role=ctx.user.role,
         must_change_password=ctx.user.must_change_password,
+        mfa_enabled=ctx.user.mfa_enabled_at is not None,
+        mfa_required=get_settings().platform_mfa_required,
     )
+
+
+mfa_routes.add_routes(
+    router,
+    realm="platform_user",
+    ctx_dependency=platform_context_allow_pending,
+    session_scope=platform_sessionmaker,
+    cookies=PLATFORM_COOKIES,
+    can_turn_off=False,
+)

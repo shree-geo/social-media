@@ -9,7 +9,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core.ids import new_id
-from tests.integration.helpers import ClientFactory
+from tests.integration.helpers import ClientFactory, _accept_invite
 from tests.integration.test_sales import _chair, _shop, key
 
 pytestmark = pytest.mark.integration
@@ -44,11 +44,7 @@ async def _staff(make_client: ClientFactory, owner: httpx.AsyncClient, role: str
         )
     ).json()
     client = await make_client()
-    await client.post("/api/v1/auth/login", json={"email": created["email"], "password": created["temporary_password"]})
-    await client.post(
-        "/api/v1/auth/change-password",
-        json={"current_password": created["temporary_password"], "new_password": f"{role} long passphrase"},
-    )
+    await _accept_invite(client, created, created["email"], f"{role} long passphrase")
     staff = (await owner.get("/api/v1/deliveries/staff")).json()
     return client, next(m["user_id"] for m in staff if m["full_name"] == name)
 

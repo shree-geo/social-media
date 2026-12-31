@@ -1,12 +1,16 @@
-import { AuthScreen } from "@/components/auth-screen";
-import { ChangePasswordForm } from "@/components/password-forms";
+import { getTranslations } from "next-intl/server";
 
-export const metadata = { title: "Set your password" };
+import { ChangePasswordScreen } from "@/components/password-forms";
+import { AuthPage } from "@/components/templates/auth-page";
+import { pageTitle } from "@/lib/page-title";
 
-export default function ChangePasswordPage() {
+export const generateMetadata = () => pageTitle("change_password");
+
+export default async function ChangePasswordPage() {
+  const t = await getTranslations("Auth");
   return (
-    <AuthScreen>
-      <ChangePasswordForm realm="tenant" firstLogin />
-    </AuthScreen>
+    <AuthPage side={{ title: t("setSideTitle"), text: t("setSideText") }}>
+      <ChangePasswordScreen realm="tenant" />
+    </AuthPage>
   );
 }

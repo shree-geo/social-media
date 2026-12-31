@@ -1,5 +1,7 @@
 """Phase 5: catalogue, orders from chats, lifecycle with stock, invoices and PDFs (spec §16-§21)."""
 
+import asyncio
+import re
 import uuid
 from decimal import Decimal
 from typing import Any
@@ -13,7 +15,14 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.core.ids import new_id
 from tests.fakes import FakeAdapter, body, sign
 from tests.integration.conftest import Jobs, connect_channel
-from tests.integration.helpers import ClientFactory, _admin_client, _create_tenant, _owner_session, _super_admin_plan
+from tests.integration.helpers import (
+    ClientFactory,
+    _accept_invite,
+    _admin_client,
+    _create_tenant,
+    _owner_session,
+    _super_admin_plan,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -186,7 +195,7 @@ async def test_order_from_conversation_lifecycle_stock_and_invoice(
 
     assert order["customer"]["display_name"] == "Ram Sharma"
     assert (order["source_channel"], order["lead_source"]) == ("whatsapp", "tiktok")
-    assert order["order_number"].startswith("ORD-2026-")
+    assert re.match(r"ORD-\d{4}-", order["order_number"])
     line = order["lines"][0]
     assert (line["unit_price"], line["tax_amount"], line["line_total"]) == ("4500.00", "11570.00", "100570.00")
     totals = order["totals"]
@@ -218,12 +227,19 @@ async def test_order_from_conversation_lifecycle_stock_and_invoice(
 
     monkeypatch.setattr(queue, "dispatcher", capture)
     invoice = (await owner.post(f"/api/v1/orders/{order['id']}/invoice")).json()
-    assert invoice["status"] == "ISSUED" and invoice["invoice_number"].startswith("INV-2026-")
+    assert invoice["status"] == "ISSUED" and re.match(r"INV-\d{4}-", invoice["invoice_number"])
     assert invoice["seller"]["business_name"] == "Sharma Furniture" and invoice["buyer"]["name"] == "Ram Sharma"
     assert invoice["totals"]["grand_total"] == "51350.00" and rendered == ["invoices.render_pdf"]
     assert (await owner.post(f"/api/v1/orders/{order['id']}/invoice")).json()["code"] == "invoice_exists"
 
-    pdf = await owner.get(f"/api/v1/invoices/{invoice['id']}/pdf")
+    async def stored_pdfs() -> int:
+        async with platform_db.connect() as conn:
+            query = "SELECT count(*) FROM stored_objects WHERE purpose = 'invoice_pdf' AND tenant_id = :id"
+            return int((await conn.execute(text(query), {"id": tenant_id})).scalar_one())
+
+    # Opened twice at the same moment, it is still made and stored once.
+    pdf, twin = await asyncio.gather(*(owner.get(f"/api/v1/invoices/{invoice['id']}/pdf") for _ in range(2)))
+    assert twin.content == pdf.content and await stored_pdfs() == 1
     assert (
         pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf" and pdf.content.startswith(b"%PDF")
     )
@@ -240,6 +256,8 @@ async def test_order_from_conversation_lifecycle_stock_and_invoice(
         await owner.post(f"/api/v1/invoices/{invoice['id']}/cancel", json={"reason": "wrong quantity"})
     ).json()
     assert cancelled_invoice["status"] == "CANCELLED"
+    marked = await owner.get(f"/api/v1/invoices/{invoice['id']}/pdf")  # a new file that says "Cancelled"
+    assert marked.status_code == 200 and marked.content != pdf.content and await stored_pdfs() == 2
 
     needs_reason = await owner.post(f"/api/v1/orders/{order['id']}/status", json={"status": "CANCELLED"})
     assert needs_reason.json()["code"] == "invalid_order"
@@ -363,13 +381,7 @@ async def test_plan_limits_and_roles(make_client: ClientFactory, platform_db: As
             )
         ).json()
         client = await make_client()
-        await client.post(
-            "/api/v1/auth/login", json={"email": created["email"], "password": created["temporary_password"]}
-        )
-        await client.post(
-            "/api/v1/auth/change-password",
-            json={"current_password": created["temporary_password"], "new_password": f"{role} long passphrase"},
-        )
+        await _accept_invite(client, created, created["email"], f"{role} long passphrase")
         return client
 
     sales, accountant = await staff("SALES"), await staff("ACCOUNTANT")

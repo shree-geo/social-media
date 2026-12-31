@@ -81,3 +81,14 @@ def decrypt(blob: EncryptedBlob, aad: bytes, provider: KeyProvider | None = None
         return AESGCM(keys.key(blob.key_version)).decrypt(blob.nonce, blob.ciphertext, aad)
     except InvalidTag as exc:
         raise DecryptionError("ciphertext or associated data does not match") from exc
+
+
+def seal(plaintext: bytes, aad: bytes) -> bytes:
+    """Encrypt into one self-describing value (key version + nonce + ciphertext) for a single column."""
+    blob = encrypt(plaintext, aad)
+    return blob.key_version.to_bytes(4, "big") + blob.nonce + blob.ciphertext
+
+
+def unseal(sealed: bytes, aad: bytes) -> bytes:
+    version = int.from_bytes(sealed[:4], "big")
+    return decrypt(EncryptedBlob(version, sealed[4 : 4 + _NONCE_BYTES], sealed[4 + _NONCE_BYTES :]), aad)

@@ -8,22 +8,11 @@ export type Plan = {
   features: { feature_key: string; limit_value: number | null; enabled: boolean }[];
 };
 
-export const CYCLE_LABEL: Record<string, string> = {
-  monthly: "Monthly",
-  quarterly: "Every 3 months",
-  half_yearly: "Every 6 months",
-  yearly: "Yearly",
-};
+/** Billing schedules, in the order they are listed. The words come from `Labels.BillingCycle`. */
+export const CYCLES = ["monthly", "quarterly", "half_yearly", "yearly"] as const;
 
-/** Package limits the backend enforces (backend/app/services/entitlements.py). No row or no number = unlimited. */
-export const LIMIT_LABEL: Record<string, string> = {
-  max_users: "Staff logins",
-  max_products: "Products",
-  max_monthly_orders: "Orders per month",
-  max_messenger_pages: "Facebook Pages",
-  max_whatsapp_numbers: "WhatsApp numbers",
-  max_instagram_accounts: "Instagram accounts",
-};
+/** Package limits the backend enforces (backend/app/services/entitlements.py). No row or no number = unlimited. Words: `Labels.PlanLimit`. */
+export const LIMIT_KEYS = ["max_users", "max_products", "max_monthly_orders", "max_messenger_pages", "max_whatsapp_numbers", "max_instagram_accounts"] as const;
 
 export type TenantListItem = {
   tenant_id: string;
@@ -110,12 +99,119 @@ export type TenantDetail = {
 
 export const CYCLE_MONTHS: Record<string, number> = { monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 };
 
-export const SUBSCRIPTION_PAYMENT_METHODS: [string, string][] = [
-  ["esewa", "eSewa"],
-  ["khalti", "Khalti"],
-  ["fonepay", "Fonepay"],
-  ["bank_transfer", "Bank transfer"],
-  ["cash", "Cash"],
-  ["cheque", "Cheque"],
-  ["other", "Other"],
-];
+/** Words: `AdminBusiness.method_<key>`. */
+export const SUBSCRIPTION_PAYMENT_METHODS = ["esewa", "khalti", "fonepay", "bank_transfer", "cash", "cheque", "other"] as const;
+
+export type MoneyTotal = { currency: string; amount: string };
+
+export type AttentionItem = {
+  tenant_id: string;
+  business_name: string;
+  plan_name: string;
+  status: string;
+  billing_cycle: string;
+  amount_per_period: string;
+  currency: string;
+  expiry_date: string;
+  days_remaining: number;
+  owner_name: string | null;
+  owner_phone: string | null;
+  owner_email: string | null;
+};
+
+export type Overview = {
+  businesses: number;
+  counts: Record<string, number>;
+  mrr: MoneyTotal[];
+  at_risk: MoneyTotal[];
+  expiring_within_days: number;
+  expiring: AttentionItem[];
+  overdue: AttentionItem[];
+};
+
+export type WebhookEventItem = {
+  id: string;
+  provider: string;
+  event_type: string | null;
+  status: string;
+  retry_count: number;
+  error_message: string | null;
+  received_at: string;
+  next_retry_at: string | null;
+  tenant_id: string | null;
+  business_name: string | null;
+};
+
+export type WebhookEventPage = {
+  items: WebhookEventItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  dead_total: number;
+};
+
+export type EmailItem = {
+  id: string;
+  kind: string;
+  to_email: string;
+  status: "queued" | "sending" | "sent" | "failed" | "dead";
+  attempts: number;
+  last_error: string | null;
+  created_at: string;
+  sent_at: string | null;
+  next_attempt_at: string | null;
+  business_name: string | null;
+};
+
+export type EmailPage = {
+  items: EmailItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  problem_total: number;
+  configured: boolean;
+};
+
+/** Requests from the public website (backend/app/api/v1/platform/website_requests.py). */
+export type WaitingRequests = { contact: number; deletion: number };
+
+export type RequestPage<Row> = { items: Row[]; total: number; page: number; page_size: number };
+
+export type ContactRequestItem = {
+  id: string;
+  name: string;
+  shop_name: string | null;
+  status: "new" | "handled";
+  created_at: string;
+};
+
+export type ContactRequestDetail = ContactRequestItem & {
+  phone: string;
+  email: string | null;
+  channels: string[];
+  message: string;
+  locale: string;
+  staff_note: string | null;
+  handled_at: string | null;
+  handled_by_name: string | null;
+};
+
+export type DeletionRequestItem = {
+  id: string;
+  code: string;
+  source: "form" | "meta";
+  who: "customer" | "owner" | "staff" | null;
+  shop_name: string | null;
+  status: "received" | "working" | "done" | "refused";
+  created_at: string;
+};
+
+export type DeletionRequestDetail = DeletionRequestItem & {
+  identifier: string | null;
+  contact: string | null;
+  locale: string | null;
+  staff_note: string | null;
+  closed_at: string | null;
+  details_cleared_at: string | null;
+  handled_by_name: string | null;
+};

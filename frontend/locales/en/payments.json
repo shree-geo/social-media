@@ -1,0 +1,12 @@
+{
+  "Payments": {
+    "title": "Payments",
+    "description": "Money received and returned, as recorded on each order.",
+    "method": "Method",
+    "anyMethod": "Any method",
+    "showVoided": "Show voided",
+    "emptyTitle": "No payments recorded",
+    "emptyBody": "Record payments on each order as they come in: cash, eSewa, Khalti, bank transfer or cash on delivery.",
+    "voided": "Voided: {reason}"
+  }
+}

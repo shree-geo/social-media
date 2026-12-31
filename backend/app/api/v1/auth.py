@@ -1,6 +1,9 @@
 """Tenant user authentication: /api/v1/auth/*"""
 
-from fastapi import APIRouter, Request, Response
+from datetime import timedelta
+
+from fastapi import APIRouter, BackgroundTasks, Request, Response
+from pydantic import Field
 
 from app.api.deps import (
     TENANT_COOKIES,
@@ -9,9 +12,11 @@ from app.api.deps import (
     issue_csrf_cookie,
     request_info,
     set_session_cookies,
+    tenant_context_allow_pending,
 )
+from app.api.v1 import mfa_routes, password_links
 from app.core.database import runtime_sessionmaker
-from app.core.exceptions import Unauthorized
+from app.core.exceptions import Conflict, Unauthorized
 from app.core.security import InvalidAccessToken, decode_access_token
 from app.models import TenantSettings, User
 from app.schemas.auth import (
@@ -21,13 +26,16 @@ from app.schemas.auth import (
     MembershipOut,
     MeResponse,
     SessionResponse,
+    StrictModel,
     SubscriptionOut,
     SwitchTenantRequest,
 )
-from app.services import auth
-from app.services.auth import LoginFailure
+from app.services import account_links, auth
+from app.services.auth import LoginFailure, MfaPending
+from app.services.mail import outbox
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+password_links.add_routes(router, realm="user", session_scope=runtime_sessionmaker)
 
 
 @router.get("/csrf")
@@ -49,6 +57,8 @@ async def login(body: LoginRequest, request: Request, response: Response) -> Ses
     # Failure counters and audit rows are committed above before the error is raised.
     if isinstance(result, LoginFailure):
         raise result.error
+    if isinstance(result, MfaPending):
+        return SessionResponse(must_change_password=False, mfa_required=True, mfa_challenge=result.challenge)
     set_session_cookies(response, TENANT_COOKIES, result)
     return SessionResponse(must_change_password=result.must_change_password, tenant_id=result.tenant_id)
 
@@ -131,4 +141,47 @@ async def me(ctx: TenantCtxAllowPending) -> MeResponse:
         ),
         memberships=[MembershipOut(tenant_id=m.tenant_id, business_name=m.business_name) for m in memberships],
         orders_need_lead=rules.orders_need_lead if rules is not None else True,
+        mfa_enabled=ctx.user.mfa_enabled_at is not None,
     )
+
+
+class VerifyEmailRequest(StrictModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+@router.post("/verify-email", status_code=204)
+async def verify_email(body: VerifyEmailRequest, request: Request) -> None:
+    async with runtime_sessionmaker()() as session, session.begin():
+        await account_links.verify_email(session, token=body.token, request=request_info(request))
+
+
+@router.post("/resend-verification", status_code=202)
+async def resend_verification(ctx: TenantCtxAllowPending, background: BackgroundTasks) -> dict[str, bool]:
+    """Send the confirm-your-email link again (at most 3 an hour)."""
+    user = ctx.user
+    if user.email_verified_at is not None:
+        return {"sent": False}
+    if await account_links.recent_count(ctx.session, user, "verify_email", within=timedelta(hours=1)) >= 3:
+        raise Conflict(
+            "We already sent the link a few times. Check your inbox and spam folder.", code="too_many_requests"
+        )
+    link = await account_links.issue(ctx.session, user, "verify_email", sent_by_email=True)
+    email_id = await outbox.queue(
+        ctx.session,
+        kind="verify_email",
+        to_email=user.email,
+        to_name=user.full_name,
+        params={"name": user.full_name, "link": link.url},
+    )
+    background.add_task(outbox.dispatch, email_id)
+    return {"sent": True}
+
+
+mfa_routes.add_routes(
+    router,
+    realm="user",
+    ctx_dependency=tenant_context_allow_pending,
+    session_scope=runtime_sessionmaker,
+    cookies=TENANT_COOKIES,
+    can_turn_off=True,
+)

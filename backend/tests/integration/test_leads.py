@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.core.ids import new_id
 from tests.fakes import FakeAdapter, body, sign
 from tests.integration.conftest import Jobs, connect_channel
-from tests.integration.helpers import ClientFactory
+from tests.integration.helpers import ClientFactory, _accept_invite
 from tests.integration.test_sales import _chair, _shop, key
 
 pytestmark = pytest.mark.integration
@@ -30,11 +30,7 @@ async def _staff(make_client: ClientFactory, owner: httpx.AsyncClient, role: str
         )
     ).json()
     client = await make_client()
-    await client.post("/api/v1/auth/login", json={"email": created["email"], "password": created["temporary_password"]})
-    await client.post(
-        "/api/v1/auth/change-password",
-        json={"current_password": created["temporary_password"], "new_password": f"{role} long passphrase"},
-    )
+    await _accept_invite(client, created, created["email"], f"{role} long passphrase")
     me = (await client.get("/api/v1/auth/me")).json()
     return client, me["user_id"]
 
@@ -391,7 +387,7 @@ async def test_chat_orders_need_a_lead_and_marking_a_chat_opens_one(
     assert (await sales.get("/api/v1/settings")).status_code == 403
     assert (await sales.patch("/api/v1/settings", json={"orders_need_lead": False})).status_code == 403
     off = await owner.patch("/api/v1/settings", json={"orders_need_lead": False})
-    assert off.json() == {"orders_need_lead": False}
+    assert off.json()["orders_need_lead"] is False
     assert (await sales.get("/api/v1/auth/me")).json()["orders_need_lead"] is False
     direct = await owner.post("/api/v1/orders", json={"conversation_id": convo["id"], "items": line}, headers=key())
     assert direct.status_code == 201, direct.text

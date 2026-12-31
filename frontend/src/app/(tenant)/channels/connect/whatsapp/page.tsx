@@ -1,6 +1,7 @@
 import { WhatsAppWizard } from "./whatsapp-wizard";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Connect WhatsApp" };
+export const generateMetadata = () => pageTitle("connect_whatsapp");
 
 export default function ConnectWhatsAppPage() {
   return <WhatsAppWizard />;

@@ -45,10 +45,16 @@ celery_app.conf.update(
         # Times are Asia/Kathmandu (``timezone`` above). Sweepers and token checks are added with their modules.
         "system-sweep": {"task": "system.sweep", "schedule": 60.0},
         "leads-followups-due": {"task": "leads.followups_due", "schedule": 300.0},
+        "followups-suggest": {"task": "followups.suggest", "schedule": 900.0},
         "channels-health-check": {"task": "channels.check_health", "schedule": crontab(hour=3, minute=0)},
+        "website-clean-up": {"task": "website.clean_up", "schedule": crontab(hour=2, minute=30)},
         "subscriptions-recompute-statuses": {
             "task": "subscriptions.recompute_statuses",
             "schedule": crontab(hour=0, minute=15),
+        },
+        "subscriptions-send-expiry-reminders": {
+            "task": "subscriptions.send_expiry_reminders",
+            "schedule": crontab(hour=9, minute=0),
         },
     },
 )

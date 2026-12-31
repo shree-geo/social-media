@@ -26,3 +26,6 @@ test-results/
 .idea/
 .vscode/
 .DS_Store
+
+# Research notes (local working files)
+research_notes/

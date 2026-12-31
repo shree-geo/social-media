@@ -303,6 +303,19 @@ async def update_order(
     order = await _locked(session, order_id)
     if (items is not None or shipping_fee is not None) and order.status != "NEW":
         raise Conflict("Items and prices can only be changed while the order is new.", code="order_locked")
+    if items is not None or shipping_fee is not None:
+        # An issued invoice is immutable (ARCHITECTURE.md §invoices): changing the order would leave the
+        # two disagreeing, so the invoice has to be cancelled first and reissued afterwards.
+        live_invoice = (
+            await session.execute(
+                select(Invoice.invoice_number).where(Invoice.order_id == order.id, Invoice.status != "CANCELLED")
+            )
+        ).scalar_one_or_none()
+        if live_invoice:
+            raise Conflict(
+                f"Invoice {live_invoice} was issued for this order. Cancel it before changing items or prices.",
+                code="order_invoiced",
+            )
     before = {"grand_total": str(order.grand_total)}
     if items is not None:
         rows = await _priced_items(session, tenant_id, items)

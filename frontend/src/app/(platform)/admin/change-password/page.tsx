@@ -1,12 +1,13 @@
-import { AuthScreen } from "@/components/auth-screen";
-import { ChangePasswordForm } from "@/components/password-forms";
+import { ChangePasswordScreen } from "@/components/password-forms";
+import { AuthPage } from "@/components/templates/auth-page";
+import { pageTitle } from "@/lib/page-title";
 
-export const metadata = { title: "Set your password" };
+export const generateMetadata = () => pageTitle("change_password");
 
 export default function AdminChangePasswordPage() {
   return (
-    <AuthScreen audience="admin">
-      <ChangePasswordForm realm="platform" firstLogin />
-    </AuthScreen>
+    <AuthPage audience="admin">
+      <ChangePasswordScreen realm="platform" />
+    </AuthPage>
   );
 }

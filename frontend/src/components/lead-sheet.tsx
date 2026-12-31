@@ -7,16 +7,23 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CalendarClock, Minus, PenLine, Plus, Trash2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Modal } from "@/components/fulfilment";
+import { Avatar } from "@/components/atoms/avatar";
+import { Button, IconButton } from "@/components/atoms/button";
+import { Modal } from "@/components/modal";
+import { Alert } from "@/components/molecules/alert";
 import { CustomerPicker, INPUT, INPUT_BASE, ProductPicker } from "@/components/pickers";
 import { useMe } from "@/components/tenant-shell";
-import { Alert, Avatar, Button, cx } from "@/components/ui";
+import { useLabels } from "@/hooks/use-labels";
 import { ApiError, api } from "@/lib/api";
+import { cx } from "@/lib/cx";
 import { followupPresets, fromLocalInput, toLocalInput, type Lead, type StaffMember } from "@/lib/leads";
-import { LEAD_LABEL, SOURCE_LABEL, formatMoney } from "@/lib/sales";
+import { formatMoney } from "@/lib/sales";
+
+const LEAD_SOURCES = ["tiktok", "facebook_post", "instagram", "referral", "walk_in", "other"];
 
 type Item = { key: string; variant_id: string | null; name: string; quantity: string; unit_price: string };
 
@@ -31,14 +38,15 @@ export type LeadSheetProps = {
 };
 
 function Stepper({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const t = useTranslations("Leads");
   const n = Number(value) || 0;
   return (
     <div className="flex items-center rounded-control border border-line-strong">
-      <button type="button" className="grid size-9 place-items-center text-ink-muted hover:bg-sunken" onClick={() => onChange(String(Math.max(1, n - 1)))} aria-label={`Fewer ${label}`}>
+      <button type="button" className="grid size-9 place-items-center text-ink-muted hover:bg-sunken" onClick={() => onChange(String(Math.max(1, n - 1)))} aria-label={t("fewer", { name: label })}>
         <Minus className="size-4" aria-hidden />
       </button>
-      <input className="tabular w-14 border-x border-line bg-surface py-1.5 text-center text-ink focus:outline-none" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} aria-label={`Quantity of ${label}`} />
-      <button type="button" className="grid size-9 place-items-center text-ink-muted hover:bg-sunken" onClick={() => onChange(String(n + 1))} aria-label={`More ${label}`}>
+      <input className="tabular w-14 border-x border-line bg-surface py-1.5 text-center text-ink focus:outline-none" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} aria-label={t("quantityLabel", { name: label })} />
+      <button type="button" className="grid size-9 place-items-center text-ink-muted hover:bg-sunken" onClick={() => onChange(String(n + 1))} aria-label={t("more", { name: label })}>
         <Plus className="size-4" aria-hidden />
       </button>
     </div>
@@ -46,6 +54,9 @@ function Stepper({ value, onChange, label }: { value: string; onChange: (v: stri
 }
 
 export function LeadSheet({ conversationId, customer: presetCustomer, chatAssigneeId, initialNote, onClose, onCreated }: LeadSheetProps) {
+  const t = useTranslations("Leads");
+  const tCommon = useTranslations("Common");
+  const labels = useLabels();
   const router = useRouter();
   const me = useMe();
   const canAssign = me.data?.permissions.includes("lead.assign") ?? false;
@@ -93,23 +104,23 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
         router.push(`/leads/${err.body.lead_id}`);
         return;
       }
-      setError(err instanceof ApiError ? err.message : "Couldn't save the lead. Check your connection and try again.");
+      setError(err instanceof ApiError ? err.message : t("couldntSaveLead"));
     },
   });
 
   function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (!customer && !conversationId) return setError("Choose the customer.");
-    if (items.length === 0) return setError("Add at least one product the customer is asking about.");
-    if (items.some((i) => !(Number(i.quantity) > 0))) return setError("Each quantity must be more than zero.");
+    if (!customer && !conversationId) return setError(t("chooseCustomer"));
+    if (items.length === 0) return setError(t("addAtLeastOne"));
+    if (items.some((i) => !(Number(i.quantity) > 0))) return setError(t("quantityPositive"));
     save.mutate();
   }
 
   const update = (key: string, patch: Partial<Item>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
 
   return (
-    <Modal title="New lead" onClose={onClose} wide>
+    <Modal title={t("sheetTitle")} onClose={onClose} size="md">
       <form onSubmit={submit} noValidate className="grid gap-5">
         {error && <Alert tone="error">{error}</Alert>}
 
@@ -118,24 +129,22 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
             <Avatar name={customer.display_name} size="sm" />
             <p className="min-w-0 flex-1 truncate font-medium text-ink">{customer.display_name}</p>
             {!presetCustomer && (
-              <button type="button" onClick={() => setCustomer(null)} className="grid size-8 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label="Change customer">
-                <X className="size-4" aria-hidden />
-              </button>
+              <IconButton icon={X} label={t("changeCustomer")} size="sm" onClick={() => setCustomer(null)} />
             )}
           </div>
         ) : (
           <div>
-            <p className="mb-2 text-sm font-medium text-ink">Customer</p>
+            <p className="mb-2 text-sm font-medium text-ink">{t("customerHeading")}</p>
             <CustomerPicker onPick={setCustomer} />
           </div>
         )}
         {!conversationId && (
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-ink">Came by</span>
+            <span className="mb-1 block font-medium text-ink">{t("cameBy")}</span>
             <select className={INPUT} value={source} onChange={(e) => setSource(e.target.value)}>
               {["phone", "walk_in", "other"].map((s) => (
                 <option key={s} value={s}>
-                  {SOURCE_LABEL[s]}
+                  {labels.channel(s)}
                 </option>
               ))}
             </select>
@@ -143,27 +152,25 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
         )}
 
         <div>
-          <p className="mb-2 text-sm font-medium text-ink">What do they want?</p>
+          <p className="mb-2 text-sm font-medium text-ink">{t("whatDoTheyWant")}</p>
           {items.length > 0 && (
             <ul className="mb-3 divide-y divide-line rounded-control border border-line">
               {items.map((i) => (
                 <li key={i.key} className="flex flex-wrap items-center gap-2 p-2.5">
                   <span className="min-w-0 flex-1 basis-40 text-ink">
                     {i.name}
-                    {!i.variant_id && <span className="ml-1.5 text-xs text-ink-subtle">(not in products)</span>}
+                    {!i.variant_id && <span className="ml-1.5 text-xs text-ink-subtle">{t("notInProducts")}</span>}
                   </span>
                   <Stepper value={i.quantity} onChange={(v) => update(i.key, { quantity: v })} label={i.name} />
                   <input
                     className={cx(INPUT_BASE, "tabular w-24 px-2 py-1.5")}
                     inputMode="decimal"
-                    placeholder="Price"
+                    placeholder={t("pricePlaceholder")}
                     value={i.unit_price}
                     onChange={(e) => update(i.key, { unit_price: e.target.value })}
-                    aria-label={`Price of ${i.name}`}
+                    aria-label={t("priceOf", { name: i.name })}
                   />
-                  <button type="button" onClick={() => setItems((list) => list.filter((x) => x.key !== i.key))} className="grid size-9 place-items-center rounded-control text-ink-muted hover:bg-sunken" aria-label={`Remove ${i.name}`}>
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
+                  <IconButton icon={Trash2} label={t("removeItem", { name: i.name })} size="sm" onClick={() => setItems((list) => list.filter((x) => x.key !== i.key))} />
                 </li>
               ))}
             </ul>
@@ -179,13 +186,12 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
             }
           />
           {freeText === null ? (
-            <button type="button" onClick={() => setFreeText("")} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-              <PenLine className="size-4" aria-hidden />
-              Something not in your products
-            </button>
+            <Button variant="quiet" size="sm" icon={PenLine} onClick={() => setFreeText("")} className="mt-2">
+          {t("somethingElse")}
+        </Button>
           ) : (
             <div className="mt-2 flex gap-2">
-              <input className={INPUT} placeholder="e.g. Blue sofa like in the photo" value={freeText} onChange={(e) => setFreeText(e.target.value)} aria-label="Describe the item" autoFocus />
+              <input className={INPUT} placeholder={t("freeTextPlaceholder")} value={freeText} onChange={(e) => setFreeText(e.target.value)} aria-label={t("describeItem")} autoFocus />
               <Button
                 type="button"
                 size="sm"
@@ -196,58 +202,58 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
                   setFreeText(null);
                 }}
               >
-                Add
+                {tCommon("add")}
               </Button>
             </div>
           )}
-          {total > 0 && <p className="tabular mt-2 text-sm text-ink-muted">Worth about {formatMoney(total, "NPR")}</p>}
+          {total > 0 && <p className="tabular mt-2 text-sm text-ink-muted">{t("worthAbout", { value: formatMoney(total, "NPR") })}</p>}
         </div>
 
         <div>
           <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">
             <CalendarClock className="size-4" aria-hidden />
-            Follow up
+            {t("followUpHeading")}
           </p>
           <div className="flex flex-wrap gap-2">
             {presets.map((p) => (
-              <Button key={p.label} type="button" size="sm" variant={!customTime && followup === p.value ? "primary" : "secondary"} onClick={() => { setCustomTime(false); setFollowup(p.value); }}>
-                {p.label}
+              <Button key={p.key} type="button" size="sm" variant={!customTime && followup === p.value ? "primary" : "secondary"} onClick={() => { setCustomTime(false); setFollowup(p.value); }}>
+                {t(`preset_${p.key}`)}
               </Button>
             ))}
             <Button type="button" size="sm" variant={customTime ? "primary" : "secondary"} onClick={() => setCustomTime(true)}>
-              Pick time
+              {t("pickTime")}
             </Button>
             <Button type="button" size="sm" variant={!customTime && followup === null ? "primary" : "secondary"} onClick={() => { setCustomTime(false); setFollowup(null); }}>
-              No reminder
+              {t("noReminder")}
             </Button>
           </div>
           {customTime && (
-            <input type="datetime-local" className={cx(INPUT, "mt-2")} value={toLocalInput(followup)} onChange={(e) => setFollowup(fromLocalInput(e.target.value))} aria-label="Follow-up time" />
+            <input type="datetime-local" className={cx(INPUT, "mt-2")} value={toLocalInput(followup)} onChange={(e) => setFollowup(fromLocalInput(e.target.value))} aria-label={t("followupTime")} />
           )}
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           {canAssign && (
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-ink">Who follows up</span>
+              <span className="mb-1 block font-medium text-ink">{t("whoFollowsUp")}</span>
               <select className={INPUT} value={owner ?? defaultOwner} onChange={(e) => setOwner(e.target.value)}>
-                <option value="">Nobody yet</option>
+                <option value="">{t("nobodyYet")}</option>
                 {staff.data?.map((s) => (
                   <option key={s.user_id} value={s.user_id}>
                     {s.full_name}
-                    {s.user_id === me.data?.user_id ? " (you)" : ""}
+                    {s.user_id === me.data?.user_id ? t("you") : ""}
                   </option>
                 ))}
               </select>
             </label>
           )}
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-ink">How did they find you?</span>
+            <span className="mb-1 block font-medium text-ink">{t("howTheyFound")}</span>
             <select className={INPUT} value={leadSource} onChange={(e) => setLeadSource(e.target.value)}>
-              <option value="">Don&apos;t know</option>
-              {Object.entries(LEAD_LABEL).map(([value, label]) => (
+              <option value="">{t("dontKnow")}</option>
+              {LEAD_SOURCES.map((value) => (
                 <option key={value} value={value}>
-                  {label}
+                  {labels.leadSource(value)}
                 </option>
               ))}
             </select>
@@ -255,16 +261,16 @@ export function LeadSheet({ conversationId, customer: presetCustomer, chatAssign
         </div>
 
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink">Note (optional)</span>
-          <textarea className={cx(INPUT, "min-h-16")} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Delivery to Itahari, wants black colour…" />
+          <span className="mb-1 block font-medium text-ink">{t("noteOptional")}</span>
+          <textarea className={cx(INPUT, "min-h-16")} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("sheetNotePlaceholder")} />
         </label>
 
         <div className="flex justify-end gap-3">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
+            {tCommon("cancel")}
           </Button>
           <Button type="submit" loading={save.isPending} disabled={items.length === 0}>
-            Save lead
+            {t("saveLead")}
           </Button>
         </div>
       </form>

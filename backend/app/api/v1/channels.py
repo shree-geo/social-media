@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 
 from app.api.deps import TenantContext, require
 from app.core.config import get_settings
-from app.core.exceptions import problem_response
+from app.core.exceptions import NotFound, problem_response
 from app.integrations import catalog
 from app.models import ChannelAccount, Message
 from app.schemas.auth import StrictModel
@@ -334,6 +334,33 @@ async def cancel(setup_id: uuid.UUID, ctx: Manager, body: CancelSetup | None = N
         )
     else:
         await channels.cancel_setup(ctx.session, tenant_id=ctx.tenant_id, setup_id=setup_id)
+
+
+@router.post("/{account_id}/check")
+async def check_channel(account_id: uuid.UUID, ctx: Manager) -> ChannelOut:
+    """Re-check one channel now instead of waiting for the daily check."""
+    account = (
+        await ctx.session.execute(
+            select(ChannelAccount).where(ChannelAccount.id == account_id, ChannelAccount.tenant_id == ctx.tenant_id)
+        )
+    ).scalar_one_or_none()
+    if account is None:
+        raise NotFound()
+    await channels.check_now(ctx.session, account)
+    return ChannelOut(
+        id=account.id,
+        provider=account.provider,
+        name=account.display_name,
+        display_phone=account.display_phone,
+        picture=(account.provider_metadata or {}).get("picture"),
+        status=account.status,
+        health_status=account.health_status,
+        health_reason=account.health_reason,
+        last_webhook_at=account.last_webhook_at,
+        messages_today=0,
+        name_status=account.name_status,
+        coexistence=account.coexistence,
+    )
 
 
 @router.post("/{account_id}/disconnect")

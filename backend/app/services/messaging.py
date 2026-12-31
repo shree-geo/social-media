@@ -34,7 +34,7 @@ from app.integrations.base import (
     TransientSendError,
 )
 from app.models import ChannelAccount, Conversation, CustomerIdentity, Message, MessageTemplate
-from app.services import channels, realtime, templates
+from app.services import audit, channels, realtime, templates
 from app.workers.queue import enqueue
 
 log = get_logger(__name__)
@@ -48,6 +48,18 @@ ReplyMode = Literal["open", "human_agent", "template", "closed"]
 
 class WindowClosed(AppError):
     status, code, title = 409, "window_closed", "The reply window for this chat has closed"
+
+
+class NotRetryable(AppError):
+    status, code, title = 409, "not_retryable", "This message is no longer waiting to be retried"
+
+
+class ConfirmNeeded(AppError):
+    status, code, title = (
+        409,
+        "confirm_needed",
+        ("This message may already have reached the customer. Check with them first, then confirm to send it again."),
+    )
 
 
 class TextTooLong(AppError):
@@ -263,6 +275,60 @@ async def send(tenant_id: uuid.UUID, message_id: uuid.UUID) -> str:
             tenant_id, "message.status", conversation_id=conversation_id, message_id=message_id, status=outcome
         )
     return outcome
+
+
+def retry_blocker(message: Message, conversation: Conversation | None, account: ChannelAccount | None) -> str | None:
+    """Why a failed message can't be sent again right now (plain words), or None when it can."""
+    if account is None or account.status != "connected" or conversation is None:
+        return "This channel is not connected. Reconnect it first."
+    if message.message_type != "template":
+        mode, _until = reply_mode(conversation.provider, conversation.last_inbound_at)
+        if mode == "template":
+            return "More than 24 hours have passed. Send an approved WhatsApp template from the chat instead."
+        if mode == "closed":
+            return "The reply window for this chat has closed."
+    return None
+
+
+async def retry_failed(
+    session: AsyncSession, *, tenant_id: uuid.UUID, message_id: uuid.UUID, user_id: uuid.UUID, confirmed: bool
+) -> Message:
+    """Put a failed message back in the send queue. The caller enqueues it after the commit.
+
+    A message that failed as ``delivery_unknown`` may already have reached the customer, so sending it
+    again needs the person's explicit go-ahead. The row is locked, so a double click can't queue it twice.
+    """
+    message = (
+        await session.execute(
+            select(Message).where(Message.id == message_id, Message.tenant_id == tenant_id).with_for_update()
+        )
+    ).scalar_one_or_none()
+    if message is None or message.direction != "outbound":
+        raise NotFound()
+    if message.status != "failed":
+        raise NotRetryable()
+    conversation = await session.get(Conversation, message.conversation_id)
+    account = await session.get(ChannelAccount, message.channel_account_id)
+    if blocker := retry_blocker(message, conversation, account):
+        raise WindowClosed(blocker) if account and account.status == "connected" else ChannelUnavailable(blocker)
+    if message.error_code == "delivery_unknown" and not confirmed:
+        raise ConfirmNeeded()
+    before = {"status": "failed", "error_code": message.error_code}
+    message.status = "queued"
+    message.error_code = message.error_message = None
+    message.send_attempts = 0
+    await audit.record(
+        session,
+        action="MESSAGE_RETRIED",
+        actor_type="user",
+        actor_id=user_id,
+        tenant_id=tenant_id,
+        resource_type="message",
+        resource_id=message.id,
+        before=before,
+        after={"status": "queued"},
+    )
+    return message
 
 
 def _fail(message: Message, code: str | None, text: str) -> None:

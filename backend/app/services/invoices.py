@@ -25,6 +25,7 @@ from app.models import Customer, Invoice, InvoiceItem, Order, StoredObject, Tena
 from app.services import audit, numbering, orders, storage
 from app.services.amount_words import rupees_in_words
 from app.services.audit import RequestInfo
+from app.services.brand_colors import DANGER, INK, LINE, MUTED, PRIMARY, SUBTLE, SUNKEN
 from app.services.subscriptions import tenant_today
 
 FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
@@ -163,6 +164,7 @@ async def cancel(
         raise Conflict("This invoice has payments. Refund or void them first.", code="invoice_has_payments")
     invoice.status = "CANCELLED"
     invoice.cancelled_by, invoice.cancelled_at, invoice.cancel_reason = user_id, datetime.now(UTC), reason
+    invoice.pdf_object_id = None  # the next PDF says "Cancelled"; the original file stays in storage
     await audit.record(
         session,
         action="INVOICE_CANCELLED",
@@ -230,21 +232,21 @@ def render_html(invoice: Invoice, items: list[InvoiceItem], footer: str | None) 
 @font-face {{ font-family: Inv; font-weight: bold; src: url("{(FONTS / "NotoSans-Bold.ttf").as_uri()}"); }}
 @font-face {{ font-family: InvDeva; src: url("{(FONTS / "NotoSansDevanagari-Regular.ttf").as_uri()}"); }}
 @font-face {{ font-family: InvDeva; font-weight: bold; src: url("{(FONTS / "NotoSansDevanagari-Bold.ttf").as_uri()}"); }}
-@page {{ size: A4; margin: 16mm 14mm; @bottom-center {{ content: "Page " counter(page) " of " counter(pages); font: 8pt Inv; color: #8a91ac; }} }}
-body {{ font-family: Inv, InvDeva, sans-serif; font-size: 9.5pt; color: #1a2142; line-height: 1.45; }}
-h1 {{ font-size: 16pt; margin: 0; color: #24306e; }} .muted {{ color: #545d80; }}
-.head {{ display: flex; justify-content: space-between; border-bottom: 2px solid #24306e; padding-bottom: 8pt; }}
+@page {{ size: A4; margin: 16mm 14mm; @bottom-center {{ content: "Page " counter(page) " of " counter(pages); font: 8pt Inv; color: {SUBTLE}; }} }}
+body {{ font-family: Inv, InvDeva, sans-serif; font-size: 9.5pt; color: {INK}; line-height: 1.45; }}
+h1 {{ font-size: 16pt; margin: 0; color: {PRIMARY}; }} .muted {{ color: {MUTED}; }}
+.head {{ display: flex; justify-content: space-between; border-bottom: 2px solid {PRIMARY}; padding-bottom: 8pt; }}
 .parties {{ display: flex; justify-content: space-between; margin: 12pt 0; gap: 24pt; }}
-.label {{ font-size: 8pt; color: #545d80; }}
+.label {{ font-size: 8pt; color: {MUTED}; }}
 table {{ width: 100%; border-collapse: collapse; margin-top: 6pt; }}
-th {{ background: #eceef5; text-align: left; font-size: 8.5pt; padding: 5pt; }}
-td {{ border-bottom: 1px solid #dde1ec; padding: 5pt; vertical-align: top; }}
-.num {{ text-align: right; white-space: nowrap; }} .sku {{ font-size: 7.5pt; color: #8a91ac; }}
+th {{ background: {SUNKEN}; text-align: left; font-size: 8.5pt; padding: 5pt; }}
+td {{ border-bottom: 1px solid {LINE}; padding: 5pt; vertical-align: top; }}
+.num {{ text-align: right; white-space: nowrap; }} .sku {{ font-size: 7.5pt; color: {SUBTLE}; }}
 .totals {{ margin-left: auto; width: 46%; margin-top: 8pt; }} .totals td {{ border: none; padding: 2pt 5pt; }}
-.grand td {{ border-top: 2px solid #24306e; font-weight: bold; font-size: 11pt; }}
+.grand td {{ border-top: 2px solid {PRIMARY}; font-weight: bold; font-size: 11pt; }}
 .words {{ margin-top: 10pt; font-style: italic; }}
-.cancelled {{ color: #b93434; border: 2px solid #b93434; display: inline-block; padding: 2pt 8pt; font-weight: bold; }}
-.footer {{ margin-top: 20pt; font-size: 8.5pt; color: #545d80; }}
+.cancelled {{ color: {DANGER}; border: 2px solid {DANGER}; display: inline-block; padding: 2pt 8pt; font-weight: bold; }}
+.footer {{ margin-top: 20pt; font-size: 8.5pt; color: {MUTED}; }}
 </style></head><body>
 <div class="head"><div><h1>{e(seller.get("business_name"))}</h1>
 <div class="muted">{e(seller.get("legal_name"))}</div>
@@ -278,6 +280,9 @@ def _render_pdf(html_text: str) -> bytes:
 
 async def pdf_bytes(session: AsyncSession, invoice: Invoice) -> bytes:
     """The stored PDF, rendering and storing it first if it doesn't exist yet."""
+    if not invoice.pdf_object_id:
+        # One at a time: whoever waited here finds the PDF the other one just stored.
+        await session.refresh(invoice, with_for_update=True)
     if invoice.pdf_object_id:
         stored = await session.get(StoredObject, invoice.pdf_object_id)
         if stored is not None:

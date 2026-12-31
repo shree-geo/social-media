@@ -84,18 +84,28 @@ async def _create_tenant(
     return data
 
 
+def _token_of(setup_link: str) -> str:
+    from urllib.parse import parse_qs, urlparse
+
+    return parse_qs(urlparse(setup_link).query)["token"][0]
+
+
+async def _accept_invite(
+    client: httpx.AsyncClient, login: dict[str, object], email: str, password: str
+) -> httpx.Response:
+    """Open the set-your-password link a new person was given, choose a password, and sign in."""
+    link = login["setup_link"]
+    assert isinstance(link, str)
+    done = await client.post("/api/v1/auth/set-password", json={"token": _token_of(link), "new_password": password})
+    assert done.status_code == 204, done.text
+    response = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200, response.text
+    return response
+
+
 async def _owner_session(make_client: ClientFactory, created: dict[str, object]) -> httpx.AsyncClient:
     owner = await make_client()
     login = created["owner_login"]
     assert isinstance(login, dict)
-    response = await owner.post(
-        "/api/v1/auth/login", json={"email": created["owner_email"], "password": login["temporary_password"]}
-    )
-    assert response.status_code == 200, response.text
-    assert response.json()["must_change_password"] is True
-    response = await owner.post(
-        "/api/v1/auth/change-password",
-        json={"current_password": login["temporary_password"], "new_password": "my own strong passphrase"},
-    )
-    assert response.status_code == 200, response.text
+    await _accept_invite(owner, login, str(created["owner_email"]), "my own strong passphrase")
     return owner

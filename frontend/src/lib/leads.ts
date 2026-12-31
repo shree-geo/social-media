@@ -1,30 +1,12 @@
 import { useSyncExternalStore } from "react";
 
-import type { StageTone } from "@/components/ui";
-import { shortDay } from "./dates";
+import { type StageTone } from "@/components/atoms/pill";
+
 
 export type LeadStage = "NEW" | "CONTACTED" | "INTERESTED" | "NEGOTIATING" | "WON" | "LOST";
 
 export const OPEN_STAGES: LeadStage[] = ["NEW", "CONTACTED", "INTERESTED", "NEGOTIATING"];
 export const ALL_STAGES: LeadStage[] = [...OPEN_STAGES, "WON", "LOST"];
-
-export const STAGE_LABEL: Record<string, string> = {
-  NEW: "New",
-  CONTACTED: "Contacted",
-  INTERESTED: "Interested",
-  NEGOTIATING: "Negotiating",
-  WON: "Won",
-  LOST: "Lost",
-};
-
-export const STAGE_HINT: Record<string, string> = {
-  NEW: "Just came in",
-  CONTACTED: "We replied or called",
-  INTERESTED: "Wants it, asking details",
-  NEGOTIATING: "Talking price or delivery",
-  WON: "Became an order",
-  LOST: "Didn't buy",
-};
 
 export const STAGE_TONE: Record<string, StageTone> = {
   NEW: "new",
@@ -34,18 +16,6 @@ export const STAGE_TONE: Record<string, StageTone> = {
   WON: "done",
   LOST: "bad",
 };
-
-export const LOST_REASON_LABEL: Record<string, string> = {
-  price: "Price too high",
-  out_of_stock: "Out of stock",
-  no_reply: "Stopped replying",
-  bought_elsewhere: "Bought elsewhere",
-  delivery_area: "We don't deliver there",
-  not_serious: "Just asking",
-  other: "Other",
-};
-
-export const LABEL_TEXT: Record<string, string> = { lead: "Lead", support: "Support", spam: "Spam" };
 
 export type Person = { id: string; full_name: string };
 
@@ -105,34 +75,19 @@ export function isOpen(stage: string): boolean {
   return (OPEN_STAGES as string[]).includes(stage);
 }
 
-/** "Today 4:30 PM", "Tomorrow 10:00 AM", "Fri 2:00 PM", "11 Kartik", plus whether it's overdue. */
-export function followupText(iso: string | null): { text: string; overdue: boolean; today: boolean } | null {
-  if (!iso) return null;
-  const at = new Date(iso);
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const dayDiff = Math.round((new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime() - startOfToday.getTime()) / 86_400_000);
-  const time = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  let text: string;
-  if (dayDiff === 0) text = `Today ${time}`;
-  else if (dayDiff === 1) text = `Tomorrow ${time}`;
-  else if (dayDiff === -1) text = `Yesterday ${time}`;
-  else if (dayDiff > 1 && dayDiff < 7) text = `${at.toLocaleDateString([], { weekday: "short" })} ${time}`;
-  else text = shortDay(at);
-  return { text, overdue: at.getTime() < now.getTime(), today: dayDiff === 0 };
-}
-
 /** Quick follow-up choices, as ISO strings computed from "now" in the browser's timezone. */
-export function followupPresets(now = new Date()): { label: string; value: string }[] {
+export type FollowupPreset = "evening" | "tomorrow" | "in3days" | "nextWeek";
+
+export function followupPresets(now = new Date()): { key: FollowupPreset; value: string }[] {
   const at = (days: number, hour: number) => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour, 0, 0);
     return d.toISOString();
   };
-  const presets: { label: string; value: string }[] = [];
-  if (now.getHours() < 17) presets.push({ label: "This evening", value: at(0, 18) });
-  presets.push({ label: "Tomorrow", value: at(1, 10) });
-  presets.push({ label: "In 3 days", value: at(3, 10) });
-  presets.push({ label: "Next week", value: at(7, 10) });
+  const presets: { key: FollowupPreset; value: string }[] = [];
+  if (now.getHours() < 17) presets.push({ key: "evening", value: at(0, 18) });
+  presets.push({ key: "tomorrow", value: at(1, 10) });
+  presets.push({ key: "in3days", value: at(3, 10) });
+  presets.push({ key: "nextWeek", value: at(7, 10) });
   return presets;
 }
 

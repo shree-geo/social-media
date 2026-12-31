@@ -1,0 +1,159 @@
+{
+  "Labels": {
+    "Status": {
+      "NEW": "नयाँ",
+      "CONFIRMED": "पुष्टि भयो",
+      "PROCESSING": "तयारी हुँदैछ",
+      "READY_FOR_DELIVERY": "डेलिभरीका लागि तयार",
+      "OUT_FOR_DELIVERY": "डेलिभरीमा निस्कियो",
+      "DELIVERED": "डेलिभर भयो",
+      "CANCELLED": "रद्द भयो",
+      "REJECTED": "अस्वीकार गरियो",
+      "RETURNED": "फिर्ता भयो"
+    },
+    "LeadSource": {
+      "tiktok": "टिकटक",
+      "facebook_post": "फेसबुक पोस्ट",
+      "instagram": "इन्स्टाग्राम",
+      "referral": "कसैले सिफारिस गरे",
+      "walk_in": "पसल देखेर",
+      "other": "अन्य"
+    },
+    "Channel": {
+      "whatsapp": "ह्वाट्सएप",
+      "messenger": "मेसेन्जर",
+      "instagram": "इन्स्टाग्राम",
+      "phone": "फोन कल",
+      "walk_in": "पसलमै आएर",
+      "other": "अन्य"
+    },
+    "LostReason": {
+      "price": "मूल्य धेरै भयो",
+      "out_of_stock": "स्टक सकियो",
+      "no_reply": "जवाफ दिन छाडे",
+      "bought_elsewhere": "अन्त्र किने",
+      "delivery_area": "त्यहाँ डेलिभरी गर्दैनौं",
+      "not_serious": "सोधपुछ मात्र",
+      "other": "अन्य"
+    },
+    "Stage": {
+      "NEW": "नयाँ",
+      "CONTACTED": "सम्पर्क भयो",
+      "INTERESTED": "चासो देखाए",
+      "NEGOTIATING": "मोलमोलाइ हुँदैछ",
+      "WON": "जित्यो",
+      "LOST": "हरायो"
+    },
+    "Classification": {
+      "lead": "सम्भावित ग्राहक",
+      "support": "सहयोग",
+      "spam": "स्प्याम"
+    },
+    "PaymentStatus": {
+      "UNPAID": "भुक्तानी बाँकी",
+      "PARTIAL": "आंशिक भुक्तानी",
+      "PAID": "भुक्तानी भयो",
+      "REFUNDED": "फिर्ता गरियो"
+    },
+    "StatusAction": {
+      "CONFIRMED": "अर्डर पुष्टि गर्नुहोस्",
+      "PROCESSING": "तयारी सुरु गर्नुहोस्",
+      "READY_FOR_DELIVERY": "डेलिभरीका लागि तयार भनी चिनो लगाउनुहोस्",
+      "OUT_FOR_DELIVERY": "डेलिभरीमा निस्कियो भनी चिनो लगाउनुहोस्",
+      "DELIVERED": "डेलिभर भयो भनी चिनो लगाउनुहोस्",
+      "CANCELLED": "अर्डर रद्द गर्नुहोस्",
+      "REJECTED": "अर्डर अस्वीकार गर्नुहोस्",
+      "RETURNED": "फिर्ता भयो भनी चिनो लगाउनुहोस्"
+    },
+    "DeliveryStatus": {
+      "PENDING": "तोकिएको छैन",
+      "ASSIGNED": "तोकिएको",
+      "PICKED_UP": "उठाइयो",
+      "OUT_FOR_DELIVERY": "बाटोमा",
+      "DELIVERED": "डेलिभर भयो",
+      "FAILED": "असफल",
+      "RETURNED": "फिर्ता भयो",
+      "CANCELLED": "रद्द भयो"
+    },
+    "DeliveryMethod": {
+      "own_staff": "हाम्रो कर्मचारी",
+      "courier": "कुरियर",
+      "customer_pickup": "ग्राहक आफैँ लिन आउँछन्"
+    },
+    "PaymentMethod": {
+      "cash": "नगद",
+      "cod": "डेलिभरीमा नगद",
+      "esewa": "eSewa",
+      "khalti": "Khalti",
+      "fonepay": "Fonepay / QR",
+      "bank_transfer": "बैंक ट्रान्सफर",
+      "cheque": "चेक",
+      "other": "अन्य"
+    },
+    "DeliveryAction": {
+      "PICKED_UP": "कुरियरले उठायो",
+      "OUT_FOR_DELIVERY": "बाटोमा छ",
+      "DELIVERED": "डेलिभर भयो",
+      "FAILED": "डेलिभर गर्न सकिएन",
+      "RETURNED": "ग्राहकले फिर्ता गरे",
+      "CANCELLED": "डेलिभरी रद्द गर्नुहोस्"
+    },
+    "Unit": {
+      "pcs": "थान",
+      "set": "सेट",
+      "pair": "जोडी",
+      "box": "बाकस",
+      "kg": "के.जी.",
+      "m": "मि.",
+      "litre": "लिटर"
+    },
+    "RoleHint": {
+      "OWNER": "सबै कुरा, अन्य मालिकसहित",
+      "ADMIN": "मालिक बदल्ने बाहेक सबै कुरा",
+      "MANAGER": "बिक्री, अर्डर र डेलिभरी चलाउँछन्",
+      "SALES": "च्याट, सम्भावित ग्राहक र अर्डर",
+      "DELIVERY": "आफ्नै डेलिभरी",
+      "ACCOUNTANT": "इन्भ्वाइस र भुक्तानी",
+      "VIEWER": "हेर्न सक्छन्, बदल्न सक्दैनन्"
+    },
+    "SubscriptionStatus": {
+      "TRIAL": "परीक्षण",
+      "ACTIVE": "सक्रिय",
+      "GRACE": "छुटको अवधि",
+      "EXPIRED": "म्याद सकियो",
+      "SUSPENDED": "निलम्बित",
+      "CANCELLED": "रद्द"
+    },
+    "BillingCycle": {
+      "monthly": "मासिक",
+      "quarterly": "हरेक ३ महिना",
+      "half_yearly": "हरेक ६ महिना",
+      "yearly": "वार्षिक"
+    },
+    "PlanLimit": {
+      "max_users": "कर्मचारीका लगइन",
+      "max_products": "सामान",
+      "max_monthly_orders": "मासिक अर्डर",
+      "max_messenger_pages": "फेसबुक पेज",
+      "max_whatsapp_numbers": "ह्वाट्सएप नम्बर",
+      "max_instagram_accounts": "इन्स्टाग्राम खाता"
+    },
+    "EmailKind": {
+      "setup_invite": "पासवर्ड राख्ने लिङ्क",
+      "password_reset": "पासवर्ड रिसेट",
+      "verify_email": "इमेल पुष्टि",
+      "password_changed": "पासवर्ड बदलिएको सूचना",
+      "mfa_enabled": "दुई-चरण खोलियो",
+      "mfa_disabled": "दुई-चरण बन्द भयो",
+      "mfa_recovery_used": "रिकभरी कोड प्रयोग भयो",
+      "mfa_reset": "दुई-चरण रिसेट",
+      "renewal_reminder": "नवीकरणको सम्झना",
+      "website_request": "वेबसाइटको नयाँ अनुरोध"
+    },
+    "PlatformRole": {
+      "PLATFORM_SUPER_ADMIN": "सुपर एडमिन",
+      "PLATFORM_ADMIN": "एडमिन",
+      "PLATFORM_SUPPORT": "सहयोग"
+    }
+  }
+}
